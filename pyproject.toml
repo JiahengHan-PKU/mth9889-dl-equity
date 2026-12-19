@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eqdl"
+version = "0.1.0"
+description = "MTH 9889 final project: deep-learning-enhanced systematic equity strategy (shared library)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["researchers/hao", "reference"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,285 @@
+name,family,category,reference,formula,proxy,scale_dependent,lookback,seconds
+mom_lag_12_7,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),return from month t-12 to t-7 (lagged momentum),,False,1260,0.88
+rev_lt_60_13,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),return from month t-60 to t-13 (long-term reversal),,False,1260,0.88
+mom_6_1,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),return from month t-6 to t-1 (skipping the last month),,False,1260,0.88
+mom_12_1,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),return from month t-12 to t-1 (12-1 momentum),,False,1260,0.88
+mom_rev_18_13,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),return from month t-18 to t-13 (momentum reversal),,False,1260,0.88
+ret_5d,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),cumulative return over the last 5 days,,False,1260,0.88
+ret_20d,momentum,Momentum / reversal,Jegadeesh-Titman (1993); De Bondt-Thaler (1985); Novy-Marx (2012),cumulative return over the last 20 days,,False,1260,0.88
+wmom_1m,weighted_momentum,Momentum / reversal,,"Σu_d r_d / Σu_d, u = relative volume, last month",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,63,9.76
+wmom_3m,weighted_momentum,Momentum / reversal,,"same, last 3 months",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,63,9.76
+ewmom_1m,weighted_momentum,Momentum / reversal,,"Σu_d e^{-x_d/4} r_d / Σu_d e^{-x_d/4} (exponentially decayed turnover weights), N=1",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,63,9.76
+ewmom_3m,weighted_momentum,Momentum / reversal,,"same, N=3 (decay e^{-x_d/12})",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,63,9.76
+exp_mom,exp_momentum,Momentum / reversal,,"Σ_{k=22}^{504} w_k e_{t-k}, w_k ∝ 2^{-k/126}, e = excess return",,False,504,3.22
+season_hs,seasonality,Momentum / reversal,Heston-Sadka (2008),mean return in the same calendar month over the past 1-10 years,,False,2520,0.45
+imom_12m,idio_momentum,Momentum / reversal,Blitz-Huij-Martens (2011),mean / std of monthly FF3 residuals (36-month betas) over t-12..t-1,market return = Fama-French Mkt-RF + RF,False,1260,1.33
+halpha_60m,idio_momentum,Momentum / reversal,Blitz-Huij-Martens (2011),intercept of a 60-month CAPM regression,market return = Fama-French Mkt-RF + RF,False,1260,1.33
+beta_consist_60m,idio_momentum,Momentum / reversal,Blitz-Huij-Martens (2011),beta × residual std (60 months),market return = Fama-French Mkt-RF + RF,False,1260,1.33
+resid_mom_12_1,idio_momentum,Momentum / reversal,Blitz-Huij-Martens (2011),cumulative daily FF5 residual over t-252..t-21 / its std,market return = Fama-French Mkt-RF + RF,False,1260,1.33
+resid_rev_1m,idio_momentum,Momentum / reversal,Blitz-Huij-Martens (2011),minus the cumulative FF5 residual over the last 21 days,market return = Fama-French Mkt-RF + RF,False,1260,1.33
+std_1m,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),"std of daily returns, 21 days",,False,252,2.79
+std_3m,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),"std of daily returns, 63 days",,False,252,2.79
+hl_1m,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),"max(H,21)/min(L,21)",,False,252,2.79
+hl_3m,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),"max(H,63)/min(L,63)",,False,252,2.79
+hvol_1m,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),Std21(H/C_{-1}-1),,False,252,2.79
+lvol_1m,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),Std21(L/C_{-1}-1),,False,252,2.79
+dastd,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),"exponentially weighted return volatility (half-life 42, 252 days)",,False,252,2.79
+cmra,volatility,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006),max minus min of cumulative log returns over the last 12 months,,False,252,2.79
+ivol_capm_1m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"std of CAPM residuals, 21 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+ivol_ff3_1m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"std of FF3 residuals, 21 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+r2_ff3_1m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"R² of the FF3 regression, 21 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+ivol_ff3_3m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"std of FF3 residuals, 63 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+r2_ff3_3m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"R² of the FF3 regression, 63 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+beta_mkt_1y,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"CAPM beta, 252 daily returns",market return = Fama-French Mkt-RF + RF,False,252,4.94
+resid_up_vol_1m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"upside semi-std of FF5 residuals, 21 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+resid_dn_vol_1m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"downside semi-std of FF5 residuals, 21 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+idio_skew_3m,idio_vol,Volatility / tail / beta,Ang-Hodrick-Xing-Zhang (2006); Roll (1988) on R²,"skewness of FF5 residuals, 63 days",market return = Fama-French Mkt-RF + RF,False,252,4.94
+coskew_1y,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"E[e·(m-m̄)²]/(√E[e²]·E[(m-m̄)²]), e = CAPM residual, 252 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_n_60,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"Cov(r⁻,m⁻)/Var(m), 60 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_p_60,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"Cov(r⁺,m⁺)/Var(m), 60 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_mp_60,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"-Cov(r⁻,m⁺)/Var(m), 60 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_mn_60,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"-Cov(r⁺,m⁻)/Var(m), 60 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_n_120,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"same, 120 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_p_120,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"same, 120 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_mp_120,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"same, 120 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+sbeta_mn_120,coskew_semibeta,Volatility / tail / beta,Harvey-Siddique (2000); Bollerslev-Patton-Quaedvlieg (2022),"same, 120 days",market return = Fama-French Mkt-RF + RF,False,252,7.73
+tail_up_1y,tail_es_beta,Volatility / tail / beta,Ang-Chen-Xing (2006),"P(r>q90(r) | m>q90(m)), empirical upper-tail dependence, 252 days",market return = Fama-French Mkt-RF + RF,False,252,128.89
+tail_dn_1y,tail_es_beta,Volatility / tail / beta,Ang-Chen-Xing (2006),"P(r<q10(r) | m<q10(m)), empirical lower-tail dependence, 252 days",market return = Fama-French Mkt-RF + RF,False,252,128.89
+es_beta,tail_es_beta,Volatility / tail / beta,Ang-Chen-Xing (2006),"expected-shortfall downside beta ρ_ES·σ_i/σ_m (α=0.4, w=0.5, 245 days)",market return = Fama-French Mkt-RF + RF,False,252,128.89
+downside_beta,tail_es_beta,Volatility / tail / beta,Ang-Chen-Xing (2006),"Cov(r,m|m<μ_m)/Var(m|m<μ_m), 245 days",market return = Fama-French Mkt-RF + RF,False,252,128.89
+high52,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),"C / max(C, 252) (distance to the 52-week high)",,False,252,3.33
+max_1m,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),largest daily return over 21 days (MAX),,False,252,3.33
+max5_1m,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),mean of the 5 largest daily returns over 21 days,,False,252,3.33
+high_age_20,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),days since the 20-day high,,False,252,3.33
+aroon_up_20,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),100(20-d_H)/20,,False,252,3.33
+aroon_dn_20,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),100(20-d_L)/20,,False,252,3.33
+ulcer_20,extremes,Extremes / price position,George-Hwang (2004); Bali-Cakici-Whitelaw (2011),"√mean_20(R_k²), R_k=100(C_k-MAX_20(C))/MAX_20(C)",,False,252,3.33
+pv_corr_10,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),"Corr_10(C, turnover) (price-volume correlation)",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+log_amt_20,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),log(MA20(dollar volume)) (size proxy),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+amt_cv_20,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),Std20(dollar volume)/MA20(dollar volume),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+log_amt_std_36m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),log(Std_36m(monthly dollar volume)),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+illiq_20,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),mean_20(|r|/dollar volume),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+illiq_60,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),mean_60(|r|/dollar volume),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+illiq_252,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),mean_252(|r|/dollar volume),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_5,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),MA5(turnover),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_1m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),MA21(turnover),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_3m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),MA63(turnover),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_bias_1m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),T_1m/T_24m-1,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_bias_3m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),T_3m/T_24m-1,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_std_1m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),Std21(turnover),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+turn_std_bias_1m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),ST_1m/ST_24m-1,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+davol_5,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),VOL5/VOL120,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+davol_20,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),VOL20/VOL120,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+pct_turn20,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),"mean_20(τ_d/b_d-1), b_d = mean turnover of the previous 40 days",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+torange_1m,liquidity,Volume / liquidity,Amihud (2002); Datar-Naik-Radcliffe (1998); Chordia-Subrahmanyam-Anshuman (2001),max_21(turnover)-min_21(turnover) (turnover range),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data),False,756,4.55
+utr,utr,Volume / liquidity,,"ascending rank a of turnover stability (Std20 of turnover); lower half: a + descending turnover rank, upper half: a + ascending turnover rank",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); not size-neutralised,False,252,1.05
+turn_lowpos_20,turn_position,Volume / liquidity,,last 20 days split into 5 groups by close; turnover share of the lowest-price group,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); not size-neutralised,False,20,1.21
+turn_highpos_20,turn_position,Volume / liquidity,,turnover share of the highest-price group,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); not size-neutralised,False,20,1.21
+obv_ratio_20,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),Σ_20 V·sign(ΔC) / Σ_20 V (normalised OBV),volume-level indicators are normalised by the volume level,True,60,4.97
+vr_26,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),100 Σ_26 V·1[C>C_{-1}] / Σ_26 V·1[C≤C_{-1}],volume-level indicators are normalised by the volume level,True,60,4.97
+vrsi_6,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),"100 SMA(max(ΔV,0),6)/SMA(|ΔV|,6)",volume-level indicators are normalised by the volume level,True,60,4.97
+vroc_12,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),100(V-V_{-12})/V_{-12},volume-level indicators are normalised by the volume level,True,60,4.97
+vosc,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),100(MA12(V)-MA26(V))/MA26(V),volume-level indicators are normalised by the volume level,True,60,4.97
+vmacd,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),(EMA12(V)-EMA26(V)-EMA9(DIF)) / EMA26(V),volume-level indicators are normalised by the volume level,True,60,4.97
+vema_ratio,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),EMA20(V)/V,volume-level indicators are normalised by the volume level,True,60,4.97
+vstd_cv_20,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),Std20(V)/MA20(V),volume-level indicators are normalised by the volume level,True,60,4.97
+mfi_14,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),money flow index MFI(14),volume-level indicators are normalised by the volume level,True,60,4.97
+cord_20,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),"Corr20(C/C_{-1}, log(V/V_{-1}+1))",volume-level indicators are normalised by the volume level,True,60,4.97
+klinger,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),"EMA6(EMA55(SV)-EMA34(SV)) / EMA55(|SV|), SV = V·sign(ΔTYP)",volume-level indicators are normalised by the volume level,True,60,4.97
+chaikin_co,volume_tech,Volume / liquidity,Granville (1963) OBV; Qlib Alpha158 (Yang et al. 2020),"(EMA3(AD)-EMA10(AD)) / MA20(V), AD = V((C-L)-(H-C))/(H-L)",volume-level indicators are normalised by the volume level,True,60,4.97
+ho_1m,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),mean_21 log(H/O) (open-to-high run-up),VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+cl_1m,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),mean_21 log(C/L) (recovery from the low),VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+vc_1m,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),mean_21 log(VWAP/C) (close vs average price),VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+candle_up_mean,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),20-day mean of upper candle shadow / MA5,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+candle_up_std,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),its 20-day std,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+candle_lo_mean,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),20-day mean of lower candle shadow / MA5,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+candle_lo_std,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),its 20-day std,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+will_up_mean,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),20-day mean of Williams upper shadow (H-C) / MA5,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+will_up_std,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),its 20-day std,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+will_lo_mean,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),20-day mean of Williams lower shadow (C-L) / MA5,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+will_lo_std,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),its 20-day std,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+kmid_5d,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),"(C-O_5)/O_5, 5-day bar",VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+klen_5d,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),(H_5-L_5)/O_5,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+kup_5d,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),"(H_5-max(O_5,C))/O_5",VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+klow_5d,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),"(min(O_5,C)-L_5)/O_5",VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+ksft_5d,kline,Candlestick / intraday,Qlib Alpha158 KBAR (Yang et al. 2020),(2C-H_5-L_5)/O_5,VWAP approximated by the typical price (H+L+C)/3,False,25,3.16
+coin_cc,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),F^corr(r^cc) = ½(F^vol + F^turn) (close-to-close reversal),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+coin_oc,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),F^corr(r^oc) (intraday reversal),turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+coin_co,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),"F^corr(x), x = |r^co - cross-sectional mean| (overnight reversal)",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+team_coin,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),equal-weight average of the three,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+tow_nr_1m,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),"frequency of 1[r^co>0, r^oc<0] over 21 days",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+tow_pr_1m,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),"frequency of 1[r^co<0, r^oc>0] over 21 days",turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+tow_ab_nr,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),NR_21/NR_252,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+tow_ab_pr,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),PR_21/PR_252,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+overnight_ret_1m,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),Σ_21 overnight returns,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+intraday_ret_1m,overnight,Candlestick / intraday,Lou-Polk-Skouras (2019),Σ_21 intraday returns,turnover proxied by relative volume RV = V / MA252(V) (no shares outstanding in the data); overnight/intraday tug-of-war on rolling 21/252-day windows,False,252,4.1
+acd_6,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",ACD_6/C (accumulation/distribution),price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+acd_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",ACD_20/C,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+adtm_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",dynamic momentum ADTM(20),price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+arc_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","SMA(C_{-1}/C_{-21},20,1)",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+ar_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","100Σ(H-O)/Σ(O-L), 20 days",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+br_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","100Σmax(0,H-C_{-1})/Σmax(0,C_{-1}-L), 20 days",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+atr_12,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",MA12(TR)/C,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+atr_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",MA20(TR)/C,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+bbi_close,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",(MA3+MA6+MA12+MA24)/4/C,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+bias_6,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",100(C-MA6)/MA6,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+bias_12,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",100(C-MA12)/MA12,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+bias_24,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",100(C-MA24)/MA24,price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+cr_20,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","100Σmax(0,H-MID_{-1})/Σmax(0,MID_{-1}-L), 20 days",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+chaikin_cv,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z",100(EMA10(H-L)-EMA10(H-L)_{-10})/EMA10(H-L)_{-10},price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+cmo_10,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","100(SU-SD)/(SU+SD), 10 days",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+coppock,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","WMA10(ROC14+ROC11) (classic parameters, daily)",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+dbcd,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","SMA(BIAS5-BIAS5_{-16},17,1)",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+ddi_13,tech_trend,Technical indicators,"Achelis (2000), Technical Analysis from A to Z","DIZ-DIF, 13 days",price-level indicators are divided by the close for cross-sectional comparability; standard default parameters,False,60,6.09
+pdi_14,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,+DI(14),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+mdi_14,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,-DI(14),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+adx_14,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"ADX(14,6)",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+adxr_14,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,(ADX+ADX_{-6})/2,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+elder_13,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"(BULL-BEAR)/C, n=13",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+kdj_k,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"K=SMA(RSV9,3,1)",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+kdj_j,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,J=3K-2D,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+maclose_5,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,MA5/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+maclose_60,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,MA60/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+maclose_120,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,MA120/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+maclose_250,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,MA250/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+llt_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,LLT(20)/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+macd_dif,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,(EMA12-EMA26)/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+macd_hist,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,2(DIF-DEA)/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+mtmma_12,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"SMA(C-C_{-12},12,1)/C",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+mass_9,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,EMA9(H-L)/EMA9(EMA9(H-L)),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+psy_12,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,share of up days over 12 days,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+rccd,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"RCCD(59,21,28)",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+rsi_6,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,RSI(6),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+rsi_14d,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"RSI(14), daily",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+rvi_10,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,RVI(10),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+stochrsi_14,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,(RSI-min14 RSI)/(max14 RSI-min14 RSI),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+tema_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,TEMA20(log C)-log C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+trix_12,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"TRIX(12), triple EMA of the price (a log-price version would depend on the split adjustment)",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+pamd_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,MA20(|C-MA20|)/C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+slope_c_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,slope of the close on time over 20 days / C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+slope_ma_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,20-day slope of MA20 / C,price-level indicators are divided by the close; standard default parameters,False,260,9.05
+rsqr_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"R² of the close on time, 20 days",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+rsqr_60,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,"same, 60 days",price-level indicators are divided by the close; standard default parameters,False,260,9.05
+asi_20,tech_osc,Technical indicators,Wilder (1978); Achelis (2000); Ehlers (2001) on LLT filters,Σ_20 SI (accumulative swing index),price-level indicators are divided by the close; standard default parameters,False,260,9.05
+cci_14,tech_cci_hurst,Technical indicators,Lambert (1980) CCI; Hurst (1951),(TYP-MA14 TYP)/(0.015·AVEDEV14 TYP),,False,60,2.9
+hurst_rs_60,tech_cci_hurst,Technical indicators,Lambert (1980) CCI; Hurst (1951),"rescaled range (max Z-min Z)/Std(P), 60 days",,False,60,2.9
+gp_alpha1,gp_formulaic,Formulaic price-volume,,"Corr10(VWAP/H, H)",VWAP approximated by the typical price (H+L+C)/3,True,40,5.45
+gp_alpha2,gp_formulaic,Formulaic price-volume,,"Sum20(Rank(Corr20(H,L)))",VWAP approximated by the typical price (H+L+C)/3,True,40,5.45
+gp_alpha3,gp_formulaic,Formulaic price-volume,,-Std5(V),VWAP approximated by the typical price (H+L+C)/3,True,40,5.45
+gp_alpha4,gp_formulaic,Formulaic price-volume,,"-Rank(Cov10(H,V))·Rank(Std10(H))",VWAP approximated by the typical price (H+L+C)/3,True,40,5.45
+gp_alpha5,gp_formulaic,Formulaic price-volume,,"-Sum5(Rank(Cov5(H,V)))·Rank(Std5(H))",VWAP approximated by the typical price (H+L+C)/3,True,40,5.45
+gp_alpha6,gp_formulaic,Formulaic price-volume,,Sum5((H+L)/C),VWAP approximated by the typical price (H+L+C)/3,True,40,5.45
+sec_mom_1m,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),mean 21-day return of the other stocks in the same sector (sector momentum),sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+sec_mom_3m,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),mean 63-day return of the other stocks in the same sector,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+ind_mom_1m,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),mean 21-day return of the other stocks in the same industry,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+inducorr,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),mean 21-day return correlation with same-sector stocks,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+inducorr_p,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),"mean Corr(R⁺_i,R⁺_j)",sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+inducorr_n,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),"mean Corr(R⁻_i,R⁻_j)",sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+inducorr_chg,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),ρ_1m-ρ_3m,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+geogcorr,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),mean 21-day return correlation with stocks in the same state but a different sector,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+geogcorr_p,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),"mean Corr(R⁺,R⁺)",sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+geogcorr_n,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),"mean Corr(R⁻,R⁻)",sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+geogcorr_chg,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),ρ_1m-ρ_3m,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+net_degree,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),"degree in the return-correlation network (t-12m..t-1m, top-10% |ρ| edges)",sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+net_eigcent,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),eigenvector centrality in that network,sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+net_spill_20,relations,Relations / networks,Moskowitz-Grinblatt (1999); Hou (2007); Pirinsky-Wang (2006); Pu et al. (2023),mean 20-day return of network neighbours (spill-over),sector/industry from the metadata snapshot; geography = US state of the headquarters,False,252,103.94
+alpha001,alpha001,Alpha101,Kakushadze (2016) #1,Alpha#1 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.88
+alpha002,alpha002,Alpha101,Kakushadze (2016) #2,Alpha#2 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,1.87
+alpha003,alpha003,Alpha101,Kakushadze (2016) #3,Alpha#3 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.07
+alpha004,alpha004,Alpha101,Kakushadze (2016) #4,Alpha#4 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.75
+alpha005,alpha005,Alpha101,Kakushadze (2016) #5,Alpha#5 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.56
+alpha006,alpha006,Alpha101,Kakushadze (2016) #6,Alpha#6 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.82
+alpha007,alpha007,Alpha101,Kakushadze (2016) #7,Alpha#7 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,1.45
+alpha008,alpha008,Alpha101,Kakushadze (2016) #8,Alpha#8 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.23
+alpha009,alpha009,Alpha101,Kakushadze (2016) #9,Alpha#9 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.87
+alpha010,alpha010,Alpha101,Kakushadze (2016) #10,Alpha#10 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.97
+alpha011,alpha011,Alpha101,Kakushadze (2016) #11,Alpha#11 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.84
+alpha012,alpha012,Alpha101,Kakushadze (2016) #12,Alpha#12 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.5
+alpha013,alpha013,Alpha101,Kakushadze (2016) #13,Alpha#13 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.7
+alpha014,alpha014,Alpha101,Kakushadze (2016) #14,Alpha#14 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,1.31
+alpha015,alpha015,Alpha101,Kakushadze (2016) #15,Alpha#15 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.96
+alpha016,alpha016,Alpha101,Kakushadze (2016) #16,Alpha#16 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.56
+alpha017,alpha017,Alpha101,Kakushadze (2016) #17,Alpha#17 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.87
+alpha018,alpha018,Alpha101,Kakushadze (2016) #18,Alpha#18 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.42
+alpha019,alpha019,Alpha101,Kakushadze (2016) #19,Alpha#19 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.65
+alpha020,alpha020,Alpha101,Kakushadze (2016) #20,Alpha#20 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.43
+alpha021,alpha021,Alpha101,Kakushadze (2016) #21,Alpha#21 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.8
+alpha022,alpha022,Alpha101,Kakushadze (2016) #22,Alpha#22 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.37
+alpha023,alpha023,Alpha101,Kakushadze (2016) #23,Alpha#23 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.5
+alpha024,alpha024,Alpha101,Kakushadze (2016) #24,Alpha#24 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.61
+alpha025,alpha025,Alpha101,Kakushadze (2016) #25,Alpha#25 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.96
+alpha026,alpha026,Alpha101,Kakushadze (2016) #26,Alpha#26 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,1.15
+alpha027,alpha027,Alpha101,Kakushadze (2016) #27,Alpha#27 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.96
+alpha028,alpha028,Alpha101,Kakushadze (2016) #28,Alpha#28 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.23
+alpha029,alpha029,Alpha101,Kakushadze (2016) #29,Alpha#29 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.57
+alpha030,alpha030,Alpha101,Kakushadze (2016) #30,Alpha#30 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.74
+alpha031,alpha031,Alpha101,Kakushadze (2016) #31,Alpha#31 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.65
+alpha032,alpha032,Alpha101,Kakushadze (2016) #32,Alpha#32 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.21
+alpha033,alpha033,Alpha101,Kakushadze (2016) #33,Alpha#33 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.43
+alpha034,alpha034,Alpha101,Kakushadze (2016) #34,Alpha#34 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.51
+alpha035,alpha035,Alpha101,Kakushadze (2016) #35,Alpha#35 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,1.23
+alpha036,alpha036,Alpha101,Kakushadze (2016) #36,Alpha#36 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.8
+alpha037,alpha037,Alpha101,Kakushadze (2016) #37,Alpha#37 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.58
+alpha038,alpha038,Alpha101,Kakushadze (2016) #38,Alpha#38 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.82
+alpha039,alpha039,Alpha101,Kakushadze (2016) #39,Alpha#39 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.0
+alpha040,alpha040,Alpha101,Kakushadze (2016) #40,Alpha#40 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.33
+alpha041,alpha041,Alpha101,Kakushadze (2016) #41,Alpha#41 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.34
+alpha042,alpha042,Alpha101,Kakushadze (2016) #42,Alpha#42 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.97
+alpha043,alpha043,Alpha101,Kakushadze (2016) #43,Alpha#43 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.83
+alpha044,alpha044,Alpha101,Kakushadze (2016) #44,Alpha#44 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.04
+alpha045,alpha045,Alpha101,Kakushadze (2016) #45,Alpha#45 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.54
+alpha046,alpha046,Alpha101,Kakushadze (2016) #46,Alpha#46 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.39
+alpha047,alpha047,Alpha101,Kakushadze (2016) #47,Alpha#47 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.76
+alpha048,alpha048,Alpha101,Kakushadze (2016) #48,Alpha#48 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,1.25
+alpha049,alpha049,Alpha101,Kakushadze (2016) #49,Alpha#49 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.36
+alpha050,alpha050,Alpha101,Kakushadze (2016) #50,Alpha#50 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.23
+alpha051,alpha051,Alpha101,Kakushadze (2016) #51,Alpha#51 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.33
+alpha052,alpha052,Alpha101,Kakushadze (2016) #52,Alpha#52 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.3
+alpha053,alpha053,Alpha101,Kakushadze (2016) #53,Alpha#53 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.17
+alpha054,alpha054,Alpha101,Kakushadze (2016) #54,Alpha#54 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.26
+alpha055,alpha055,Alpha101,Kakushadze (2016) #55,Alpha#55 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.27
+alpha057,alpha057,Alpha101,Kakushadze (2016) #57,Alpha#57 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.77
+alpha058,alpha058,Alpha101,Kakushadze (2016) #58,Alpha#58 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.86
+alpha059,alpha059,Alpha101,Kakushadze (2016) #59,Alpha#59 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.15
+alpha060,alpha060,Alpha101,Kakushadze (2016) #60,Alpha#60 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.32
+alpha061,alpha061,Alpha101,Kakushadze (2016) #61,Alpha#61 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.07
+alpha062,alpha062,Alpha101,Kakushadze (2016) #62,Alpha#62 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.82
+alpha063,alpha063,Alpha101,Kakushadze (2016) #63,Alpha#63 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.0
+alpha064,alpha064,Alpha101,Kakushadze (2016) #64,Alpha#64 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.48
+alpha065,alpha065,Alpha101,Kakushadze (2016) #65,Alpha#65 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.44
+alpha066,alpha066,Alpha101,Kakushadze (2016) #66,Alpha#66 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.84
+alpha067,alpha067,Alpha101,Kakushadze (2016) #67,Alpha#67 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.57
+alpha068,alpha068,Alpha101,Kakushadze (2016) #68,Alpha#68 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.64
+alpha069,alpha069,Alpha101,Kakushadze (2016) #69,Alpha#69 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.22
+alpha070,alpha070,Alpha101,Kakushadze (2016) #70,Alpha#70 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.1
+alpha071,alpha071,Alpha101,Kakushadze (2016) #71,Alpha#71 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.95
+alpha072,alpha072,Alpha101,Kakushadze (2016) #72,Alpha#72 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,3.5
+alpha073,alpha073,Alpha101,Kakushadze (2016) #73,Alpha#73 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.46
+alpha074,alpha074,Alpha101,Kakushadze (2016) #74,Alpha#74 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.53
+alpha075,alpha075,Alpha101,Kakushadze (2016) #75,Alpha#75 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.4
+alpha076,alpha076,Alpha101,Kakushadze (2016) #76,Alpha#76 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.31
+alpha077,alpha077,Alpha101,Kakushadze (2016) #77,Alpha#77 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.94
+alpha078,alpha078,Alpha101,Kakushadze (2016) #78,Alpha#78 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.76
+alpha079,alpha079,Alpha101,Kakushadze (2016) #79,Alpha#79 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.51
+alpha080,alpha080,Alpha101,Kakushadze (2016) #80,Alpha#80 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.05
+alpha081,alpha081,Alpha101,Kakushadze (2016) #81,Alpha#81 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,4.34
+alpha082,alpha082,Alpha101,Kakushadze (2016) #82,Alpha#82 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.57
+alpha083,alpha083,Alpha101,Kakushadze (2016) #83,Alpha#83 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,1.35
+alpha084,alpha084,Alpha101,Kakushadze (2016) #84,Alpha#84 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,0.72
+alpha085,alpha085,Alpha101,Kakushadze (2016) #85,Alpha#85 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,3.1
+alpha086,alpha086,Alpha101,Kakushadze (2016) #86,Alpha#86 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.05
+alpha087,alpha087,Alpha101,Kakushadze (2016) #87,Alpha#87 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.24
+alpha088,alpha088,Alpha101,Kakushadze (2016) #88,Alpha#88 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,4.02
+alpha089,alpha089,Alpha101,Kakushadze (2016) #89,Alpha#89 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.38
+alpha090,alpha090,Alpha101,Kakushadze (2016) #90,Alpha#90 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.12
+alpha091,alpha091,Alpha101,Kakushadze (2016) #91,Alpha#91 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.32
+alpha092,alpha092,Alpha101,Kakushadze (2016) #92,Alpha#92 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.15
+alpha093,alpha093,Alpha101,Kakushadze (2016) #93,Alpha#93 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.36
+alpha094,alpha094,Alpha101,Kakushadze (2016) #94,Alpha#94 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.19
+alpha095,alpha095,Alpha101,Kakushadze (2016) #95,Alpha#95 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,2.43
+alpha096,alpha096,Alpha101,Kakushadze (2016) #96,Alpha#96 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.85
+alpha097,alpha097,Alpha101,Kakushadze (2016) #97,Alpha#97 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.65
+alpha098,alpha098,Alpha101,Kakushadze (2016) #98,Alpha#98 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,4.26
+alpha099,alpha099,Alpha101,Kakushadze (2016) #99,Alpha#99 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,False,300,2.62
+alpha100,alpha100,Alpha101,Kakushadze (2016) #100,Alpha#100 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,3.2
+alpha101,alpha101,Alpha101,Kakushadze (2016) #101,Alpha#101 (original formula),VWAP approximated by the typical price; ADV = mean share volume; indneutralize by sector,True,300,0.35

@@ -1,0 +1,38 @@
+# --- Python / Jupyter ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Data: the zipped raw parquet is tracked; the unzipped copy and derived data are not ---
+data/raw/*.parquet
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# --- Heavy caches and checkpoints (rebuild, or share via a release / external storage) ---
+*.npz
+*.pkl
+*.ckpt
+checkpoints/
+**/cache/results_smoke/
+
+# --- Experiment tracking / training outputs ---
+logs/*.log
+**/logs/*.log
+wandb/
+lightning_logs/
+outputs/
+multirun/
+runs/
+
+# --- Local environment artefacts ---
+env/setup.log

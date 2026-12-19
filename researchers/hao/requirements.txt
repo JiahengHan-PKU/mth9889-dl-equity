@@ -1,0 +1,17 @@
+jupyterlab
+ipython
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+matplotlib
+seaborn
+torch
+xgboost
+cvxpy
+PyPortfolioOpt
+bottleneck
+joblib
+threadpoolctl
+tqdm
