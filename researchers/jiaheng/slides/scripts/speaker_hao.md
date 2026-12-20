@@ -1,6 +1,6 @@
-# Speaker notes for Hao: research framework, features and deep alpha models (slides 8 to 16)
+# Speaker notes for Hao: research framework, features and deep alpha models (slides 8 to 17)
 
-About 7 minutes for nine slides. Read the script as written. Words in **bold** are the ones to stress. Slide and appendix numbers match `slides/main.pdf` as of December 20. If a slide is added before yours, the numbers shift but the order stays the same. Every appendix is one click away from the button in the lower right corner of the slide, and every appendix has a back button.
+About 7.5 minutes for ten slides. Read the script as written. Words in **bold** are the ones to stress. Slide and appendix numbers match `slides/main.pdf` as of December 20. If a slide is added before yours, the numbers shift but the order stays the same. Every appendix is one click away from the button in the lower right corner of the slide, and every appendix has a back button.
 
 Part 1 is the script. Part 2 lists likely questions with short answers. Part 3 is documentation for your agent, with the code and result files behind every number.
 
@@ -141,8 +141,6 @@ Must say on slide 15:
 > Only one passes the test: **bagging the small MLP**, IC 0.028, against 0.026 for twenty seeds on the same data, p equals 0.033. Since bootstraps beat seeds with the same network, the gain comes from **diverse training data**, not from capacity. Boosting and blending raise the IC a little, but none reaches p below 0.05, so they are not adopted.
 >
 > Our final alpha is therefore the bagged small MLP, with IC **0.028, twice v0**, and the p-value of 0.007 that you saw on slide 9.
->
-> I now hand over to Jiaheng for the risk model, the portfolio and the results.
 
 Must say on slide 16:
 
@@ -150,6 +148,20 @@ Must say on slide 16:
 - Bootstraps beat seeds with the same network, so the gain comes from diverse training data, not capacity. Bagging a network of width 1024 does not help (p 0.35).
 - Boosting on ridge residuals reaches 0.028 but misses p below 0.05 (best p 0.093), blending with v0 reaches 0.029 but p is 0.17.
 - The adopted alpha is the bagged small MLP: IC 0.028, twice v0, p 0.007 against v0.
+
+### Slide 17. Is the deep signal real? (40 seconds)
+
+> To sum up the alpha, on the left is the path from v0 to our final model. Each bar adds one change. S2 with the small MLP is not yet significant on its own. The **8-year window** gives the largest step, p 0.001, and seeds and bagging add smaller but significant steps. We end at **0.028, twice v0**.
+>
+> Is this real, or can our pipeline find signal in anything? On the right we trained the same bagged model **100 times on shuffled labels**, permuted across stocks within each day. The IC is zero on average and at most 0.015, far below the real 0.028. The signal is **not an artefact** of the pipeline, p equals 1 over 101.
+>
+> I now hand over to Jiaheng for the risk model, the portfolio and the results.
+
+Must say on slide 17:
+
+- Every step of the path is an A/B test against the step before, p values under the bars.
+- The 8-year window is the largest gain (0.0179 to 0.0256, p 0.001).
+- 100 placebo runs with shuffled labels: mean 0.0002, maximum 0.0151, real 0.0282, p = 1/101.
 - Hand over to Jiaheng.
 
 ### If a short version is needed (about 5 minutes)
@@ -230,6 +242,7 @@ Give this part and the repository to your agent and ask it to explain each point
 - Paired one-sided test used everywhere: `src/eqdl/stats/hypothesis.py`, `paired_bootstrap_test`.
 - Stationary bootstrap indices (Politis and Romano 1994): `src/eqdl/stats/indices.py`, `stationary_bootstrap_indices`.
 - Block length (Politis and White 2004 with the Patton, Politis and White 2009 correction) and the SE plateau check: `src/eqdl/stats/block_length.py`, `politis_white_block_length` and `select_block_length`.
+- Slide 17: `researchers/jiaheng/slides/figures/fig_checks.py` (adoption path with step p-values, output `results/dl/ladder_table.csv`, and the 100 placebo runs in `results/dl/placebo/ic_P_A_mlp_S2_w8_bag20_*.parquet`).
 - Figures: `researchers/jiaheng/slides/figures/fig_ab.py` (slide 9, bagged MLP against v0, d bar 0.0145, p 0.007) and `fig_block.py` (appendix A3, block length 15, i.i.d. SE 0.00339 against block SE 0.00583).
 - Module-by-module search as pseudocode: appendix A4 in `app_protocol.tex`.
 - v0 daily IC: `researchers/jiaheng/results/ladder/dev/R9.pkl`.
