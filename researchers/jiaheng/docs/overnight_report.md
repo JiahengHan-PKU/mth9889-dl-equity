@@ -127,6 +127,17 @@ captures, so it gets zero weight on top of v2.
   years) and 0.0225 (expanding), MLP expanding with 20 seeds 0.0258, against random-feature ridge 0.0318 and 0.0319
   at 10 and 12 years. The learning curve is in
   `figures/overnight/fig_diag_learning_curve`.
+- A simulation reproduces the ranking (`scripts/sim_capacity.py`, `figures/overnight/fig_sim_capacity`). Synthetic
+  panels with 100 stocks a day and 40 Gaussian features, a true score that is linear, half nonlinear or purely
+  nonlinear (a random ReLU teacher with its linear part removed), and noise set so that the oracle IC is about
+  0.047, close to the real problem. Five repetitions, test on 10 fresh years. With a linear truth the MLPs trail
+  ridge at every sample size (8 years: 0.039 and 0.037 against 0.044) and only approach it at 64 years. With a half
+  nonlinear truth the 8-year ranking is random-feature ridge 0.033, ridge 0.031, MLP width 512 0.029, MLP width 64
+  0.026, the same order as on the real data, and the MLPs match random-feature ridge only at 64 years (0.037 against
+  0.038). With a purely nonlinear truth ridge is useless (0.000), but random-feature ridge is still as good as the
+  wide MLP at every size (8 years 0.019 and 0.020). At a stock-return signal-to-noise ratio, a trained network needs
+  far more than 8 years of data to beat a random-feature ridge even when the truth is nonlinear, because the random
+  features buy the nonlinearity without paying the estimation noise of learning the features.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
   The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
   GRU, LSTM and GRU-ODE 0.0231 to 0.0232, TCN 0.0224), and random-feature ridge stays better than every one of them
@@ -140,6 +151,12 @@ captures, so it gets zero weight on top of v2.
   part of the deep family.
 - The ridge advantage is spread over years and volatility regimes (gap 0.002 to 0.005 in each volatility tercile,
   `results/diagnostics/ic_gap_by_year.csv`).
+
+*Figure `fig_sim_capacity`. Simulated test rank IC against the number of training years (log scale) for ridge,
+random-feature ridge (4096 features) and two-layer MLPs of width 64 and 512, when the true score is (a) linear,
+(b) half linear and half nonlinear, (c) purely nonlinear. 100 stocks a day, 40 features, oracle IC about 0.047
+(dotted). Mean of five repetitions with standard errors, each scored on 10 fresh years. The vertical line marks the
+8-year window used on the real data.*
 
 ## Look-ahead and timing checks
 
