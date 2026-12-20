@@ -162,9 +162,11 @@ captures, so it gets zero weight on top of v2.
   return-generating relation changes over a decade, a data-hungry model cannot be fed enough relevant data.
   The real data do not show fast drift, though (`scripts/signal_decay.py`, `results/diagnostics/signal_decay.csv`).
   Ridge frozen after a 3-year window and scored on each later year up to 2015 keeps an IC of 0.017 to 0.032 for gaps
-  of 1 to 9 years (full pool), and with test-year fixed effects removed older models are not worse (models 6 to 9
-  years old are 0.017 to 0.021 better than 1-year-old ones, because their windows cover the informative 2003-2008
-  years). Gaps of 10 years and more fall to about zero, but they come from few pairs, all trained in 2001-2004.
+  of 1 to 9 years (full pool), and with test-year fixed effects removed older models are not worse (gaps 2 to 4
+  within 0.003 of gap 1, gaps 5 to 9 better by 0.011 to 0.021, consistent with their windows covering the
+  informative 2003-2008 years). The raw IC at gaps of 10 years and more is about zero, but these 15 pairs (trained
+  2001-2005) are all tested in the weak years 2011-2015, and after the test-year effects they are within 0.01 of
+  gap 1.
   What matters is which years a model learns from more than how recent they are, so the slow-drift panel is the
   relevant case and the fast-drift panel is an upper bound. The low signal-to-noise ratio remains the main reason.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
