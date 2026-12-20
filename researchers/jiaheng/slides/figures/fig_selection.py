@@ -15,7 +15,7 @@ RES = Path(__file__).resolve().parents[2] / "results" / "factors"
 ic = pd.read_parquet(RES / "set_ic.parquet")
 summ = pd.read_csv(RES / "summary.csv").set_index(["set", "model"])
 sets = json.load(open(RES / "sets.json"))
-RULES = [("S0", "S0 baseline 21"), ("S1", "S1 all"), ("S2", "S2 significance"), ("S3a", "S3 tournament"),
+RULES = [("S0", "S0 baseline features"), ("S1", "S1 all"), ("S2", "S2 significance"), ("S3a", "S3 tournament"),
          ("S4", "S4 stability")]
 MODELS = [("ridge", "Ridge", NAVY), ("xgb", "XGBoost", ORANGE)]
 
@@ -48,7 +48,7 @@ a.set_yticks(range(len(RULES)), [n for _, n in RULES])
 a.invert_yaxis()
 a.set_xlabel(r"Mean daily rank IC ($\times 10^{-2}$)")
 a.legend(loc="upper right", fontsize=6.3, frameon=False, handletextpad=0.3, borderaxespad=0.2)
-a.set_xlim(-0.9, 5.3)
+a.set_xlim(-0.9, 6.0)
 a.set_xticks([0, 1, 2, 3])
 a.set_title("(a) Forecast skill by selection rule")
 
