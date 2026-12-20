@@ -81,7 +81,7 @@ Each switch is added to the 8-year MLP (0.0256) and tested with the addition rul
 | WPCC loss instead of IC loss | 0.0250 | -0.0006 | 0.97 |
 | MSE loss instead of IC loss | 0.0257 | +0.0001 | 0.14 |
 | FactorVAE head on the MLP | 0.0235 | -0.0022 | 0.77 |
-| FactorVAE head on the GRU (against the 8-year GRU, 0.0230) | 0.0202 | -0.0028 | 0.95 |
+| FactorVAE head on the GRU (against the 8-year GRU, 0.0230) | 0.0202 | -0.0029 | 0.78 |
 
 The neighbour-mean pretest recommended in the lectures explains the GAT result: on none of three graphs (industry,
 correlation kNN, their union) does the neighbour mean of the ridge score or of past residual returns carry IC after
@@ -195,6 +195,13 @@ costs take most of it. At 10 bps the current 5-day book (0.50) is already close 
 (0.26 at turnover 22 per year). The right speed therefore depends on the cost assumption, which should be fixed
 before the monetisation tests. The grid is in-sample on the development period, so any cell chosen from it needs
 its own test.
+
+The same grid with the random-feature ridge trained on 1, 3, 5, 10 and 20-day labels tests whether a slower label
+gives a cheaper signal. It does not. With 5-day holding the long-short gross Sharpe is 1.44 (1-day label), 1.42
+(3), 1.38 (5), 1.15 (10) and 0.66 (20), so the longer labels lose the short-horizon part of the alpha that pays for
+the trading. At 10 bps the 5-day label stays best (0.55). At 20 bps the 10-day label held 20 days is the least bad
+long-short book (0.19 against 0.08 for the 5-day label), a difference far inside the noise. Slower trading of the
+5-day signal is therefore a better lever than a slower label.
 
 *Figure `fig_turnover`. Net Sharpe ratio of the v2 long-short quintile book, 2006-2015. (a) Without smoothing,
 against the holding period of each tranche, for four cost levels per unit of turnover. (b) Every combination of

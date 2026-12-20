@@ -20,7 +20,8 @@ from eqdl.data import build_dataset
 from eqdl.paths import JIAHENG_DIR
 
 RES = JIAHENG_DIR / "results"
-NAMES = ["v2_ridge_rfridge_w8", "rfridge_w8", "ridge_w8", "mlp_w8", "cnn_tf_w8", "lgbm_w8"]
+NAMES = ["v2_ridge_rfridge_w8", "rfridge_w8", "ridge_w8", "mlp_w8", "cnn_tf_w8", "lgbm_w8",
+         "h1_rfridge", "h3_rfridge", "h5_rfridge", "h10_rfridge", "h20_rfridge"]
 HALF_LIVES = [0, 1, 2, 3, 5, 10]
 HOLDS = [1, 3, 5, 10, 20]
 COSTS_BPS = [0, 5, 10, 20]
@@ -67,7 +68,7 @@ def main():
     sigs = {"v0_R9": r9.reindex(index=idx, columns=cols), **sigs}
     ret = ds.panel.total_return.reindex(index=idx, columns=cols).fillna(0.0)
     uni = ds.universe.reindex(index=idx, columns=cols).fillna(False).astype(bool)
-    out = Parallel(n_jobs=len(sigs))(delayed(run_signal)(n, s, ret, uni) for n, s in sigs.items())
+    out = Parallel(n_jobs=12)(delayed(run_signal)(n, s, ret, uni) for n, s in sigs.items())
     df = pd.DataFrame([r for rows, _ in out for r in rows])
     (RES / "monetisation").mkdir(exist_ok=True)
     df.to_csv(RES / "monetisation" / "turnover_grid.csv", index=False)
