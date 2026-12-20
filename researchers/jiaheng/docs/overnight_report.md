@@ -156,9 +156,11 @@ captures, so it gets zero weight on top of v2.
   ratio explains why the deep models cannot beat random features. Why they still fall short of them on real data
   must come from what the simulation leaves out. Correlated features are not it: with a within-group feature
   correlation of 0.5 (8 groups of 5, `sim_corr05_seeds5_rep*.csv`) the 5-seed MLPs still tie random-feature ridge
-  (4, 8, 16 years: 0.031, 0.033, 0.038 against 0.031, 0.032, 0.038). The candidates left untested are non-Gaussian
-  features, a factor set that changes every year, and hyperparameters tuned on 4-year windows in 2003-2005 (the
-  tuning-year winners lose on 2006-2015).
+  (4, 8, 16 years: 0.031, 0.033, 0.038 against 0.031, 0.032, 0.038). Fat-tailed labels are not it either: with
+  Student-t noise of 3 degrees of freedom (`sim_t3_seeds5_rep*.csv`, oracle rank IC 0.068) the 5-seed MLPs again
+  tie (0.043, 0.047, 0.050 against 0.043, 0.046, 0.051). The candidates left untested are the joint structure of
+  the real features (their marginals are rank-Gaussian), a factor set that changes every year, and hyperparameters
+  tuned on 4-year windows in 2003-2005 (the tuning-year winners lose on 2006-2015).
   Repeating the half nonlinear case at higher signal-to-noise ratios moves the crossover forward
   (`figures/overnight/fig_sim_snr`). At oracle IC 0.10 the wide MLP reaches random-feature ridge at about 16 years
   (0.080 against 0.077), at oracle IC 0.20 it already leads at 4 years (0.163 against 0.155) and stays ahead. Deep

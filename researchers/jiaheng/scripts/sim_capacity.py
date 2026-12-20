@@ -45,6 +45,7 @@ def signal(X, t, rho):
     return np.sqrt(1 - rho) * lin + np.sqrt(rho) * nl
 
 
+NOISE_DF = 0.0      # Student-t degrees of freedom of the label noise (0 = Gaussian), set from --noise-df
 FEAT_CORR = 0.0     # within-group feature correlation (8 groups of 5 features), set from --feat-corr
 
 
@@ -68,7 +69,13 @@ def make(n_days, t, rho, noise_sd, g, day0=0, t2=None, omega=0.0):
     s_d = cos(omega d) s1 + sin(omega d) s2, so truths k days apart have correlation cos(omega k)."""
     X = draw_X(n_days, g)
     s = true_score(X, t, rho, day0, t2, omega)
-    y = s + noise_sd * torch.randn(n_days, N, device=DEV, generator=g)
+    if NOISE_DF > 0:                                    # Student-t noise scaled to the same variance
+        e = torch.randn(n_days, N, device=DEV, generator=g)
+        chi = torch.distributions.Chi2(torch.tensor(NOISE_DF, device=DEV)).sample((n_days, N))
+        e = e / torch.sqrt(chi / NOISE_DF) * np.sqrt((NOISE_DF - 2) / NOISE_DF)
+    else:
+        e = torch.randn(n_days, N, device=DEV, generator=g)
+    y = s + noise_sd * e
     return X, y
 
 
@@ -158,11 +165,12 @@ def main():
     ap.add_argument("--drift-years", type=float, default=0.0,
                     help="years after which the truth has correlation 0.5 with today's (0 = stationary)")
     ap.add_argument("--test-years", type=int, default=10)
+    ap.add_argument("--noise-df", type=float, default=0.0, help="Student-t label noise (0 = Gaussian)")
     ap.add_argument("--feat-corr", type=float, default=0.0, help="within-group correlation of the features")
     ap.add_argument("--mlp-seeds", type=int, default=1, help="average the MLP scores over this many seeds")
     args = ap.parse_args()
-    global FEAT_CORR
-    FEAT_CORR = args.feat_corr
+    global FEAT_CORR, NOISE_DF
+    FEAT_CORR, NOISE_DF = args.feat_corr, args.noise_df
     out = JIAHENG_DIR / "results" / "diagnostics" / args.out
     # Pearson corr of s and s + e is 1 / sqrt(1 + sd^2); rank IC is close to Pearson for Gaussian data
     noise_sd = float(np.sqrt(1 / args.oracle_ic ** 2 - 1))
