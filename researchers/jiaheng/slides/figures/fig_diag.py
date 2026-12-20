@@ -41,11 +41,12 @@ x = np.arange(3)
 a.bar(x - 0.19, [R[f"{n} beyond ridge"] * 100 for n in nets], 0.36, color=ORANGE, label="network beyond ridge")
 a.bar(x + 0.19, [R[f"ridge beyond {n}"] * 100 for n in nets], 0.36, color=GRAY, label="ridge beyond network")
 for i, n in enumerate(nets):
-    a.text(i, 1.33, rf"$\rho$ = {C[f'Ridge|{n}']:.2f}", ha="center", fontsize=6, color=NAVY)
+    top = max(R[f"{n} beyond ridge"], R[f"ridge beyond {n}"]) * 100
+    a.text(i, top + 0.05, rf"$\rho$ = {C[f'Ridge|{n}']:.2f}", ha="center", va="bottom", fontsize=6, color=NAVY)
 a.set_xticks(x, nets)
 a.set_ylim(0, 1.5)
 a.set_ylabel(r"Residual rank IC ($\times 10^{-2}$)")
-a.legend(frameon=False, fontsize=5.8, loc="upper left", bbox_to_anchor=(0, 0.92))
+a.legend(frameon=False, fontsize=5.8, loc="upper left", borderaxespad=0.2)
 a.set_title("(a) What each model adds to the other", fontsize=7, loc="left")
 a = ax[1]
 yrs = Y.index.to_numpy()
