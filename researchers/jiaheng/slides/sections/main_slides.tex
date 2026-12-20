@@ -252,8 +252,8 @@
 \begin{frame}[label=concl]{\chap{9}{Conclusion}}
   \vspace{-1mm}\centering
   \begin{tikzpicture}[x=1mm,y=1mm]
-    \answer{a}{(0,0)}{alpha}{1. Small networks win}{A bagged small MLP on daily data doubles the IC. Larger or sequence networks do not beat ridge.}{0.0282}{IC, v0 0.0137, $p = 0.008$}
-    \answer{b}{(0,-14)}{risk-res}{2. NLS is hard to beat}{No deep covariance estimator significantly beats nonlinear shrinkage on any metric.}{0.11}{smallest $p$ against NLS}
+    \answer{a}{(0,0)}{alpha}{1. Small networks win}{We adopt 20 bagged small MLPs on daily data, which double the IC. Larger or sequence networks do not beat ridge.}{0.0282}{IC, v0 0.0137, $p = 0.008$}
+    \answer{b}{(0,-14)}{risk-res}{2. NLS is hard to beat}{No deep covariance estimator significantly beats nonlinear shrinkage, so the book keeps the FF5 factor model.}{0.11}{smallest $p$ against NLS}
     \answer{c}{(0,-28)}{holdout}{3. An edge until 2015}{The FF5 neutral, cost-aware book pays in 2006 to 2015 and fails in 2016 to 2020 as the factors fade.}{1.00 / $-$0.73}{net Sharpe, dev / holdout}
     \answer{d}{(0,-42)}{checks}{4. Honest by design}{Frozen tuning, paired tests, placebos and a one-shot holdout reveal the decay instead of hiding it.}{1/101}{placebo $p$-value}
     \node[anchor=north west,inner sep=0pt,minimum width=141.6mm,minimum height=11mm,draw=accent,line width=0.8pt] (e) at (0,-57) {};
