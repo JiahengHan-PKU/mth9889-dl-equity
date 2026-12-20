@@ -1,0 +1,28 @@
+{
+ "net": {
+  "encoder": "cnn_tf",
+  "n_features": 21,
+  "seq_channels": 3,
+  "seq_len": 40,
+  "hidden": 32,
+  "layers": 2,
+  "dropout": 0.21962530375948539,
+  "heads": 2,
+  "use_features": true,
+  "relation": "none",
+  "aux_vol": false,
+  "ode_steps": 4
+ },
+ "train": {
+  "lr": 0.0029385738769857773,
+  "weight_decay": 0.0001144577738824742,
+  "epochs": 4,
+  "batch_days": 32,
+  "loss": "ic",
+  "aux_weight": 0.0,
+  "grad_clip": 1.0
+ },
+ "tune_value": 0.05032776293502366,
+ "n_params": 4393,
+ "trials": 24
+}

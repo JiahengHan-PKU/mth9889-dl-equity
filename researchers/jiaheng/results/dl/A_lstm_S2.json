@@ -1,0 +1,28 @@
+{
+ "net": {
+  "encoder": "lstm",
+  "n_features": 21,
+  "seq_channels": 3,
+  "seq_len": 20,
+  "hidden": 32,
+  "layers": 2,
+  "dropout": 0.3982094846559218,
+  "heads": 4,
+  "use_features": true,
+  "relation": "none",
+  "aux_vol": false,
+  "ode_steps": 4
+ },
+ "train": {
+  "lr": 0.0016776683337980502,
+  "weight_decay": 1.3503902257548487e-05,
+  "epochs": 7,
+  "batch_days": 32,
+  "loss": "ic",
+  "aux_weight": 0.0,
+  "grad_clip": 1.0
+ },
+ "tune_value": 0.0649854906125533,
+ "n_params": 16481,
+ "trials": 24
+}

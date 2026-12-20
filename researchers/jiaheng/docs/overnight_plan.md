@@ -208,6 +208,30 @@ The result is pipeline v3.
 Figures go to `figures/overnight/`. Factor and deep-learning sections are added to the notebook tomorrow, after
 review.
 
+## Added at 02:10: blend test and diagnosis of the deep models
+
+Interim result: on S2 no deep encoder beats ridge (ridge 0.0212, MLP 0.0179, CNN-TF 0.0178, LSTM 0.0143, p of
+ridge better 0.01 to 0.03), and an expanding window lifts ridge to 0.0257. The instructor does not require the
+deep model to win, so if it keeps losing we explain why. Two additions:
+
+- Blend test (addition rule). Ridge plus a deep component (MLP, the average of MLP, CNN-TF and GRU, and LightGBM
+  as a non-deep control). The blend weight is chosen on the tuning years 2003-2005 from out-of-sample scores of
+  those years (`run_dl.py --stage T`), frozen, and tested on dev with a one-sided paired bootstrap, p < 0.10.
+- Missing family added: a cross-sectional Transformer (attention over all stocks of the day, `relation=csattn`).
+- Diagnosis, run whatever the blend result:
+  - selection over-fit: tuning-year IC against dev IC per family (complex models win on tuning years and lose on
+    dev);
+  - learning curve: dev IC against the training window (3, 5, 8 years and expanding) for ridge and MLP, to see
+    whether the deep model is data-limited;
+  - capacity curve: MLP width (and random-feature ridge width) against dev IC;
+  - seed dispersion: IC of single seeds against the 5-seed average;
+  - orthogonal information: correlation of deep and ridge scores, and the IC of the deep score after projecting
+    out the ridge score each day;
+  - where the gap comes from: IC difference by year and by market-volatility regime, and the effect of the thin
+    late-year feature sets (S2 has 3 features in 2015);
+  - signal-to-noise: the theoretical ceiling of a 5-day cross-sectional IC given the univariate ICs, and the
+    effective number of independent observations per refit.
+
 ## Deferred to tomorrow
 
 - FactorGCL-lite and FactorVAE retest.

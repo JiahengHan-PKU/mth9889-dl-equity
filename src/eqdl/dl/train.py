@@ -94,6 +94,9 @@ def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: n
     loss_fn = LOSSES[tcfg.loss]
     seq_len = ncfg.seq_len if ncfg.encoder != "mlp" else 0
     tr = torch.as_tensor(train_days, device=dev)
+    # keep only days with a usable cross-section (early days of an expanding window have no universe yet)
+    n_lab = (data.has_y[tr[:, None], data.idx[tr]] & data.valid[tr]).sum(1)
+    tr = tr[n_lab >= 20]
     steps = max(1, len(tr) // tcfg.batch_days)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=tcfg.lr, total_steps=steps * tcfg.epochs,
                                                 pct_start=0.1)

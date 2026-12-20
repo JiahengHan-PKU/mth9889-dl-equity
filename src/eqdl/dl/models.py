@@ -41,7 +41,7 @@ class NetConfig:
     dropout: float = 0.1
     heads: int = 4
     use_features: bool = True             # sequence encoders: also feed today's features through an MLP branch
-    relation: str = "none"                # none, gat
+    relation: str = "none"                # none, gat (graph), csattn (attention over all stocks of the day)
     aux_vol: bool = False                 # extra head predicting 5-day realised volatility
     ode_steps: int = 4
 
@@ -204,7 +204,7 @@ class AlphaNet(nn.Module):
                 raise ValueError(enc)
             d += H
         self.fuse = nn.Sequential(nn.Linear(d, H), nn.GELU(), nn.Dropout(cfg.dropout))
-        self.rel = GatedGAT(H, cfg.heads, cfg.dropout) if cfg.relation == "gat" else None
+        self.rel = GatedGAT(H, cfg.heads, cfg.dropout) if cfg.relation in ("gat", "csattn") else None
         self.head = nn.Linear(H, 1)
         self.vol_head = nn.Linear(H, 1) if cfg.aux_vol else None
 
@@ -226,7 +226,8 @@ class AlphaNet(nn.Module):
     def forward(self, x, seq, mask, adj=None) -> Dict[str, torch.Tensor]:
         h = self.embed(x, seq, mask)
         if self.rel is not None:
-            h = self.rel(h, adj & mask[:, None, :] & mask[:, :, None])
+            full = mask[:, None, :] & mask[:, :, None]
+            h = self.rel(h, full if self.cfg.relation == "csattn" else adj & full)
         out = {"score": cs_norm(self.head(h).squeeze(-1), mask)}
         if self.vol_head is not None:
             out["vol"] = self.vol_head(h).squeeze(-1)

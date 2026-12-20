@@ -101,14 +101,19 @@ def main():
             nc, tc, study = tune(pool, name, space(cand), nc0, base_t, tune_folds, cols, n_trials=args.trials,
                                  timeout=args.timeout, n_parallel=4)
             best_val = study.best_value
+        elif args.stage == "T":
+            # stage T: out-of-sample scores of the frozen base on the tuning years (for blend weights)
+            nc, tc, best_val = base_n, base_t, float("nan")
+            study = type("S", (), {"trials": []})()
+            name = f"T_{args.base}"
         elif args.stage == "W":
             # stage W: the frozen base, only the refit window changes (no retuning)
             nc, tc, best_val = base_n, base_t, float("nan")
             study = type("S", (), {"trials": []})()
         else:
             # stages B and D: change one switch of the frozen base; only the epoch count is re-chosen
-            if cand == "gat":
-                nc, tc = replace(base_n, relation="gat"), replace(base_t, epochs=10)
+            if cand in ("gat", "csattn"):
+                nc, tc = replace(base_n, relation=cand), replace(base_t, epochs=10)
             elif cand == "aux_vol":
                 nc, tc = replace(base_n, aux_vol=True), replace(base_t, epochs=10, aux_weight=0.2)
             elif cand.startswith("loss_"):
@@ -117,8 +122,10 @@ def main():
                 raise ValueError(cand)
             nc, tc, study = tune(pool, name, frozen_space, nc, tc, tune_folds, cols, n_trials=1, n_parallel=1)
             best_val = study.best_value
-        scores, n_par = walk_forward_dl(pool, p, nc, tc, dev_folds, cols, seeds=tuple(range(args.seeds)))
-        ic = ic_series(scores, p.y, p.mask, p.dates, test)
+        folds = tune_folds if args.stage == "T" else dev_folds
+        days = np.concatenate([f.test for f in folds])
+        scores, n_par = walk_forward_dl(pool, p, nc, tc, folds, cols, seeds=tuple(range(args.seeds)))
+        ic = ic_series(scores, p.y, p.mask, p.dates, days)
         np.save(OUT / f"scores_{name}.npy", scores)
         ic.to_frame("ic").to_parquet(OUT / f"ic_{name}.parquet")
         json.dump({"net": asdict(nc), "train": asdict(tc), "tune_value": best_val, "n_params": n_par,
