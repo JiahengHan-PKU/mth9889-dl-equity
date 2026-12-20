@@ -22,11 +22,12 @@ are data-limited (the gain from 5 to 8 years of training data is larger for the 
 study repeats Hao's result: daily nonlinear shrinkage is not beaten by the deep denoisers, also with the full
 training budget.
 
-Later in the night four results sharpened this. Twenty seeds per encoder leave the ranking unchanged (random-feature
+Later in the night four results sharpened this, one of them correcting an earlier reading. Twenty seeds per encoder leave the ranking unchanged (random-feature
 ridge better than every deep encoder, p = 0.005 to 0.044). A simulation at the same signal-to-noise ratio
-reproduces the real ranking and shows that a trained MLP needs far more than 8 years to match random-feature ridge
-even when the truth is nonlinear, while at oracle IC 0.20 it wins within 4 years, so the weak signal, not the
-architectures, decides the outcome. A placebo with shuffled labels gives IC 0.0002 against 0.0270 for real labels
+shows that a single MLP needs far more than 8 years to match random-feature ridge even when the truth is
+nonlinear, while a 5-seed ensemble ties it at 8 years and a network wins within 4 years at oracle IC 0.20. The weak
+signal explains why deep models cannot beat random features here, the remaining real-data shortfall points to the
+tuning mismatch and the non-stationary feature set. A placebo with shuffled labels gives IC 0.0002 against 0.0270 for real labels
 (p = 1/201). At the portfolio level the IC gain does not reach the unchanged long-only R9 book (market beta about 1),
 but in signal-level books v2 earns net Sharpe 0.60 active long-only and 0.49 long-short against 0.11 and 0.00 for
 v0, with a gross long-short Sharpe of 1.26 that costs halve. The alpha is largest in the most liquid names and
@@ -138,21 +139,27 @@ captures, so it gets zero weight on top of v2.
   years) and 0.0225 (expanding), MLP expanding with 20 seeds 0.0258, against random-feature ridge 0.0318 and 0.0319
   at 10 and 12 years. The learning curve is in
   `figures/overnight/fig_diag_learning_curve`.
-- A simulation reproduces the ranking (`scripts/sim_capacity.py`, `figures/overnight/fig_sim_capacity`). Synthetic
+- A simulation explains part of the gap, not all of it (`scripts/sim_capacity.py`, `figures/overnight/fig_sim_capacity`). Synthetic
   panels with 100 stocks a day and 40 Gaussian features, a true score that is linear, half nonlinear or purely
   nonlinear (a random ReLU teacher with its linear part removed), and noise set so that the oracle IC is about
   0.047, close to the real problem. Five repetitions, test on 10 fresh years. With a linear truth the MLPs trail
   ridge at every sample size (8 years: 0.039 and 0.037 against 0.044) and only approach it at 64 years. With a half
   nonlinear truth the 8-year ranking is random-feature ridge 0.033, ridge 0.031, MLP width 512 0.029, MLP width 64
-  0.026, the same order as on the real data, and the MLPs match random-feature ridge only at 64 years (0.037 against
-  0.038). With a purely nonlinear truth ridge is useless (0.000), but random-feature ridge is still as good as the
-  wide MLP at every size (8 years 0.019 and 0.020). At a stock-return signal-to-noise ratio, a trained network needs
-  far more than 8 years of data to beat a random-feature ridge even when the truth is nonlinear, because the random
-  features buy the nonlinearity without paying the estimation noise of learning the features.
+  0.026, the same order as on the real data, and the single MLPs match random-feature ridge only at 64 years (0.037
+  against 0.038). With a purely nonlinear truth ridge is useless (0.000), but random-feature ridge is still as good as the
+  wide MLP at every size (8 years 0.019 and 0.020). These MLPs are single networks. Averaging 5 seeds, as the real
+  deep models do, removes most of the gap (`results/diagnostics/sim_seeds5_rep*.csv`, half nonlinear truth): the
+  5-seed MLPs reach 0.029 at 4 years, 0.032 to 0.033 at 8 years, 0.036 at 16 years and 0.038 to 0.039 at 32 years,
+  level with random-feature ridge (0.029, 0.033, 0.036, 0.038) and above ridge from 8 years on. So at this
+  signal-to-noise ratio a single trained network is too noisy, a seed ensemble is not, and the simulation predicts
+  a tie with random-feature ridge at 8 years rather than the significant loss seen on real data. Low signal-to-noise
+  ratio explains why the deep models cannot beat random features. Why they still fall short of them on real data
+  must come from what the simulation leaves out, such as non-Gaussian features, a factor set that changes every
+  year, and hyperparameters tuned on 4-year windows in 2003-2005 (the tuning-year winners lose on 2006-2015).
   Repeating the half nonlinear case at higher signal-to-noise ratios moves the crossover forward
   (`figures/overnight/fig_sim_snr`). At oracle IC 0.10 the wide MLP reaches random-feature ridge at about 16 years
   (0.080 against 0.077), at oracle IC 0.20 it already leads at 4 years (0.163 against 0.155) and stays ahead. Deep
-  networks win where the signal is strong. Daily stock returns sit at the low end, where 8 years are not enough.
+  networks win where the signal is strong, daily stock returns sit at the low end (single-seed MLPs in this panel).
   A drifting truth closes the remaining escape route, more data (`figures/overnight/fig_sim_drift`). When the true
   score rotates slowly between two teachers (correlation 0.5 after 16 or after 8 years, test on the 2 years after
   training), older data become less relevant, the learning curves flatten or turn down, and longer windows stop
@@ -168,7 +175,7 @@ captures, so it gets zero weight on top of v2.
   2001-2005) are all tested in the weak years 2011-2015, and after the test-year effects they are within 0.01 of
   gap 1.
   What matters is which years a model learns from more than how recent they are, so the slow-drift panel is the
-  relevant case and the fast-drift panel is an upper bound. The low signal-to-noise ratio remains the main reason.
+  relevant case and the fast-drift panel is an upper bound.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
   The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
   GRU, LSTM and GRU-ODE 0.0231 to 0.0232, TCN 0.0224), and random-feature ridge stays better than every one of them
