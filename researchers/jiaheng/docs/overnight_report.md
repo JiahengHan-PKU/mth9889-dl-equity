@@ -285,5 +285,8 @@ All at 600 dpi, PNG and PDF, under `figures/`.
 - Tuning folds use 4-year windows while the adopted window is 8 years, so the deep hyperparameters were not retuned
   for the longer window.
 - The ladder R0 reproduction on 2018-2020 is quoted from the run log, its result files were not kept.
-- The DL risk denoisers ran with a reduced step budget because the GPU was shared. A full-budget rerun is in tmux
-  session `risk` (`results/risk/budget600/`).
+- The DL risk denoisers first ran with a reduced step budget because the GPU was shared. The full-budget rerun
+  (Det 1500 steps, Diffusion 3000 steps, E2E 200 steps, 3 seeds, finished 07:13, `results/risk/budget600/`) gives
+  the same conclusions: capped GMV volatility 0.1764 to 0.1771 for every daily estimator, unconstrained GMV Det
+  0.1235, Diffusion 0.1242, E2E 0.1218 against NLS 0.1238 (p against NLS 0.60, 0.62, 0.078), all better than
+  Ledoit-Wolf (p <= 0.0003). Figures with the suffix `_budget600`.
