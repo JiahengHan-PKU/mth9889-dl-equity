@@ -1,22 +1,28 @@
 % Chapter 8: portfolio construction and results (matches scripts/opt_ls.py, ls_grid.py, monetisation_table.py)
+\newcommand{\optdef}[1]{\par\vspace{0.8mm}{\fontsize{7.3}{8.8}\selectfont\raggedright #1\par}}
+\newcommand{\boxeq}[2]{\par\vspace{0.3mm}\noindent\makebox[\linewidth]{\hspace{6mm}\hfill$\displaystyle #1$\hfill\refstepcounter{equation}\label{#2}\makebox[6mm][r]{(\theequation)}}\par}
 \begin{frame}[label=execution]{\chap{8}{From signal to positions: the optimizer}}
   \vspace{-4mm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.555\textwidth}
-      \fontsize{7.8}{9.4}\selectfont
-      \begin{equation}\boxed{\max_{w}\ \alpha^\top w - \kappa\sum_i\Big[c_i\,\lvert\Delta w_i\rvert + k_i\,\lvert\Delta w_i\rvert^{3/2}\Big]}\label{eq:opt}\end{equation}
-      \begin{equation}\begin{gathered}\mathbf 1^\top w = 0,\quad B^\top w = 0,\quad G^\top w = 0,\quad \lVert w\rVert_1 \le 2,\\ \lvert w_i\rvert \le 3\%,\quad \lvert\Delta w_i\rvert\,\mathrm{AUM} \le 5\%\,\mathrm{ADV}_i,\quad \sqrt{252\,w^\top\Sigma w} \le 10\%\end{gathered}\label{eq:cons}\end{equation}
-      \begin{equation}\alpha_i = \mathrm{IC}\cdot\sigma_i\cdot\sqrt 5\cdot z_{i,t}\label{eq:grinold}\end{equation}
-      \begin{itemize}\setlength{\itemsep}{1mm}
-        \item \hl{Expected return} \eqref{eq:grinold} from the score \citel{gk2000}{(Grinold and Kahn 2000)}, $z_{i,t}$ the daily z-score, $\sigma_i$ the daily volatility, IC $= 0.028$, $\sqrt 5$ for the 5-day label.
-        \item \hl{Trading costs} penalize the trade $\Delta w = w - w_{t-1}$, $c_i$ spread and fees, $k_i$ market impact (next page), $\kappa = 2$ chosen on 2003 to 2005.
-        \item \hl{Hedges} are dollar, the five FF5 betas $B$ and 11 sectors $G$, $\Sigma$ the FF5 factor risk model. Hedging only the market leaves a CMA tilt, all five raise the net Sharpe from 0.65 to \hl{1.00} ($p = 0.03$).
-      \end{itemize}
+      \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Objective: expected return minus trading costs}{20mm}
+        \boxeq{\max_{w}\ \alpha^\top w - \kappa\sum_i\Big[c_i\,\lvert\Delta w_i\rvert + k_i\,\lvert\Delta w_i\rvert^{3/2}\Big]}{eq:opt}
+        \optdef{$w$ weights, $\Delta w = w - w_{t-1}$ the trade, $c_i$ spread and fees, $k_i$ impact, $\kappa = 2$.}
+      \end{cbox}
+      \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Constraints: hedges and risk limits}{20.5mm}
+        \boxeq{\mathbf 1^\top w = 0,\quad B^\top w = 0,\quad G^\top w = 0,\quad \lVert w\rVert_1 \le 2,\quad \lvert w_i\rvert \le 3\%}{eq:cons}
+        \boxeq{\lvert\Delta w_i\rvert\,\mathrm{AUM} \le 5\%\,\mathrm{ADV}_i,\qquad \sqrt{252\,w^\top\Sigma w} \le 10\%}{eq:cons2}
+        \optdef{$B$ FF5 betas, $G$ sector dummies, so the book is \hl{dollar, factor and sector neutral}.}
+      \end{cbox}
+      \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Expected return from the score}{16.5mm}
+        \boxeq{\alpha_i = \mathrm{IC}\cdot\sigma_i\cdot\sqrt 5\cdot z_{i,t}}{eq:grinold}
+        \optdef{$z_{i,t}$ daily z-score, $\sigma_i$ volatility, IC $= 0.028$ \citel{gk2000}{(Grinold, Kahn 2000)}.}
+      \end{cbox}
     \end{column}
     \begin{column}{0.425\textwidth}
       \centering
-      \includegraphics[width=52mm]{figures/fig_neutral.pdf}\par\vspace{0.5mm}
-      {\raggedright\figcap{Hedging choices, 2006 to 2015.}{(a) Net Sharpe of the bagged MLP books with 95\% bootstrap intervals. Long-only is fully invested with a 5\% tracking error to equal weight. (b) OLS loadings of daily net returns on the FF5 factors.}}
+      \includegraphics[width=45mm]{figures/fig_neutral.pdf}\par\vspace{0.5mm}
+      {\raggedright\figcap{Hedging choices, 2006 to 2015.}{(a) Net Sharpe of the bagged MLP books, 95\% bootstrap intervals. (b) OLS loadings of daily net returns on FF5. Hedging all five betas lifts the net Sharpe from 0.65 to 1.00 ($p = 0.03$).}}
     \end{column}
   \end{columns}
   \links{\toapp{opt-tune}{Tuning and mappings}}

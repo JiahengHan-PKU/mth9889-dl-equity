@@ -270,8 +270,6 @@
     \midrule
     \hl{Information decay} & S2 selects no feature in 4 of 5 holdout years, the 101 alphas were published in 2016 \citel{kakushadze2016}{(Kakushadze)}, \citel{mp2016}{McLean and Pontiff (2016)} & Fundamental, intraday and alternative data with less crowded signals \\
     Frozen hyperparameters & Tuned on 2003 to 2005 only, networks refitted once a year & Rolling retuning and more frequent refits, given more compute \\
-    Survivorship bias & Tickers from the 2020 S\&P 500 list & Point-in-time index constituents \\
-    Development selection & Dozens of variants compared on 2006 to 2015 & Fewer pre-registered variants, Romano--Wolf correction \\
     Cost model & Spread level and impact $Y$ assumed, the EDGE stress case loses money & Calibrate on TAQ or own executions \\
     \hl{Low power} & 100 names, Sharpe interval [0.40, 1.54], a 5-year holdout cannot tell 0.5 from 0 & Larger universe and longer history \\
     \bottomrule
