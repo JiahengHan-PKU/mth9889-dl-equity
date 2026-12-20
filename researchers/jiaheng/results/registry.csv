@@ -1,0 +1,2 @@
+time,id,phase,module,candidate,feature_set,n_params,tune_ic,dev_ic,epochs,minutes
+2026-12-20T01:16:20,A_mlp_S2,A,encoder,mlp,S2,2273,0.05141525263637475,0.01785514168946775,4,0.7391317009925842

@@ -82,7 +82,8 @@ def plot_ladder(stats: pd.DataFrame, figsize=(7.0, 4.6)) -> plt.Figure:
     ax2.set_title("(b) Net performance after 10 bps costs")
     ax2.set_xticks(x, [f"R{k}" for k in x])
     ax2.set_xlabel("Ladder rung (each rung fixes one more defect of the baseline)")
-    ax2.legend(ncol=3, loc="upper left")
+    ax2.set_ylim(top=max(1.6, float(stats["sharpe_hi"].max()) + 0.45))
+    ax2.legend(ncol=3, loc="upper center")
     return fig
 
 

@@ -1,0 +1,131 @@
+"""Deep alpha models: Optuna tuning on the pre-development folds, then the development walk-forward.
+
+Each candidate is tuned once on three folds (validate 2003, 2004, 2005, each trained on the 4 preceding years
+with the label embargo), frozen, and then run on the annual walk-forward of 2006-2015 with several seeds. The
+daily IC series, scores and the frozen configuration of every candidate are saved, and one row per candidate is
+appended to ``results/registry.csv``.
+
+Usage:
+    python run_dl.py --stage A --set S1 --candidates mlp lstm gru tcn cnn_tf tf gru_ode
+    python run_dl.py --stage B --set S1 --base mlp --candidates gat
+    python run_dl.py --stage D --set S1 --base mlp --candidates aux_vol loss_wpcc loss_mse
+"""
+import argparse
+import json
+import logging
+import time
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from eqdl.alpha import annual_folds, build_alpha_panel, ic_series
+from eqdl.alpha.walkforward import Fold
+from eqdl.dl.models import NetConfig
+from eqdl.dl.runner import make_pool, tune, walk_forward_dl
+from eqdl.dl.train import TrainConfig
+from eqdl.paths import JIAHENG_DIR
+
+OUT = JIAHENG_DIR / "results" / "dl"
+DEV = ("2006-01-01", "2015-12-21")
+SEQ_ENCODERS = ("lstm", "gru", "tcn", "cnn_tf", "tf", "gru_ode")
+
+
+def space(encoder: str):
+    def f(trial):
+        nu = {"hidden": trial.suggest_categorical("hidden", [16, 32, 64]),
+              "dropout": trial.suggest_float("dropout", 0.0, 0.4),
+              "layers": trial.suggest_int("layers", 1, 2)}
+        tu = {"lr": trial.suggest_float("lr", 2e-4, 3e-3, log=True),
+              "weight_decay": trial.suggest_float("weight_decay", 1e-5, 1e-2, log=True)}
+        if encoder in SEQ_ENCODERS:
+            nu["seq_len"] = trial.suggest_categorical("seq_len", [20, 40, 60])
+        if encoder in ("cnn_tf", "tf"):
+            nu["heads"] = trial.suggest_categorical("heads", [2, 4])
+        return nu, tu
+    return f
+
+
+def frozen_space(trial):
+    return {}, {}
+
+
+def cols_by_year(sets_path: Path, set_name: str, names):
+    sets = json.load(open(sets_path))[set_name]
+    idx = {n: i for i, n in enumerate(names)}
+    return {int(y): np.array([idx[n] for n in v]) for y, v in sets.items()}
+
+
+def append_registry(row: dict):
+    f = JIAHENG_DIR / "results" / "registry.csv"
+    df = pd.DataFrame([row])
+    df.to_csv(f, mode="a", header=not f.exists(), index=False)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", default="A")
+    ap.add_argument("--set", default="S1")
+    ap.add_argument("--candidates", nargs="+", required=True)
+    ap.add_argument("--base", default=None, help="json of the frozen base candidate for stages B and D")
+    ap.add_argument("--trials", type=int, default=24)
+    ap.add_argument("--timeout", type=float, default=900)
+    ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--tag", default="")
+    args = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
+                        handlers=[logging.FileHandler(JIAHENG_DIR / "logs" / f"dl_{args.stage}{args.tag}.log"),
+                                  logging.StreamHandler()])
+    log = logging.getLogger("dl")
+    p = build_alpha_panel()
+    cols = cols_by_year(JIAHENG_DIR / "results" / "factors" / "sets.json", args.set, p.names)
+    tune_folds = [Fold(f.year, f.train, f.test, val=f.test)
+                  for f in annual_folds(p.dates, "2003-01-01", "2005-12-31", train_years=4)]
+    dev_folds = annual_folds(p.dates, DEV[0], DEV[1], train_years=5)
+    test = np.concatenate([f.test for f in dev_folds])
+    need_adj = args.stage == "B"
+    pool = make_pool(args.workers, need_adj=need_adj)
+    base_n, base_t = NetConfig(seq_channels=3), TrainConfig(epochs=10)
+    if args.base:
+        b = json.load(open(OUT / f"{args.base}.json"))
+        base_n, base_t = NetConfig(**b["net"]), TrainConfig(**b["train"])
+    for cand in args.candidates:
+        t0 = time.time()
+        name = f"{args.stage}_{cand}_{args.set}{args.tag}"
+        if args.stage == "A":
+            nc0 = replace(base_n, encoder=cand, use_features=True)
+            nc, tc, study = tune(pool, name, space(cand), nc0, base_t, tune_folds, cols, n_trials=args.trials,
+                                 timeout=args.timeout, n_parallel=4)
+            best_val = study.best_value
+        else:
+            # stages B and D: change one switch of the frozen base; only the epoch count is re-chosen
+            if cand == "gat":
+                nc, tc = replace(base_n, relation="gat"), replace(base_t, epochs=10)
+            elif cand == "aux_vol":
+                nc, tc = replace(base_n, aux_vol=True), replace(base_t, epochs=10, aux_weight=0.2)
+            elif cand.startswith("loss_"):
+                nc, tc = base_n, replace(base_t, epochs=10, loss=cand[5:])
+            else:
+                raise ValueError(cand)
+            nc, tc, study = tune(pool, name, frozen_space, nc, tc, tune_folds, cols, n_trials=1, n_parallel=1)
+            best_val = study.best_value
+        scores, n_par = walk_forward_dl(pool, p, nc, tc, dev_folds, cols, seeds=tuple(range(args.seeds)))
+        ic = ic_series(scores, p.y, p.mask, p.dates, test)
+        np.save(OUT / f"scores_{name}.npy", scores)
+        ic.to_frame("ic").to_parquet(OUT / f"ic_{name}.parquet")
+        json.dump({"net": asdict(nc), "train": asdict(tc), "tune_value": best_val, "n_params": n_par,
+                   "trials": len(study.trials)}, open(OUT / f"{name}.json", "w"), indent=1)
+        append_registry({"time": pd.Timestamp.now().isoformat(timespec="seconds"), "id": name, "phase": args.stage,
+                         "module": {"A": "encoder", "B": "relation", "D": "head/loss"}.get(args.stage, ""),
+                         "candidate": cand, "feature_set": args.set, "n_params": n_par, "tune_ic": best_val,
+                         "dev_ic": ic.mean(), "epochs": tc.epochs, "minutes": (time.time() - t0) / 60})
+        log.info("%s: tune IC %.4f, epochs %d, params %d, dev IC %.4f (%.1f min)", name, best_val, tc.epochs,
+                 n_par, ic.mean(), (time.time() - t0) / 60)
+    pool.shutdown()
+
+
+if __name__ == "__main__":
+    main()
