@@ -158,7 +158,7 @@ captures, so it gets zero weight on top of v2.
   training), older data become less relevant, the learning curves flatten or turn down, and longer windows stop
   helping, as on the real data where ridge loses slightly with the expanding window. With slow drift
   random-feature ridge stays at 59 to 63% of the oracle for 2 to 16 years, the wide MLP reaches it only at 16 years
-  (61%), with fast drift the best window is 2 to 4 years and the MLPs trail by 6 to 14 points. If the
+  (61%), with fast drift the best window is 2 to 4 years and the wide MLP trails by 3 to 14 points. If the
   return-generating relation changes over a decade, a data-hungry model cannot be fed enough relevant data.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
   The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
