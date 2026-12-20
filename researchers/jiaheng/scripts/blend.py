@@ -49,22 +49,25 @@ def tune_scores_bench(p, model, folds):
 
 def load(p, spec, folds, tune: bool):
     """``spec`` is ``dev_id:tune_id`` (deep model, tuning scores from ``T_<tune_id>``) or a benchmark id."""
-    zs = []
+    zs, ws = [], []
     for part in spec.split("+"):
+        part, _, w = part.partition("*")
+        ws.append(float(w) if w else 1.0)
         dev_id, _, tune_id = part.partition(":")
         if tune:
             s = np.load(RES / f"scores_T_{tune_id}.npy") if tune_id else tune_scores_bench(p, dev_id, folds)
         else:
             s = np.load(RES / f"scores_{dev_id}.npy")
         zs.append(cs_z(s, p.mask))
-    return np.nanmean(np.stack(zs), 0)
+    w = np.asarray(ws) / np.sum(ws)
+    return np.nansum(np.stack(zs) * w[:, None, None], 0) / np.isfinite(np.stack(zs)).any(0)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
     ap.add_argument("--base", required=True)
-    ap.add_argument("--add", required=True, help="component, '+' joins models, 'dev_id:tune_base' for deep models")
+    ap.add_argument("--add", required=True, help="component, '+' joins models, 'id*w' weights them, 'dev_id:tune_base' for deep models")
     args = ap.parse_args()
     p = build_alpha_panel()
     p.X = np.asarray(p.X)

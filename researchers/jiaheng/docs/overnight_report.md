@@ -1,0 +1,168 @@
+# Overnight report: alpha research and deep models (Dec 19 to 20)
+
+All numbers are on the development period 2006-01 to 2015-12 (decisions end 2015-12-21). The holdout 2016-2020 was
+not touched. The IC is the mean daily rank IC of the score at the close of t with the FF5 residual return from the
+close of t+1 to the close of t+6 (one-day execution lag, 5-day horizon), over 2,510 days and inside the
+point-in-time top-100 universe. Every p-value comes from a stationary block bootstrap (automatic block length) on the
+daily IC series. Replacement decisions take the leader and every candidate it does not beat at one-sided p < 0.05,
+then the simplest of those. Additions need one-sided p < 0.10. Every run is in `results/registry.csv`.
+
+## Summary
+
+The repaired baseline (ladder rung R9, v0) has IC 0.0137. The adopted alpha (v2) is a blend of ridge and
+random-feature ridge on the 96-factor set S2 with an 8-year rolling window. Its IC is 0.0307 (95% CI 0.020 to
+0.041), 0.017 above v0 (one-sided p = 0.002). No deep model enters it. Seven deep encoders cover every family on the
+instructor's list (MLP, LSTM, GRU, TCN, CNN+Transformer, temporal Transformer, GRU-ODE), plus a cross-sectional
+Transformer, a gated GAT and a FactorVAE head. With the 8-year window the best of them reach ridge (wide MLP 0.0274,
+CNN+TF 0.0263, ridge 0.0270), but every one is significantly below random-feature ridge (0.0303, p from 0.006 to
+0.03), and none adds information to the linear signal in a blend. The diagnostics say why: the deep scores have a
+cross-sectional correlation of 0.87 to 0.92 with the ridge score and no IC left after projecting it out, validation
+winners are test losers (correlation of tuning-year IC and dev IC across families is -0.59), and the deep models
+are data-limited (the gain from 5 to 8 years of training data is larger for the MLP than for ridge). The risk-model
+study repeats Hao's result: daily nonlinear shrinkage is not beaten by the deep denoisers.
+
+## Adoption path
+
+| Version | Change | IC | 95% CI | Gain over previous | One-sided p |
+|---|---|---|---|---|---|
+| v0 | Ladder R9: baseline 21 features, baseline ensemble | 0.0137 | 0.005 to 0.023 | | |
+| v1 | Factor set S2 (rolling selection), ridge, 5-year window | 0.0212 | 0.011 to 0.032 | +0.0075 | 0.11 |
+| v1b | Window module: 8 years | 0.0270 | 0.016 to 0.038 | +0.0057 | 0.006 |
+| v2 | Addition: blend 0.25 ridge + 0.75 random-feature ridge | 0.0307 | 0.020 to 0.041 | +0.0037 | 0.019 |
+| | Best deep model, MLP width 1024, 8 years | 0.0274 | 0.017 to 0.038 | v2 better by 0.0033 | 0.045 |
+
+The step v0 to v1 changes features, model and window at once and is not significant on its own. Holding the model
+fixed, S2 beats the baseline features with ridge (p = 0.005) and with XGBoost (p = 0.001). The blend weight 0.75 was
+chosen on the tuning years 2003-2005, not on the development period.
+
+## Factor pool and selection
+
+Pool: 305 features, Hao's 284 factors computed daily from his code plus the 21 baseline features. All 284 pass the
+truncation test at two cuts with zero changed cells. Sets were re-selected every year on that year's training window
+only. Development IC with ridge / XGBoost: S0 baseline 0.0089 / 0.0050, S1 all 0.0113 / 0.0121, S2 individually
+significant (BH q = 0.10, about 96 features) 0.0183 / 0.0199, S3a tournament plus greedy 0.0157 / 0.0115, S3b
+conditional stepwise about 0, S4 clustered stability 0.0044 / 0.0047. S2 leads with both models. S3a ties with
+ridge (p = 0.28) but loses with XGBoost (p = 0.035), so S2 is used for the nonlinear models. The same ordering holds
+for the deep models at 8 years (MLP: S2 0.0256, S1 0.0225, S3a 0.0176, S0 0.0153). Caveat: S2 shrinks to 3 factors
+in 2015. Details and figures: `notebooks/alpha_research.ipynb` Part 1.
+
+## Module A: encoders
+
+Optuna (TPE, 24 trials or 15 minutes per family) on the tuning years 2003-2005 with 4-year windows, epochs fixed at
+the best epoch of the averaged validation curve, 5 seeds, annual refits. Non-deep benchmarks tuned on the same years.
+
+| Model | Parameters | Tuning IC | Dev IC, 5 years | Dev IC, 8 years | p (leader better), 8 years |
+|---|---|---|---|---|---|
+| Ridge | 96 | 0.0502 | 0.0212 | 0.0270 | 0.086 (tie, adopted) |
+| Random-feature ridge (8192) | 8192 | 0.0538 | 0.0236 | **0.0303** | leader |
+| LightGBM | | 0.0455 | 0.0185 | 0.0240 | 0.008 |
+| MLP | 2.3k | 0.0514 | 0.0179 | 0.0256 | 0.006 |
+| LSTM | 16k | 0.0650 | 0.0143 | 0.0222 | 0.015 |
+| GRU | 5.8k | 0.0628 | 0.0153 | 0.0230 | 0.021 |
+| TCN | 16k | 0.0562 | 0.0136 | 0.0222 | 0.003 |
+| CNN+Transformer | 4.4k | 0.0503 | 0.0178 | 0.0263 | 0.028 |
+| Temporal Transformer | 44k | 0.0601 | 0.0149 | 0.0244 | 0.017 |
+| GRU-ODE | 7.9k | 0.0609 | 0.0166 | 0.0236 | 0.028 |
+
+The window module was decided on ridge: 3 years 0.0190, 5 years 0.0212, 8 years 0.0270, expanding 0.0257. 3 and 5
+years are significantly worse than 8 (p = 0.008, 0.004), expanding ties (p = 0.15). Refit frequency does not matter
+(ridge 12/6/3/1 months: 0.0270 / 0.0268 / 0.0267 / 0.0265, MLP 12/6/3 months: 0.0256 / 0.0257 / 0.0256). Hao's
+DL_full rebuilt in our protocol (features plus GRU over 130 days, WPCC, 10-year window, 10 seeds) gives 0.0251.
+
+## Modules B and D, FactorVAE
+
+Each switch is added to the 8-year MLP (0.0256) and tested with the addition rule.
+
+| Module | Dev IC | Gain | One-sided p |
+|---|---|---|---|
+| Gated GAT (industry plus residual-correlation kNN graph) | 0.0248 | -0.0009 | 0.88 |
+| Cross-sectional Transformer (attention over all stocks of the day) | 0.0257 | +0.0001 | 0.45 |
+| Volatility auxiliary head | 0.0246 | -0.0010 | 0.81 |
+| WPCC loss instead of IC loss | 0.0250 | -0.0006 | 0.97 |
+| MSE loss instead of IC loss | 0.0257 | +0.0001 | 0.14 |
+| FactorVAE head, MLP base | 0.0235 | -0.0021 | see note |
+| FactorVAE head, GRU base | 0.0202 | | |
+
+The neighbour-mean pretest recommended in the lectures explains the GAT result: on none of three graphs (industry,
+correlation kNN, their union) does the neighbour mean of the ridge score or of past residual returns carry IC after
+projecting out the stock's own value (best p = 0.09 to 0.10, `results/diagnostics/neighbour_pretest.csv`). Within
+the top-100 universe a stock has only 2 to 5 neighbours on average.
+
+## Blends (addition rule on the 8-year ridge)
+
+| Added component | Weight (chosen on 2003-2005) | Score correlation | Gain | One-sided p |
+|---|---|---|---|---|
+| MLP | 0 | 0.92 | 0 | |
+| CNN+TF | 0 | 0.87 | 0 | |
+| Average of MLP, CNN+TF, GRU | 0.75 | 0.90 | -0.0004 | 0.61 |
+| LightGBM | 0.5 | 0.63 | +0.0011 | 0.21 |
+| Random-feature ridge | 0.75 | 0.80 | +0.0037 | 0.019 (adopted) |
+| Deep average on top of random-feature ridge | 0.25 | 0.85 | -0.0001 | 0.59 |
+| Wide MLP (width 1024) on ridge | 0.25 | 0.78 | +0.0012 | 0.017 |
+| Wide MLP on random-feature ridge | 0 | 0.86 | 0 | |
+| Wide MLP on v2 | 0 | 0.88 | 0 | |
+
+The wide MLP does add to plain ridge, but what it adds is the nonlinear part that random-feature ridge already
+captures, so it gets zero weight on top of v2.
+
+## Why the deep models do not win
+
+- Selection over-fit. Across the ten families the tuning-year IC and the development IC have correlation -0.59: the
+  recurrent and attention models win on 2003-2005 (0.060 to 0.065) and lose on 2006-2015
+  (`figures/overnight/fig_diag_tune_vs_dev`). This is Hao's finding (validation IC predicts test IC at +0.04) in a
+  stronger form.
+- Same information as ridge. Deep scores have a daily cross-sectional correlation of 0.87 to 0.92 with the ridge
+  score, and after projecting the ridge score out each day their IC is -0.001 to -0.007 (not significant). LightGBM
+  is less correlated (0.61) but its orthogonal part is not significant either (+0.0026, p = 0.50).
+- Some nonlinear signal exists, but it is small. A LightGBM fitted to the in-sample ridge residual has test IC
+  0.0139 (p < 0.001) on its own, yet adding it to ridge gains only 0.0015 (p = 0.27). Random features capture this
+  part more efficiently than trained networks.
+- Data-limited. From 5 to 8 years the MLP gains 0.0077 and ridge 0.0058. Width helps once data are sufficient (MLP
+  8-year IC 0.0256 at 2k parameters, 0.0274 at 2.1M, 0.0270 at 8.4M), the opposite of over-fitting by capacity, and
+  seeds help a little (1 seed 0.0254, 20 seeds 0.0263). The learning curve is in
+  `figures/overnight/fig_diag_learning_curve`.
+- Raw sequences add nothing beyond the factors. Sequence-only encoders reach 0.0125 (GRU), 0.0131 (TCN), 0.0173
+  (CNN+TF), so the price history carries signal, but the factors already summarise it.
+- The ridge advantage is spread over years and volatility regimes (gap 0.002 to 0.005 in each volatility tercile,
+  `results/diagnostics/ic_gap_by_year.csv`).
+
+## Look-ahead and timing checks
+
+- Model layer truncation (scramble every label and feature after a cut, rerun the walk-forward, compare scores before
+  the cut): ridge, MLP and CNN+TF give identical scores before each of three cuts (max difference 0) and 100%
+  changed scores after them (`results/lookahead_models.csv`).
+- IC term structure: large negative IC with past residual returns (a reversal signal), positive IC from day t+1
+  declining to zero by t+7. Delay profile declines smoothly (v2: 0.0307, 0.0268, 0.0233, 0.0205, 0.0191, 0.0155 for
+  0 to 5 extra days), no cliff after day 0 (first-step test p = 0.10 to 0.25). `figures/overnight/fig_timing_checks`.
+- Unit tests: `tests/test_dl.py` (embargo, causal sequence input, determinism, permutation equivariance, FactorVAE
+  prediction does not read labels).
+
+## Risk-model study (for the portfolio stage)
+
+502 rebalances every 5 days, PIT top-100, holding t+2 to t+6. Long-only GMV with 2% name and 25% sector caps:
+only the weekly baseline covariance is significantly worse (+5% variance against NLS, p = 0.003). All daily
+estimators (sample, Ledoit-Wolf, NLS, Hao's Det, Diffusion and E2E denoisers, IPCA) are within 1% of NLS because the
+2% cap binds on about 54 names. Unconstrained GMV: NLS and the deep denoisers beat Ledoit-Wolf by 8 to 11% of
+variance (p < 0.001) but none beats NLS (E2E closest, -3.2%, p = 0.08). Every estimator under-predicts risk in
+2008-09 and 2011-12, which suggests a volatility-scaling layer. Covariances per date and estimator are saved in
+`results/risk/cov/` (read with `load_covs` in `scripts/run_risk_study.py`).
+
+## Files for the morning
+
+- Signals (dates x tickers, z-scored, dev 2006-2015): `results/signals/` with `v2_ridge_rfridge_w8`, `ridge_w8`,
+  `rfridge_w8`, `mlp_w8`, `cnn_tf_w8`, `lgbm_w8`, and horizon variants `h{1,3,5,10,20}_{ridge,rfridge}`.
+- Horizon study (random-feature ridge, IC with its own horizon): 1 day 0.0156, 3 days 0.0249, 5 days 0.0303,
+  10 days 0.0300, 20 days 0.0298. The 5-day IC is reached by day 5 and does not grow with the horizon, so holding
+  longer than 5 days spreads the same information thinner.
+- Decision tables: `results/modules/` (moduleA_w8, window_ridge, moduleBD_w8, blends, adoption_path, rf_curve).
+- Diagnostics: `results/diagnostics/`. Figures: `figures/overnight/`. Notebooks: the ladder notebook (Parts 1-9) and
+  `alpha_research.ipynb` Part 1.
+
+## Open issues
+
+- S2 has only 3 factors in 2015. A minimum set size or carrying the previous year's set forward would be safer.
+- Tuning folds use 4-year windows while the adopted window is 8 years, so the deep hyperparameters were not retuned
+  for the longer window.
+- The ladder R0 reproduction on 2018-2020 is quoted from the run log, its result files were not kept.
+- The DL risk denoisers ran with a reduced step budget because the GPU was shared. A full-budget rerun is in tmux
+  session `risk` (`results/risk/budget600/`).

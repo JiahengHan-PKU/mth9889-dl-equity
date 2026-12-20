@@ -50,3 +50,17 @@ python run_benchmarks.py --set S1 --train-years 8 --models ridge rfridge
 # FactorVAE head (Hao's E41 retest) on the MLP and GRU bases, 8-year window
 python run_dl.py --stage D --set S2 --base A_mlp_S2 --candidates fvae --train-years 8 --tag _w8
 python run_dl.py --stage D --set S2 --base A_gru_S2 --candidates fvae --train-years 8 --tag _w8
+for e in cnn_tf gru; do python run_dl.py --stage W --set S2 --base A_${e}_S2 --candidates $e --train-years 3 --tag _w3; done
+python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years 8 --seeds 20 --tag _w8_h1024_seed20
+python run_dl.py --stage W --set S1 --base cap_mlp_h1024 --candidates mlp --train-years 8 --tag _w8_h1024
+python run_dl.py --stage W --set S2 --base A_lstm_S2 --candidates lstm --train-years 50 --tag _w50
+python run_dl.py --stage W --set S2 --base A_tcn_S2 --candidates tcn --train-years 50 --tag _w50
+python run_dl.py --stage W --set S2 --base A_tf_S2 --candidates tf --train-years 50 --tag _w50
+python run_dl.py --stage D --set S2 --base A_mlp_S2 --candidates fvae --train-years 8 --tag _w8_mlpbase
+python run_dl.py --stage D --set S2 --base A_gru_S2 --candidates fvae --train-years 8 --tag _w8_grubase
+# ---- night queue 5 (04:35): expanding window, like for like ----
+python run_benchmarks.py --set S2 --train-years 50 --models rfridge
+python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years 50 --seeds 20 --tag _w50_h1024_seed20
+python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years 10 --tag _w10_h1024
+python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years 12 --tag _w12_h1024
+for w in 10 12; do python run_benchmarks.py --set S2 --train-years $w --models ridge rfridge; done

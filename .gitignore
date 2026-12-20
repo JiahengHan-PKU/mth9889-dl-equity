@@ -37,3 +37,10 @@ runs/
 # --- Local environment artefacts ---
 env/setup.log
 researchers/jiaheng/results/dl/scores_*.npy
+
+# --- Risk study: covariance matrices and caches (large, rebuild with run_risk_study.py) ---
+researchers/jiaheng/results/risk/cov/
+researchers/jiaheng/results/risk/*/cov/
+researchers/jiaheng/results/risk/cache/
+researchers/jiaheng/results/risk/*/cache/
+researchers/jiaheng/results/risk/smoke/

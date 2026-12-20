@@ -59,8 +59,12 @@ def fig_learning_curve():
     rows = []
     for model, ids in {"Ridge": ["bench_ridge_S2_w3", "bench_ridge_S2", "bench_ridge_S2_w8", "bench_ridge_S2_w50"],
                        "MLP": ["W_mlp_S2_w3", "A_mlp_S2", "W_mlp_S2_w8", "W_mlp_S2_w50"],
-                       "GRU": [None, "A_gru_S2", "W_gru_S2_w8", "W_gru_S2_w50"],
-                       "LightGBM": [None, "bench_lgbm_S2", "bench_lgbm_S2_w8", "bench_lgbm_S2_w50"]}.items():
+                       "MLP, width 1024": ["W_mlp_S2_w3_h1024", "W_mlp_S2_w5_h1024", "W_mlp_S2_w8_h1024",
+                                           "W_mlp_S2_w50_h1024"],
+                       "CNN+TF": ["W_cnn_tf_S2_w3", "A_cnn_tf_S2", "W_cnn_tf_S2_w8", "W_cnn_tf_S2_w50"],
+                       "GRU": ["W_gru_S2_w3", "A_gru_S2", "W_gru_S2_w8", "W_gru_S2_w50"],
+                       "RF ridge": [None, "bench_rfridge_S2", "bench_rfridge_S2_w8", None],
+                       }.items():
         for w, i in zip((3, 5, 8, 15), ids):
             s = ic(i) if i else None
             if s is not None:
@@ -68,9 +72,9 @@ def fig_learning_curve():
                 rows.append({"model": model, "years": w, "ic": r.estimate, "lo": r.ci[0], "hi": r.ci[1], "id": i})
     t = pd.DataFrame(rows)
     t.to_csv(OUT / "learning_curve.csv", index=False)
-    fig, ax = plt.subplots(figsize=(4.2, 3.2))
+    fig, ax = plt.subplots(figsize=(5.0, 3.4))
     for k, (m, g) in enumerate(t.groupby("model", sort=False)):
-        x = g.years + (k - 1.5) * 0.12
+        x = g.years + (k - 2.5) * 0.11
         ax.errorbar(x, g.ic * 100, yerr=[(g.ic - g.lo) * 100, (g.hi - g.ic) * 100], marker="o", ms=4, capsize=2,
                     lw=1.2, color=CYCLE[k], label=m)
     ax.set_xticks([3, 5, 8, 15], ["3", "5", "8", "expanding\n(8 to 17)"])

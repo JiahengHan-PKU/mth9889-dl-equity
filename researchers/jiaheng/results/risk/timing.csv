@@ -1,0 +1,9 @@
+,seconds
+classical (baseline+sample+lw+nls),3.3773880004882812
+ipca,45.44199275970459
+dl (samples + 10 yearly fits x 3 models),3916.7008724212646
+det fits total,730.196941614151
+diffusion fits total,1546.0492362976074
+e2e_gmv fits total,830.2872743606567
+portfolios (all estimators),19.305431365966797
+total,4016.4626846313477

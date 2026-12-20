@@ -63,6 +63,7 @@ def run(p, folds, cols, fn):
         Xtr, ytr, _ = stack(p.X, p.y_z, p.mask, f.train, cols[f.year])
         Xte, _, idx = stack(p.X, p.y_z, p.mask, f.test, cols[f.year], need_label=False)
         out[idx[:, 0], idx[:, 1]] = fn(Xtr, ytr, Xte)
+        torch.cuda.empty_cache()
     return out
 
 
