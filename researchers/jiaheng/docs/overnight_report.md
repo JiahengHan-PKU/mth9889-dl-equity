@@ -14,12 +14,23 @@ random-feature ridge on the 96-factor set S2 with an 8-year rolling window. Its 
 0.041), 0.017 above v0 (one-sided p = 0.002). No deep model enters it. Seven deep encoders cover every family on the
 instructor's list (MLP, LSTM, GRU, TCN, CNN+Transformer, temporal Transformer, GRU-ODE), plus a cross-sectional
 Transformer, a gated GAT and a FactorVAE head. With the 8-year window the best of them reach ridge (wide MLP 0.0274,
-CNN+TF 0.0263, ridge 0.0270), but every one is significantly below random-feature ridge (0.0303, p from 0.006 to
-0.03), and none adds information to the linear signal in a blend. The diagnostics say why: the deep scores have a
+CNN+TF 0.0263, ridge 0.0270), but every one is significantly below random-feature ridge (0.0303, p from 0.003 to
+0.028 for the seven encoders, about 0.04 for the wide MLP), and none adds information to the linear signal in a blend. The diagnostics say why: the deep scores have a
 cross-sectional correlation of 0.87 to 0.92 with the ridge score and no IC left after projecting it out, validation
 winners are test losers (correlation of tuning-year IC and dev IC across families is -0.59), and the deep models
 are data-limited (the gain from 5 to 8 years of training data is larger for the MLP than for ridge). The risk-model
-study repeats Hao's result: daily nonlinear shrinkage is not beaten by the deep denoisers.
+study repeats Hao's result: daily nonlinear shrinkage is not beaten by the deep denoisers, also with the full
+training budget.
+
+Later in the night four results sharpened this. Twenty seeds per encoder leave the ranking unchanged (random-feature
+ridge better than every deep encoder, p = 0.005 to 0.044). A simulation at the same signal-to-noise ratio
+reproduces the real ranking and shows that a trained MLP needs far more than 8 years to match random-feature ridge
+even when the truth is nonlinear, while at oracle IC 0.20 it wins within 4 years, so the weak signal, not the
+architectures, decides the outcome. A placebo with shuffled labels gives IC 0.0002 against 0.0270 for real labels
+(p = 1/201). At the portfolio level the IC gain does not reach the unchanged long-only R9 book (market beta about 1),
+but in signal-level books v2 earns net Sharpe 0.60 active long-only and 0.49 long-short against 0.11 and 0.00 for
+v0, with a gross long-short Sharpe of 1.26 that costs halve. The alpha is largest in the most liquid names and
+survives sector neutralisation. Turnover and cost control is therefore the main lever for the monetisation stage.
 
 ## Adoption path
 
