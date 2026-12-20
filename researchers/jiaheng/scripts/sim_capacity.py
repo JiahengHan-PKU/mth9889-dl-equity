@@ -45,9 +45,18 @@ def signal(X, t, rho):
     return np.sqrt(1 - rho) * lin + np.sqrt(rho) * nl
 
 
-def make(n_days, t, rho, noise_sd, g):
+def true_score(X, t, rho, day0=0, t2=None, omega=0.0):
+    if t2 is None or omega == 0.0:
+        return signal(X, t, rho)
+    d = torch.arange(day0, day0 + X.shape[0], device=DEV, dtype=torch.float32)[:, None]
+    return torch.cos(omega * d) * signal(X, t, rho) + torch.sin(omega * d) * signal(X, t2, rho)
+
+
+def make(n_days, t, rho, noise_sd, g, day0=0, t2=None, omega=0.0):
+    """Panel of n_days days starting at calendar day day0. With a second teacher t2 the truth drifts:
+    s_d = cos(omega d) s1 + sin(omega d) s2, so truths k days apart have correlation cos(omega k)."""
     X = torch.randn(n_days, N, F, device=DEV, generator=g)
-    s = signal(X, t, rho)
+    s = true_score(X, t, rho, day0, t2, omega)
     y = s + noise_sd * torch.randn(n_days, N, device=DEV, generator=g)
     return X, y
 
@@ -135,6 +144,9 @@ def main():
     ap.add_argument("--rhos", type=float, nargs="+", default=[0.0, 0.5, 1.0])
     ap.add_argument("--reps", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--out", default="sim_capacity.csv")
+    ap.add_argument("--drift-years", type=float, default=0.0,
+                    help="years after which the truth has correlation 0.5 with today's (0 = stationary)")
+    ap.add_argument("--test-years", type=int, default=10)
     args = ap.parse_args()
     out = JIAHENG_DIR / "results" / "diagnostics" / args.out
     # Pearson corr of s and s + e is 1 / sqrt(1 + sd^2); rank IC is close to Pearson for Gaussian data
@@ -143,13 +155,15 @@ def main():
     for rep, rho, years in itertools.product(args.reps, args.rhos, args.years):
         t0 = time.time()
         t = teacher(1000 + rep)
+        t2 = teacher(5000 + rep) if args.drift_years > 0 else None
+        omega = float(np.pi / 3 / (args.drift_years * DAYS)) if args.drift_years > 0 else 0.0
         g = torch.Generator(device=DEV).manual_seed(rep * 7919 + int(rho * 100) * 31 + years)
         n_tr = years * DAYS
-        X, y = make(n_tr, t, rho, noise_sd, g)
+        X, y = make(n_tr, t, rho, noise_sd, g, day0=-n_tr, t2=t2, omega=omega)
         n_fit = int(0.8 * n_tr)
         Xtr, ytr, Xva, yva = X[:n_fit], y[:n_fit], X[n_fit:], y[n_fit:]
-        Xte, yte = make(10 * DAYS, t, rho, noise_sd, g)
-        oracle = daily_rank_ic(signal(Xte, t, rho), yte)
+        Xte, yte = make(args.test_years * DAYS, t, rho, noise_sd, g, day0=0, t2=t2, omega=omega)
+        oracle = daily_rank_ic(true_score(Xte, t, rho, 0, t2, omega), yte)
         gr = torch.Generator(device=DEV).manual_seed(rep)
         Wrf = torch.randn(F, 2048, device=DEV, generator=gr) / np.sqrt(F)
         rf = lambda Z: torch.cat([torch.cos(Z.reshape(-1, F) @ Wrf), torch.sin(Z.reshape(-1, F) @ Wrf)], 1)

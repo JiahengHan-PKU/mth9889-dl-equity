@@ -153,6 +153,13 @@ captures, so it gets zero weight on top of v2.
   (`figures/overnight/fig_sim_snr`). At oracle IC 0.10 the wide MLP reaches random-feature ridge at about 16 years
   (0.080 against 0.077), at oracle IC 0.20 it already leads at 4 years (0.163 against 0.155) and stays ahead. Deep
   networks win where the signal is strong. Daily stock returns sit at the low end, where 8 years are not enough.
+  A drifting truth closes the remaining escape route, more data (`figures/overnight/fig_sim_drift`). When the true
+  score rotates slowly between two teachers (correlation 0.5 after 16 or after 8 years, test on the 2 years after
+  training), older data become less relevant, the learning curves flatten or turn down, and longer windows stop
+  helping, as on the real data where ridge loses slightly with the expanding window. With slow drift
+  random-feature ridge stays at 59 to 63% of the oracle for 2 to 16 years, the wide MLP reaches it only at 16 years
+  (61%), with fast drift the best window is 2 to 4 years and the MLPs trail by 6 to 14 points. If the
+  return-generating relation changes over a decade, a data-hungry model cannot be fed enough relevant data.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
   The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
   GRU, LSTM and GRU-ODE 0.0231 to 0.0232, TCN 0.0224), and random-feature ridge stays better than every one of them
@@ -176,6 +183,12 @@ random-feature ridge (4096 features) and two-layer MLPs of width 64 and 512, whe
 *Figure `fig_sim_snr`. Simulated test IC as a percentage of the oracle IC against training years, half nonlinear
 truth, at oracle IC 0.05 (a, five repetitions), 0.10 (b) and 0.20 (c, three repetitions each). Error bars are
 standard errors across repetitions. The vertical line marks 8 years.*
+
+*Figure `fig_sim_drift`. Simulated test IC as a percentage of the oracle IC against the length of the most recent
+training window, half nonlinear truth, oracle IC about 0.047, five repetitions with standard errors. (a) Stationary
+truth, test on 10 later years. (b, c) The true score rotates between two independent teachers so that truths 16 or
+8 years apart have correlation 0.5, test on the 2 years after training. Windows longer than one drift period are not
+shown, because the rotating truth turns negatively correlated with itself beyond 1.5 periods.*
 
 ## Look-ahead and timing checks
 
@@ -295,7 +308,7 @@ All at 600 dpi, PNG and PDF, under `figures/`.
   fig10_timing.
 - Overnight extras (`overnight/`): fig_moduleA_w8, fig_window_ridge, fig_moduleBD_w8, fig_fvae_w8,
   fig_expanding_like_for_like, fig_diag_* (learning curve, capacity, gap by year, tune against dev),
-  fig_sim_capacity and fig_sim_snr (simulated learning curves), fig_placebo, fig_timing_checks, fig_signal_pnl, fig_turnover,
+  fig_sim_capacity, fig_sim_snr and fig_sim_drift (simulated learning curves), fig_placebo, fig_timing_checks, fig_signal_pnl, fig_turnover,
   risk_gmv_vol, risk_bias_time.
 
 ## Open issues
