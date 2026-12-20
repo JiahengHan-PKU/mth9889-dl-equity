@@ -67,6 +67,25 @@
     \draw[-{Stealth[length=2mm]},muted,line width=0.8pt] (2,-58.5) -- (140,-58.5);
     \node[fill=white,font=\fontsize{7.4}{8.6}\selectfont,text=muted,inner sep=1.2mm] at (71,-58.5) {from letting the model choose to filtering more and more aggressively};
   \end{tikzpicture}
-  \links{\toapp{s3}{S3 in detail}}
+  \links{\toapp{s3}{S3 in detail}\enspace\toapp{s4}{S4 in detail}}
 \end{frame}
 
+\begin{frame}[label=selresults]{\chap{5}{Selection rules inside the baseline}}
+  \vspace{-4mm}
+  {\small Only the selection rule changes, everything else is \hl{the same as the baseline}, with ridge and XGBoost.\par}
+  \vspace{1mm}\centering
+  \includegraphics[width=140mm]{figures/fig_selection.pdf}\par\vspace{0.5mm}
+  \parbox{140mm}{\raggedright\figcap{Feature selection rules inside the corrected baseline, 2006 to 2015.}{(a)~Mean daily rank IC with 95\% stationary block bootstrap intervals, for ridge and for the baseline's XGBoost. (b)~Number of selected features per refit year, 2003 to 2020, on a log scale with zero shown. Dashed lines mark the start of 2006 and of 2016. S3 and S4 were not run on the holdout.}}
+  \vspace{1mm}
+  \begin{columns}[T,totalwidth=142mm]
+    \begin{column}{142mm}
+      \fontsize{8.6}{10.2}\selectfont
+      \begin{itemize}\setlength{\itemsep}{0.3mm}
+        \item \hl{S2 wins with both models}, one-sided $p = 0.005$ and $0.001$ against the baseline features, so it is adopted.
+        \item S3 and S4 keep only 3 to 8 features and \hl{lose information}, S1 keeps all 305 and adds noise.
+        \item S2 \hl{shrinks} from 167 features in 2006 to 3 in 2015 and is empty in four holdout years, where S1 is used.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\toapp{seltab}{All numbers}}
+\end{frame}

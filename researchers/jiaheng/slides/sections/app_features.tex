@@ -141,28 +141,31 @@
 \end{frame}
 
 \begin{frame}[label=s3]\apptitle{s3}{Selection rule S3 in detail}
-  \vspace{-4mm}
+  \vspace{-6mm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.47\textwidth}
-      \begin{cbox}{Algorithm, run in every refit year}{62mm}
-        \fontsize{7.6}{9.6}\selectfont
-        \textbf{Input}: S2 features $j = 1,\dots,k$ with daily ICs $\mathrm{IC}_{j,t}$ on the 5-year window\\[1mm]
-        1.\ Align signs, $\mathrm{IC}_{j,t} \leftarrow s_j\,\mathrm{IC}_{j,t}$\\
-        2.\ For each pair $(j,l)$, block bootstrap $\overline{\mathrm{IC}}_j - \overline{\mathrm{IC}}_l$ and get $p_{jl}$\\
-        3.\ Wins $w_j = \#\{l : p_{jl} < 0.05\}$\\
-        4.\ Sort by $w_j$, ties by $\overline{\mathrm{IC}}_j$, the \hl{leaderboard}\\
-        5.\ Split the window into fit days and the last 250 days for validation, with a 6-day embargo\\
-        6.\ $\mathcal{C} \leftarrow \emptyset$, $\mathrm{IC}^{\mathrm{cur}}_t \leftarrow 0$\\
-        7.\ \textbf{for} $j$ in leaderboard order \textbf{do}\\
-        \hspace*{3mm} fit ridge on $\mathcal{C}\cup\{j\}$, validation ICs $\mathrm{IC}^{\mathrm{new}}_t$\\
-        \hspace*{3mm} $d_t = \mathrm{IC}^{\mathrm{new}}_t - \mathrm{IC}^{\mathrm{cur}}_t$, one-sided $p$ of $\bar d > 0$\\
-        \hspace*{3mm} \textbf{if} $p < 0.05$: $\mathcal{C} \leftarrow \mathcal{C}\cup\{j\}$, $\mathrm{IC}^{\mathrm{cur}}_t \leftarrow \mathrm{IC}^{\mathrm{new}}_t$\\
-        8.\ \textbf{return} $\mathcal{C}$
-      \end{cbox}
+      \begin{algbox}{Tournament and greedy addition (S3).}{Ranks the S2 features by pairwise bootstrap wins, then adds them one by one to a ridge model and keeps a feature only if it raises the validation IC significantly.}
+        \begin{algorithmic}[1]
+          \Require S2 features $j = 1,\dots,k$, signs $s_j$, daily $\mathrm{IC}_{j,t}$
+          \Ensure selected set $S$
+          \State $\mathrm{IC}_{j,t} \gets s_j\,\mathrm{IC}_{j,t}$
+          \State $p_{jl} \gets \textsc{Boot}(\overline{\mathrm{IC}}_j - \overline{\mathrm{IC}}_l)$ for all $j \neq l$
+          \State $w_j \gets \#\{l : p_{jl} < 0.05\}$, sort $j$ by $w_j$ \Comment{leaderboard}
+          \State $S \gets \emptyset$, $\mathrm{IC}^{S}_t \gets 0$
+          \For{$j$ in leaderboard order}
+            \State $\mathrm{IC}^{\mathrm{new}}_t \gets$ \textsc{Ridge}$(S\cup\{j\})$ on the last 250 days
+            \If{$\textsc{Boot}(\mathrm{IC}^{\mathrm{new}}_t - \mathrm{IC}^{S}_t) < 0.05$}
+              \State $S \gets S\cup\{j\}$, $\mathrm{IC}^{S}_t \gets \mathrm{IC}^{\mathrm{new}}_t$
+            \EndIf
+          \EndFor
+          \State \Return $S$
+        \end{algorithmic}
+        {\fontsize{6.8}{8.2}\selectfont\textcolor{muted}{\textsc{Boot} is the one-sided block bootstrap $p$-value, eq.~\eqref{eq:pboot}.}}
+      \end{algbox}
     \end{column}
     \begin{column}{0.50\textwidth}
       \centering
-      \begin{tikzpicture}[x=1mm,y=1mm,
+      \begin{tikzpicture}[x=1mm,y=1mm,scale=0.9,transform shape,
           sbox/.style={draw=navy!35,line width=0.4pt,fill=white,rounded corners=1.2mm,inner sep=1mm,align=center,font=\fontsize{7}{8.4}\selectfont,text width=30mm},
           parr/.style={-{Stealth[length=1.6mm,width=1.6mm]},navy,line width=0.9pt}]
         % pairwise win matrix
@@ -195,4 +198,84 @@
     \end{column}
   \end{columns}
   \links{\back{selection}{Selection rules}}
+\end{frame}
+
+\begin{frame}[label=s4]\apptitle{s4}{Selection rule S4 in detail}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{algbox}{Clustered stability selection (S4).}{Groups correlated features, counts how often lasso and XGBoost pick each one on random half windows, and keeps the most stable member of each group.}
+        \begin{algorithmic}[1]
+          \Require all 305 features, 5-year window
+          \Ensure selected set $S$
+          \State $G_1,\dots,G_K \gets$ \textsc{Cluster}$(1 - |\rho_{jl}|)$ cut at $0.3$
+          \For{$s = 1,\dots,50$}
+            \State $W_s \gets$ half of the window in 63-day blocks
+            \State $L_s \gets$ \textsc{Lasso}$(W_s)$, $X_s \gets$ top 30 of \textsc{XGB}$(W_s)$
+          \EndFor
+          \State $\pi_j \gets \max\big(\tfrac{1}{50}\sum_s 1[j \in L_s],\ \tfrac{1}{50}\sum_s 1[j \in X_s]\big)$
+          \State $S \gets \{\arg\max_{j \in G_k}\pi_j : \max_{j \in G_k}\pi_j \ge 0.7\}$
+          \State \Return $S$
+        \end{algorithmic}
+      \end{algbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1mm,y=1mm,
+          sbox/.style={draw=navy!35,line width=0.4pt,fill=white,rounded corners=1.2mm,inner sep=1mm,align=center,font=\fontsize{7}{8.4}\selectfont,text width=52mm},
+          parr/.style={-{Stealth[length=1.6mm,width=1.6mm]},navy,line width=0.9pt}]
+        \node[sbox] (c) at (30,0) {Cluster correlated features};
+        \foreach \g/\x in {0/9,1/24,2/39}{\draw[navy!45,line width=0.4pt,rounded corners=1.2mm] (\x-1.6,-6.2) rectangle ++(13.2,-3.2);
+          \foreach \i in {0,...,3}{\fill[navy!25] (\x+\i*3.3,-7.8) circle (0.8mm);}}
+        \node[sbox] (b) at (30,-15) {50 half-window subsamples, lasso and XGBoost on each};
+        \node[sbox] (f) at (30,-25) {Selection frequency $\pi_j$ of every feature};
+        \draw[parr] (c) -- (30,-5.6); \draw[parr] (30,-10) -- (b); \draw[parr] (b) -- (f);
+        \begin{scope}[shift={(0,-44)}]
+          \draw[navy,line width=0.4pt] (5,0) -- (58,0);
+          \foreach \x/\h in {9/0.35,15.6/0.5,18.9/0.2,24/0.45,30.6/0.3,33.9/0.15,39/0.74,45.6/0.4,48.9/0.55}{\fill[navy!25] (\x-1,0) rectangle ++(2,\h*13);}
+          \fill[accent] (11.3,0) rectangle ++(2,0.82*13);
+          \fill[navy!45] (26.3,0) rectangle ++(2,0.6*13);
+          \fill[accent] (41.3,0) rectangle ++(2,0.9*13);
+          \draw[accent,line width=0.7pt,dash pattern=on 2pt off 1.5pt] (5,0.7*13) -- (58,0.7*13);
+          \node[anchor=west,font=\fontsize{6.6}{7.6}\selectfont,text=accent] at (50,0.7*13+2) {$\pi = 0.7$};
+          \foreach \x/\l in {14/cluster 1,29/cluster 2,44/cluster 3}{\node[font=\fontsize{6.4}{7.4}\selectfont,text=muted] at (\x,-2.5) {\l};}
+        \end{scope}
+        \draw[parr] (f) -- (30,-29.5);
+        \node[font=\fontsize{6.6}{7.8}\selectfont,text width=58mm,align=center,execute at begin node={\hyphenpenalty=10000}] at (30,-55) {Dark bars are the best member of each cluster, orange ones clear the line and are kept. Method of \citel{mb2010}{Meinshausen and Bühlmann (2010)}.};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \links{\back{selection}{Selection rules}}
+\end{frame}
+
+\begin{frame}[label=seltab]\apptitle{seltab}{Selection rules, all numbers}
+  \vspace{-2mm}
+  \tabcap{Feature selection rules inside the corrected baseline, 2006 to 2015.}{Mean daily rank IC ($\times10^{-2}$) with its 95\% stationary block bootstrap interval, one-sided $p$-value of the gain over the baseline features S0, one-sided $p$-value that S2 beats the rule, and the mean number of selected features per refit year.}\vspace{1.5mm}
+  {\centering\footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Rule & Model & IC & 95\% interval & $p$ vs S0 & $p$ S2 better & Features \\
+    \midrule
+    S0 baseline 21 & Ridge & 0.89 & [$-$0.36, 2.12] &  & 0.005 & 21.0 \\
+     & XGBoost & 0.50 & [$-$0.40, 1.41] &  & 0.001 & 21.0 \\
+    \addlinespace[0.6mm]
+    S1 all & Ridge & 1.13 & [$-$0.01, 2.27] & 0.262 & 0.017 & 305.0 \\
+     & XGBoost & 1.21 & [0.22, 2.17] & 0.053 & 0.020 & 305.0 \\
+    \addlinespace[0.6mm]
+    S2 significance & Ridge & \hl{1.83} & [0.73, 2.91] & 0.005 &  & 96.3 \\
+     & XGBoost & \hl{1.99} & [0.95, 2.95] & 0.001 &  & 96.3 \\
+    \addlinespace[0.6mm]
+    S3 tournament & Ridge & 1.57 & [0.43, 2.69] & 0.088 & 0.277 & 4.5 \\
+     & XGBoost & 1.15 & [0.34, 1.95] & 0.077 & 0.035 & 4.5 \\
+    \addlinespace[0.6mm]
+    S4 stability & Ridge & 0.44 & [$-$0.66, 1.50] & 0.768 & 0.003 & 3.8 \\
+     & XGBoost & 0.47 & [$-$0.50, 1.46] & 0.523 & 0.004 & 3.8 \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{2mm}
+  {\fontsize{8}{9.8}\selectfont
+  \begin{itemize}
+    \item With the adopted MLP the order is the same, S2 0.0256, S1 0.0225, S3 0.0176, S0 0.0153.
+  \end{itemize}}
+  \links{\back{selresults}{Selection results}}
 \end{frame}

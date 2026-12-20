@@ -9,6 +9,13 @@
 \RequirePackage{booktabs,tikz,graphicx,amsmath}
 \usetikzlibrary{arrows.meta,calc,backgrounds,decorations.pathreplacing}
 \RequirePackage{tabularx}
+\RequirePackage{algpseudocode}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algrenewcommand\alglinenumber[1]{\textcolor{muted}{\scriptsize #1}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textcolor{muted}{$\triangleright$ #1}}
+\newcounter{alg}
+\newenvironment{algbox}[2]{\refstepcounter{alg}\par\noindent\textcolor{navy}{\rule{\linewidth}{0.8pt}}\par\vspace{0.4mm}{\fontsize{7.4}{9}\selectfont\textcolor{navy}{\textbf{Algorithm \thealg.\ #1}} #2\par}\vspace{0.2mm}\noindent\textcolor{navy}{\rule{\linewidth}{0.4pt}}\par\vspace{-1.2mm}\fontsize{7.6}{9.6}\selectfont}{\par\vspace{-1.6mm}\noindent\textcolor{navy}{\rule{\linewidth}{0.8pt}}\par}
 
 \definecolor{navy}{HTML}{14284B}
 \definecolor{accent}{HTML}{C8580B}
@@ -30,7 +37,7 @@
 % Footer: authors, short title, page. Appendix pages are numbered A1, A2, ...
 \newif\ifinapp
 \newcounter{mainlast}
-\newcommand{\startappendix}{\setcounter{mainlast}{\value{framenumber}}\inapptrue
+\newcommand{\startappendix}{\setcounter{mainlast}{\value{framenumber}}\inapptrue\setcounter{alg}{0}\renewcommand{\thealg}{A\arabic{alg}}
   \setcounter{equation}{0}\renewcommand{\theequation}{A\arabic{equation}}
   \setcounter{fig}{0}\renewcommand{\thefig}{A\arabic{fig}}\setcounter{tab}{0}\renewcommand{\thetab}{A\arabic{tab}}}
 \newcommand{\pageno}{\ifinapp A\the\numexpr\value{framenumber}-\value{mainlast}\relax\else\insertframenumber/\mainpages\fi}

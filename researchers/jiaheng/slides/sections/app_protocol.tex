@@ -74,25 +74,27 @@
 \end{frame}
 
 \begin{frame}[label=framework]\apptitle{framework}{The research framework as pseudocode}
-  \vspace{-4mm}
-  \begin{cbox}{Module-by-module search with A/B tests}{66mm}
-    \fontsize{8}{10.2}\selectfont
-    \textbf{Input}: incumbent pipeline $P \leftarrow$ v0, modules features, alpha, covariance, portfolio, candidates $\mathcal{C}_k$ for module $k$\\[1mm]
-    \textbf{for} module $k$ in pipeline order \textbf{do}\\
-    \hspace*{4mm} metric $\leftarrow$ daily rank IC for features and alpha, daily net PnL otherwise\\
-    \hspace*{4mm} \textbf{for} candidate $c \in \mathcal{C}_k$ \textbf{do}\\
-    \hspace*{8mm} tune the hyperparameters of $c$, if any, on \hl{2003 to 2005}, then freeze them\\
-    \hspace*{8mm} $P_c \leftarrow P$ with module $k$ replaced by $c$\\
-    \hspace*{8mm} walk forward on \hl{2006 to 2015}, refit every year on a rolling window, daily series $B^c_t$\\
-    \hspace*{8mm} $p_c \leftarrow$ one-sided day-block bootstrap $p$ of $B^c_t - A_t$, eq.~\eqref{eq:pboot}\\
-    \hspace*{4mm} $W \leftarrow \{c : p_c < 0.05\}$\\
-    \hspace*{4mm} \textbf{if} $W \neq \emptyset$ \textbf{then}\\
-    \hspace*{8mm} $c^\star \leftarrow$ the candidate in $W$ with the best mean metric\\
-    \hspace*{8mm} $T \leftarrow \{c \in W : c^\star \text{ does not beat } c \text{ at } 5\%\}$\\
-    \hspace*{8mm} $P \leftarrow P_c$ for the \hl{simplest} $c \in T$, fewest parameters first\\
-    \hspace*{8mm} $A_t \leftarrow$ daily series of the new $P$\\[1mm]
-    \textbf{freeze} $P$ and run it \hl{once} on the holdout, 2016 to Nov 2020
-  \end{cbox}
+  \vspace{-6mm}
+  \begin{algbox}{Module-by-module search.}{Replaces one module of the pipeline at a time, adopts a candidate only if it beats the incumbent in a day-block A/B test, and breaks ties by simplicity.}
+    \begin{algorithmic}[1]
+      \Require incumbent $P \gets$ v0, modules $k = 1,\dots,4$, candidates $C_k$
+      \Ensure final pipeline $P$
+      \For{$k = 1,\dots,4$} \Comment{features, alpha, covariance, portfolio}
+        \For{$c \in C_k$}
+          \State tune $c$ on 2003--05, $P_c \gets P$ with module $k$ replaced by $c$
+          \State $B^c_t \gets$ walk-forward metric of $P_c$ on 2006--15 \Comment{IC or net PnL}
+          \State $p_c \gets \textsc{Boot}(B^c_t - A_t)$
+        \EndFor
+        \State $W \gets \{c : p_c < 0.05\}$
+        \If{$W \neq \emptyset$}
+          \State $c^\star \gets \arg\max_{c \in W} \bar B^c$, $\ T \gets \{c \in W : \textsc{Boot}(B^{c^\star}_t - B^c_t) \ge 0.05\}$
+          \State $P \gets P_c$ with $c$ the simplest in $T$, $\ A_t \gets B^c_t$
+        \EndIf
+      \EndFor
+      \State run $P$ once on the holdout 2016--20
+      \State \Return $P$
+    \end{algorithmic}
+  \end{algbox}
   \links{\back{abtest}{A/B test}}
 \end{frame}
 
