@@ -51,18 +51,19 @@
 
 % Title page
 \setbeamertemplate{title page}{%
-  \vspace*{12mm}
-  {\color{navy}\fontsize{22.5}{27}\selectfont\bfseries\inserttitle\par}
-  \vspace{3.5mm}
-  {\color{muted}\fontsize{13.7}{18}\selectfont\insertsubtitle\par}
-  \vspace{8mm}{\color{navy}\hrule height 0.8pt}\vspace{6mm}
-  {\fontsize{13}{17}\selectfont\insertauthor\par}
+  \vfill
+  {\color{navy}\fontsize{18.5}{22}\selectfont\bfseries\inserttitle\par}
+  \vspace{3mm}
+  {\color{muted}\fontsize{12.5}{16}\selectfont\insertsubtitle\par}
+  \vspace{7mm}{\color{navy}\hrule height 0.8pt}\vspace{5mm}
+  {\fontsize{11.5}{15}\selectfont\insertauthor\par}
   \vspace{2mm}
-  {\color{muted}\fontsize{10}{14}\selectfont\insertinstitute\par}
-  \vspace{4.5mm}
-  {\fontsize{10}{14}\selectfont Instructor: \advisor\par}
-  \vspace{4.5mm}
-  {\fontsize{10}{14}\selectfont\insertdate\par}}
+  {\color{muted}\fontsize{9}{12.5}\selectfont\insertinstitute\par}
+  \vspace{4mm}
+  {\fontsize{9}{12.5}\selectfont Instructor: \advisor\par}
+  \vspace{4mm}
+  {\fontsize{9}{12.5}\selectfont\insertdate\par}
+  \vfill}
 
 % Outline entries: \outpart{number}{target}{title}, \outq{Q1}{target}{question}
 \newcommand{\outpart}[3]{\hyperlink{#2}{\makebox[9mm][l]{\color{accent}\bfseries #1}\textcolor{navy}{\bfseries #3}}\par}

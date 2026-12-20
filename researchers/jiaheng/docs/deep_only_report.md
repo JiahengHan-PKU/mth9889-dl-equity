@@ -117,7 +117,12 @@ Gradient saliency (mean absolute gradient of the head output before the cross-se
 loosely with permutation importance (Spearman 0.19 for the small MLP, 0.23 for MLP-1024). Gradients rank slow
 characteristics first (residual 12-1 momentum, market beta, sector momentum, seasonality), which the network is
 locally sensitive to but which carry little out-of-sample IC once shuffled. The attention weights of the
-feature-attention encoder are in `feature_importance_fattn.csv` (ATTN_TBD).
+feature-attention encoder (one seed per fold, cut from five because of memory) tell the same story. Averaged over
+the ten folds they rank largely the same features as its gradients (Spearman 0.71, 0.82 on average within a year
+for 2006-2014) but not those whose shuffling hurts IC (0.16 overall, 0.06 within a year). Attention puts most weight
+on formulaic alphas, momentum and industry co-movement (alpha057, alpha010, alpha009, mom_6_1, inducorr), while
+permutation ranks short-horizon oscillators and range features first (rccd, aroon_up_20, bias_12, high52). Attention
+weights are therefore not a measure of importance for this model (`feature_importance_fattn.csv`).
 
 ## Risk model
 
