@@ -44,6 +44,9 @@ class NetConfig:
     relation: str = "none"                # none, gat (graph), csattn (attention over all stocks of the day)
     aux_vol: bool = False                 # extra head predicting 5-day realised volatility
     ode_steps: int = 4
+    fvae: bool = False                    # FactorVAE head (Duan et al. 2022) instead of the linear score head
+    fvae_factors: int = 8
+    fvae_portfolios: int = 32
 
 
 class FeatureMLP(nn.Module):
@@ -175,6 +178,54 @@ class GatedGAT(nn.Module):
         return h + torch.tanh(self.gate) * msg
 
 
+class FactorVAEHead(nn.Module):
+    """FactorVAE (Duan, Wang, Zhou, Li, Zhang and Wang 2022) on top of the stock embeddings.
+
+    Posterior (training only): ``P`` softmax portfolios of today's stocks turn the realised labels into ``K``
+    factor returns. Prior: ``K`` attention heads over the embeddings predict the same factors from features only.
+    Decoder: y_i = alpha_i + beta_i' z with idiosyncratic noise. The loss is the Gaussian negative log-likelihood
+    under the posterior plus the KL divergence of posterior from prior. Scores use the prior mean only.
+    """
+    def __init__(self, hidden, K, P):
+        super().__init__()
+        self.port = nn.Linear(hidden, P)
+        self.post = nn.Linear(P, 2 * K)
+        self.alpha = nn.Sequential(nn.Linear(hidden, hidden), nn.LeakyReLU(), nn.Linear(hidden, 2))
+        self.beta = nn.Linear(hidden, K)
+        self.query = nn.Parameter(torch.randn(K, hidden) / math.sqrt(hidden))
+        self.key = nn.Linear(hidden, hidden)
+        self.val = nn.Linear(hidden, hidden)
+        self.prior = nn.Sequential(nn.Linear(hidden, hidden), nn.LeakyReLU(), nn.Linear(hidden, 2))
+
+    def _decode(self, h, mu_z, sd_z):
+        a = self.alpha(h)
+        mu_a, sd_a = a[..., 0], F.softplus(a[..., 1]) + 1e-4
+        b = self.beta(h)                                        # [B, N, K]
+        mu = mu_a + (b * mu_z[:, None, :]).sum(-1)
+        var = sd_a ** 2 + ((b ** 2) * (sd_z[:, None, :] ** 2)).sum(-1)
+        return mu, var
+
+    def forward(self, h, mask, y=None, hy=None):
+        neg = -1e4
+        k = self.key(h)
+        att = (self.query[None] @ k.transpose(1, 2)) / math.sqrt(h.shape[-1])      # [B, K, N]
+        att = torch.softmax(att.masked_fill(~mask[:, None, :], neg), -1)
+        pr = self.prior(att @ self.val(h))                                          # [B, K, 2]
+        mu_p, sd_p = pr[..., 0], F.softplus(pr[..., 1]) + 1e-4
+        out = {"score": self._decode(h, mu_p, sd_p)[0]}
+        if y is not None:
+            w = torch.softmax(self.port(h).masked_fill(~hy[..., None], neg), 1)    # [B, N, P]
+            yp = (w * torch.where(hy, y, torch.zeros_like(y))[..., None]).sum(1)    # [B, P]
+            q = self.post(yp).view(y.shape[0], -1, 2)
+            mu_q, sd_q = q[..., 0], F.softplus(q[..., 1]) + 1e-4
+            mu, var = self._decode(h, mu_q, sd_q)
+            nll = 0.5 * (torch.log(var) + (y - mu) ** 2 / var)
+            nll = (nll * hy).sum() / hy.sum().clamp(min=1)
+            kl = (torch.log(sd_p / sd_q) + (sd_q ** 2 + (mu_q - mu_p) ** 2) / (2 * sd_p ** 2) - 0.5).sum(-1).mean()
+            out["vae_loss"] = nll + kl
+        return out
+
+
 class AlphaNet(nn.Module):
     def __init__(self, cfg: NetConfig):
         super().__init__()
@@ -206,6 +257,7 @@ class AlphaNet(nn.Module):
         self.fuse = nn.Sequential(nn.Linear(d, H), nn.GELU(), nn.Dropout(cfg.dropout))
         self.rel = GatedGAT(H, cfg.heads, cfg.dropout) if cfg.relation in ("gat", "csattn") else None
         self.head = nn.Linear(H, 1)
+        self.fvae = FactorVAEHead(H, cfg.fvae_factors, cfg.fvae_portfolios) if cfg.fvae else None
         self.vol_head = nn.Linear(H, 1) if cfg.aux_vol else None
 
     def embed(self, x, seq, mask):
@@ -223,8 +275,12 @@ class AlphaNet(nn.Module):
             parts.append(z.view(B, N, -1))
         return self.fuse(torch.cat(parts, -1))
 
-    def forward(self, x, seq, mask, adj=None) -> Dict[str, torch.Tensor]:
+    def forward(self, x, seq, mask, adj=None, y=None, hy=None) -> Dict[str, torch.Tensor]:
         h = self.embed(x, seq, mask)
+        if self.fvae is not None:
+            o = self.fvae(h.float(), mask, y, hy)
+            o["score"] = cs_norm(o["score"], mask)
+            return o
         if self.rel is not None:
             full = mask[:, None, :] & mask[:, :, None]
             h = self.rel(h, full if self.cfg.relation == "csattn" else adj & full)

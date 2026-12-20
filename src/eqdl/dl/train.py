@@ -111,8 +111,12 @@ def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: n
             d = perm[b * tcfg.batch_days:(b + 1) * tcfg.batch_days]
             x, seq, m, y, hy, v, adj = data.batch(d, seq_len)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                out = model(x, seq, m, adj)
-                loss = loss_fn(out["score"].float(), y, hy)
+                if ncfg.fvae:
+                    out = model(x, seq, m, adj, y=y, hy=hy)
+                    loss = out["vae_loss"]
+                else:
+                    out = model(x, seq, m, adj)
+                    loss = loss_fn(out["score"].float(), y, hy)
                 if tcfg.aux_weight > 0 and "vol" in out:
                     loss = loss + tcfg.aux_weight * mse_loss(out["vol"].float(), v, hy & (v != 0))
             opt.zero_grad(set_to_none=True)

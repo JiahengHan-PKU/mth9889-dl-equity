@@ -30,3 +30,23 @@ for st in S0 S1 S3a S4; do python run_dl.py --stage W --set $st --base A_mlp_S2 
 for st in S0 S1 S3a; do python run_dl.py --stage W --set $st --base A_gru_S2 --candidates gru --train-years 8 --tag _w8; done
 # tuning-year scores for blends of the remaining encoders
 for e in lstm tcn tf gru_ode; do python run_dl.py --stage T --set S2 --base A_${e}_S2 --candidates $e; done
+# ---- night queue 3 (03:00) ----
+python run_dl.py --stage W --set S2 --base hao_dlfull --candidates gru --train-years 10 --seeds 10 --tag _haofull_w10
+for h in h1024 h2048 h512_wd; do python run_dl.py --stage W --set S2 --base cap_mlp_$h --candidates mlp --train-years 8 --tag _w8_$h; done
+python run_dl.py --stage W --set S2 --base cap_mlp_h512 --candidates mlp --train-years 8 --seeds 20 --tag _w8_h512_seed20
+python run_dl.py --stage W --set S2 --base A_cnn_tf_S2 --candidates cnn_tf --train-years 8 --seeds 20 --tag _w8_seed20
+python run_dl.py --stage W --set S2 --base A_gru_ode_S2 --candidates gru_ode --train-years 50 --tag _w50
+python run_dl.py --stage W --set S2 --base A_cnn_tf_S2 --candidates cnn_tf --train-years 50 --tag _w50
+python check_model_lookahead.py --models A_mlp_S2 A_cnn_tf_S2
+for m in 6 3; do python run_dl.py --stage W --set S2 --base A_mlp_S2 --candidates mlp --train-years 8 --refit-months $m --tag _w8_r${m}m; done
+# sequence-only encoders (no factor features)
+for e in gru tcn cnn_tf; do python run_dl.py --stage W --set S2 --base seqonly_$e --candidates $e --train-years 8 --tag _w8_seqonly; done
+# refit frequency for the linear benchmarks (run here, after the DL pools, to keep unified memory free)
+for m in 6 3 1; do python run_benchmarks.py --set S2 --train-years 8 --refit-months $m --models ridge rfridge; done
+# ---- night queue 4 (03:45) ----
+python run_dl.py --stage T --set S2 --base cap_mlp_h1024 --candidates mlp
+for w in 3 5 50; do python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years $w --tag _w${w}_h1024; done
+python run_benchmarks.py --set S1 --train-years 8 --models ridge rfridge
+# FactorVAE head (Hao's E41 retest) on the MLP and GRU bases, 8-year window
+python run_dl.py --stage D --set S2 --base A_mlp_S2 --candidates fvae --train-years 8 --tag _w8
+python run_dl.py --stage D --set S2 --base A_gru_S2 --candidates fvae --train-years 8 --tag _w8

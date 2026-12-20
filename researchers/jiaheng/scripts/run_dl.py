@@ -75,6 +75,7 @@ def main():
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--tag", default="")
     ap.add_argument("--train-years", type=int, default=5, help="dev refit window in years (50 = expanding)")
+    ap.add_argument("--refit-months", type=int, default=12)
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
@@ -86,6 +87,9 @@ def main():
     tune_folds = [Fold(f.year, f.train, f.test, val=f.test)
                   for f in annual_folds(p.dates, "2003-01-01", "2005-12-31", train_years=4)]
     dev_folds = annual_folds(p.dates, DEV[0], DEV[1], train_years=args.train_years)
+    if args.refit_months != 12:
+        from eqdl.alpha.walkforward import periodic_folds
+        dev_folds = periodic_folds(p.dates, DEV[0], DEV[1], args.train_years, args.refit_months)
     test = np.concatenate([f.test for f in dev_folds])
     need_adj = args.stage == "B"
     pool = make_pool(args.workers, need_adj=need_adj)
@@ -114,6 +118,8 @@ def main():
             # stages B and D: change one switch of the frozen base; only the epoch count is re-chosen
             if cand in ("gat", "csattn"):
                 nc, tc = replace(base_n, relation=cand), replace(base_t, epochs=10)
+            elif cand == "fvae":
+                nc, tc = replace(base_n, fvae=True), replace(base_t, epochs=12)
             elif cand == "aux_vol":
                 nc, tc = replace(base_n, aux_vol=True), replace(base_t, epochs=10, aux_weight=0.2)
             elif cand.startswith("loss_"):

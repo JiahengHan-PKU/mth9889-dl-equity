@@ -1,0 +1,28 @@
+{
+ "net": {
+  "encoder": "gru_ode",
+  "n_features": 21,
+  "seq_channels": 3,
+  "seq_len": 40,
+  "hidden": 32,
+  "layers": 1,
+  "dropout": 0.2335526727649132,
+  "heads": 4,
+  "use_features": true,
+  "relation": "none",
+  "aux_vol": false,
+  "ode_steps": 4
+ },
+ "train": {
+  "lr": 0.0027490493516199627,
+  "weight_decay": 0.004890834545854025,
+  "epochs": 4,
+  "batch_days": 32,
+  "loss": "ic",
+  "aux_weight": 0.0,
+  "grad_clip": 1.0
+ },
+ "tune_value": NaN,
+ "n_params": 7905,
+ "trials": 0
+}

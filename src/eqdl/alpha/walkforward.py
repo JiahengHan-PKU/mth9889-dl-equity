@@ -89,6 +89,26 @@ def stack(X: np.ndarray, y_z: np.ndarray, mask: np.ndarray, days: np.ndarray, co
     return np.ascontiguousarray(X[days[d], n][:, cols]), y_z[days[d], n], np.stack([days[d], n], 1)
 
 
+def periodic_folds(dates: pd.DatetimeIndex, start: str, end: str, train_years: int = 8,
+                   months: int = 12) -> List[Fold]:
+    """Refits every ``months`` months over [start, end]; each fold trains on the ``train_years`` years before its
+    first test day (minus the label embargo). ``Fold.year`` is the calendar year of the test block, so the yearly
+    feature sets selected at the start of that year are used."""
+    folds = []
+    s, e = pd.Timestamp(start), pd.Timestamp(end)
+    edges = pd.date_range(s.to_period("M").to_timestamp(), e + pd.offsets.MonthBegin(1), freq=f"{months}MS")
+    for a, b in zip(edges[:-1], edges[1:]):
+        test = np.flatnonzero((dates >= max(a, s)) & (dates < b) & (dates <= e))
+        if len(test) == 0:
+            continue
+        first = test[0]
+        lo = int(dates.searchsorted(dates[first] - pd.DateOffset(years=train_years)))
+        train = np.arange(lo, first - LABEL_END)
+        check_embargo(train, first)
+        folds.append(Fold(int(dates[first].year), train, test))
+    return folds
+
+
 def ridge_fit_predict(Xtr, ytr, Xte, lam: float, device: str = "cuda") -> np.ndarray:
     """Ridge with intercept, penalty ``lam`` times the number of rows (features are already standardised)."""
     A = torch.as_tensor(Xtr, device=device, dtype=torch.float64)

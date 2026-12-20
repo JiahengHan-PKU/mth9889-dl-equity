@@ -31,15 +31,19 @@ def cs_z(s, mask):
 
 def tune_scores_bench(p, model, folds):
     """Tuning-year scores of a benchmark with its frozen hyperparameters (ridge or LightGBM)."""
-    from run_benchmarks import cols_by_year, lgb_fit
+    from run_benchmarks import cols_by_year, lgb_fit, rf_ridge
     cfg = json.load(open(RES / f"{model}.json"))["hparams"]
     cols = cols_by_year("S2", p.names)
     out = np.full(p.mask.shape, np.nan, dtype=np.float32)
     for f in folds:
         Xtr, ytr, _ = stack(p.X, p.y_z, p.mask, f.train, cols[f.year])
         Xte, _, idx = stack(p.X, p.y_z, p.mask, f.test, cols[f.year], need_label=False)
-        out[idx[:, 0], idx[:, 1]] = (ridge_fit_predict(Xtr, ytr, Xte, cfg["lam"]) if "ridge" in model
-                                     else lgb_fit(Xtr, ytr, Xte, cfg["leaves"], cfg["rounds"]))
+        if "rfridge" in model:
+            out[idx[:, 0], idx[:, 1]] = rf_ridge(Xtr, ytr, Xte, cfg["width"], cfg["lam"])
+        elif "ridge" in model:
+            out[idx[:, 0], idx[:, 1]] = ridge_fit_predict(Xtr, ytr, Xte, cfg["lam"])
+        else:
+            out[idx[:, 0], idx[:, 1]] = lgb_fit(Xtr, ytr, Xte, cfg["leaves"], cfg["rounds"])
     return out
 
 

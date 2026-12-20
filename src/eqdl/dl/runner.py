@@ -55,14 +55,14 @@ def walk_forward_dl(pool, panel, ncfg, tcfg, folds, cols_by_year: Dict[int, np.n
     T, N = panel.mask.shape
     order, valid = universe_index(panel)
     jobs = {}
-    for f in folds:
+    for k, f in enumerate(folds):
         for s in seeds:
-            jobs[(f.year, s)] = pool.submit(_task, asdict(ncfg), asdict(tcfg), cols_by_year[f.year], f.train,
+            jobs[(k, s)] = pool.submit(_task, asdict(ncfg), asdict(tcfg), cols_by_year[f.year], f.train,
                                             f.test, None, s)
     out = np.full((T, N), np.nan, dtype=np.float32)
     n_par = None
-    for f in folds:
-        res = [jobs[(f.year, s)].result() for s in seeds]
+    for k, f in enumerate(folds):
+        res = [jobs[(k, s)].result() for s in seeds]
         n_par = res[0]["n_params"]
         sc = np.mean([r["scores"] for r in res], 0)                       # [D, 100]
         for i, d in enumerate(f.test):

@@ -65,3 +65,15 @@ def test_feature_encoder_is_permutation_equivariant():
         s = net(x, None, m)["score"]
         sp = net(x[:, perm], None, m[:, perm])["score"]
     assert torch.allclose(s[:, perm], sp, atol=1e-4)
+
+
+def test_factor_vae_head_learns_without_future_labels_at_prediction():
+    d = _toy()
+    n = NetConfig(n_features=6, hidden=16, fvae=True)
+    a = fit_predict(d, n, TrainConfig(epochs=15, lr=3e-3, batch_days=16), np.arange(20, 120), np.arange(127, 160))
+    d.y_z[127:160] = torch.randn_like(d.y_z[127:160])         # prediction must not read the labels
+    b = fit_predict(d, n, TrainConfig(epochs=15, lr=3e-3, batch_days=16), np.arange(20, 120), np.arange(127, 160))
+    assert np.allclose(a["scores"], b["scores"], atol=1e-4)
+    s = torch.as_tensor(a["scores"][:, :60]).flatten()
+    y = _toy().y_z[127:160].cpu().flatten()
+    assert torch.corrcoef(torch.stack([s, y]))[0, 1] > 0.2

@@ -70,6 +70,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="S2")
     ap.add_argument("--train-years", type=int, default=5)
+    ap.add_argument("--refit-months", type=int, default=12)
     ap.add_argument("--models", nargs="+", default=["ridge", "rfridge", "lgbm"])
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
@@ -81,6 +82,9 @@ def main():
     cols = cols_by_year(args.set, p.names)
     tune = annual_folds(p.dates, "2003-01-01", "2005-12-31", train_years=4)
     dev = annual_folds(p.dates, DEV[0], DEV[1], train_years=args.train_years)
+    if args.refit_months != 12:
+        from eqdl.alpha.walkforward import periodic_folds
+        dev = periodic_folds(p.dates, DEV[0], DEV[1], args.train_years, args.refit_months)
     tune_days = np.concatenate([f.test for f in tune])
     test = np.concatenate([f.test for f in dev])
     grids = {
@@ -98,7 +102,8 @@ def main():
         h = grid[int(np.nanargmax(vals))]
         sc = run(p, dev, cols, fns[model](h))
         ic = ic_series(sc, p.y, p.mask, p.dates, test)
-        name = f"bench_{model}_{args.set}" + ("" if args.train_years == 5 else f"_w{args.train_years}")
+        name = f"bench_{model}_{args.set}" + ("" if args.train_years == 5 else f"_w{args.train_years}") \
+            + ("" if args.refit_months == 12 else f"_r{args.refit_months}m")
         np.save(OUT / f"scores_{name}.npy", sc)
         ic.to_frame("ic").to_parquet(OUT / f"ic_{name}.parquet")
         json.dump({"hparams": h, "grid": grid, "tune_ic": vals}, open(OUT / f"{name}.json", "w"), indent=1)
