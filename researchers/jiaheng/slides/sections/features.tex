@@ -34,44 +34,39 @@
   {\small Every feature uses data up to day $t$ only, checked by recomputing it on data truncated at $t$.\par}
 \end{frame}
 
+\newcommand{\selcard}[5]{% x, key, title, dots, bullets
+  \fill[navy] (#1,0) rectangle ++(33.5,-9);
+  \node[anchor=west,circle,fill=accent,text=white,font=\fontsize{7.4}{7.4}\selectfont\bfseries,inner sep=0pt,minimum size=5.2mm] at (#1+1.4,-4.5) {#2};
+  \node[anchor=west,text=white,font=\fontsize{8}{9.2}\selectfont\bfseries,text width=25mm,align=left,inner sep=0pt,execute at begin node={\hyphenpenalty=10000}] at (#1+7.6,-4.5) {#3};
+  \draw[navy,line width=0.6pt] (#1,0) rectangle ++(33.5,-55.5);
+  \begin{scope}[shift={(#1+3.6,-13.6)}]#4\end{scope}
+  \node[anchor=north west,text width=31mm,inner sep=0pt,font=\fontsize{7.7}{9.4}\selectfont,align=left] at (#1+1.3,-17.5) {%
+    \setlength{\leftmargini}{2.6mm}\begin{itemize}\setlength{\itemsep}{1.2mm}#5\end{itemize}};}
+\newcommand{\seldots}[1]{\foreach \c [count=\i from 0] in {#1}{\fill[\c] (\i*2.25,0) circle (0.75mm);}}
 \begin{frame}[label=selection]{\chap{5}{Feature selection rules}}
   \vspace{-4mm}
-  {\small We compare selection \hl{rules}, not single features. Each rule is rerun on the 5-year window of every refit year.\par}
-  \vspace{2mm}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.49\textwidth}
-      \begin{cbox}{S1\ \ All features}{25mm}
-        \begin{itemize}\setlength{\itemsep}{0.8mm}
-          \item All 305 features enter the model.
-          \item The model alone decides what to use.
-        \end{itemize}
-      \end{cbox}
-      \vspace{1.5mm}
-      \begin{cbox}{S3\ \ Tournament and greedy addition}{30mm}
-        \begin{itemize}\setlength{\itemsep}{0.8mm}
-          \item Paired bootstrap tests between every two S2 features give a \hl{leaderboard} of wins.
-          \item In that order, add each feature to a ridge model and keep it if its IC gain has $p < 0.05$.
-          \item Features that duplicate earlier ones add nothing and are dropped.
-        \end{itemize}
-      \end{cbox}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{cbox}{S2\ \ Univariate significance}{25mm}
-        \begin{itemize}\setlength{\itemsep}{0.8mm}
-          \item Keep feature $j$ if its mean daily IC $\overline{\mathrm{IC}}_j$ differs from zero under a block bootstrap.
-          \item \citel{bh1995}{Benjamini--Hochberg} at $q = 0.10$ limits false discoveries.
-        \end{itemize}
-      \end{cbox}
-      \vspace{1.5mm}
-      \begin{cbox}{S4\ \ Clustered stability selection}{30mm}
-        \begin{itemize}\setlength{\itemsep}{0.8mm}
-          \item Cluster the features whose correlation exceeds $|\rho| = 0.7$.
-          \item Fit lasso and XGBoost on 50 half-window subsamples.
-          \item Keep the most frequent member of a cluster if it is picked in at least \hl{70\%} of them.
-        \end{itemize}
-      \end{cbox}
-    \end{column}
-  \end{columns}
+  {\small We compare \hl{selection rules, not single features}, each rerun on the 5-year window of every refit year.\par}
+  \vspace{1.5mm}\centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \selcard{0}{S1}{All features}{\seldots{accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent}}{%
+      \item All 305 features enter the model.
+      \item The model decides what to use through \hl{regularisation}, such as ridge penalties or weight decay.}
+    \selcard{36.2}{S2}{Univariate significance}{\seldots{accent,navy!20,accent,accent,navy!20,navy!20,accent,navy!20,accent,navy!20,accent,navy!20}}{%
+      \item Keep feature $j$ if its mean daily IC is \hl{significantly different from zero} under a block bootstrap.
+      \item \citel{bh1995}{Benjamini--Hochberg} at $q = 0.10$ limits false discoveries.}
+    \selcard{72.4}{S3}{Tournament and greedy addition}{\seldots{accent,navy!20,navy!20,accent,navy!20,navy!20,navy!20,navy!20,accent,navy!20,navy!20,navy!20}}{%
+      \item Paired bootstrap tests within S2 give a \hl{leaderboard} of wins.
+      \item Add features to a ridge model in that order, keep one if its IC gain has $p < 0.05$.
+      \item Duplicates add nothing and are dropped.}
+    \selcard{108.6}{S4}{Clustered stability selection}{%
+      \foreach \g/\x in {0/0,1/9,2/18}{\draw[navy!45,line width=0.4pt,rounded corners=1.2mm] (\x-1.4,1.4) rectangle ++(7.3,-2.8);}
+      \seldots{navy!20,accent,navy!20,white,navy!20,navy!20,accent,white,accent,navy!20,navy!20,white}}{%
+      \item Cluster the features whose correlation exceeds $|\rho| = 0.7$.
+      \item Fit lasso and XGBoost on 50 half-window subsamples.
+      \item Keep the most frequent member of a cluster if it is picked in \hl{70\%} of them.}
+    \draw[-{Stealth[length=2mm]},muted,line width=0.8pt] (2,-58.5) -- (140,-58.5);
+    \node[fill=white,font=\fontsize{7.4}{8.6}\selectfont,text=muted,inner sep=1.2mm] at (71,-58.5) {from letting the model choose to filtering more and more aggressively};
+  \end{tikzpicture}
   \links{\toapp{s3}{S3 in detail}}
 \end{frame}
 
