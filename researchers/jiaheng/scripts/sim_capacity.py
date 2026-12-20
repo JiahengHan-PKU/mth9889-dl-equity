@@ -31,7 +31,7 @@ def teacher(seed):
     W1 = torch.randn(F, 32, device=DEV, generator=g) / np.sqrt(F)
     w2 = torch.randn(32, device=DEV, generator=g)
     # calibrate on a large sample: unit variance for both parts, nonlinear part orthogonal to the linear span of X
-    Xc = torch.randn(200_000, F, device=DEV, generator=g)
+    Xc = draw_X(2000, g).reshape(-1, F)                    # same feature distribution as the panels
     lin_c = Xc @ b
     nl_c = torch.relu(Xc @ W1) @ w2
     beta = torch.linalg.lstsq(Xc, nl_c[:, None]).solution[:, 0]
@@ -45,6 +45,17 @@ def signal(X, t, rho):
     return np.sqrt(1 - rho) * lin + np.sqrt(rho) * nl
 
 
+FEAT_CORR = 0.0     # within-group feature correlation (8 groups of 5 features), set from --feat-corr
+
+
+def draw_X(n_days, g):
+    Z = torch.randn(n_days, N, F, device=DEV, generator=g)
+    if FEAT_CORR <= 0:
+        return Z
+    common = torch.randn(n_days, N, 8, device=DEV, generator=g).repeat_interleave(F // 8, dim=2)
+    return np.sqrt(FEAT_CORR) * common + np.sqrt(1 - FEAT_CORR) * Z
+
+
 def true_score(X, t, rho, day0=0, t2=None, omega=0.0):
     if t2 is None or omega == 0.0:
         return signal(X, t, rho)
@@ -55,7 +66,7 @@ def true_score(X, t, rho, day0=0, t2=None, omega=0.0):
 def make(n_days, t, rho, noise_sd, g, day0=0, t2=None, omega=0.0):
     """Panel of n_days days starting at calendar day day0. With a second teacher t2 the truth drifts:
     s_d = cos(omega d) s1 + sin(omega d) s2, so truths k days apart have correlation cos(omega k)."""
-    X = torch.randn(n_days, N, F, device=DEV, generator=g)
+    X = draw_X(n_days, g)
     s = true_score(X, t, rho, day0, t2, omega)
     y = s + noise_sd * torch.randn(n_days, N, device=DEV, generator=g)
     return X, y
@@ -147,8 +158,11 @@ def main():
     ap.add_argument("--drift-years", type=float, default=0.0,
                     help="years after which the truth has correlation 0.5 with today's (0 = stationary)")
     ap.add_argument("--test-years", type=int, default=10)
+    ap.add_argument("--feat-corr", type=float, default=0.0, help="within-group correlation of the features")
     ap.add_argument("--mlp-seeds", type=int, default=1, help="average the MLP scores over this many seeds")
     args = ap.parse_args()
+    global FEAT_CORR
+    FEAT_CORR = args.feat_corr
     out = JIAHENG_DIR / "results" / "diagnostics" / args.out
     # Pearson corr of s and s + e is 1 / sqrt(1 + sd^2); rank IC is close to Pearson for Gaussian data
     noise_sd = float(np.sqrt(1 / args.oracle_ic ** 2 - 1))
