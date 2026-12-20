@@ -80,8 +80,8 @@ Each switch is added to the 8-year MLP (0.0256) and tested with the addition rul
 | Volatility auxiliary head | 0.0246 | -0.0010 | 0.81 |
 | WPCC loss instead of IC loss | 0.0250 | -0.0006 | 0.97 |
 | MSE loss instead of IC loss | 0.0257 | +0.0001 | 0.14 |
-| FactorVAE head, MLP base | 0.0235 | -0.0021 | see note |
-| FactorVAE head, GRU base | 0.0202 | | |
+| FactorVAE head on the MLP | 0.0235 | -0.0022 | 0.77 |
+| FactorVAE head on the GRU (against the 8-year GRU, 0.0230) | 0.0202 | -0.0028 | 0.95 |
 
 The neighbour-mean pretest recommended in the lectures explains the GAT result: on none of three graphs (industry,
 correlation kNN, their union) does the neighbour mean of the ridge score or of past residual returns carry IC after
@@ -117,12 +117,20 @@ captures, so it gets zero weight on top of v2.
 - Some nonlinear signal exists, but it is small. A LightGBM fitted to the in-sample ridge residual has test IC
   0.0139 (p < 0.001) on its own, yet adding it to ridge gains only 0.0015 (p = 0.27). Random features capture this
   part more efficiently than trained networks.
-- Data-limited. From 5 to 8 years the MLP gains 0.0077 and ridge 0.0058. Width helps once data are sufficient (MLP
+- Data-limited. From 5 to 8 years the MLP gains 0.0077 and ridge 0.0058. For the wide MLP (width 1024) the
+  learning curve is steeper still: 3 / 5 / 8 years and expanding give 0.0174 / 0.0189 / 0.0274 / 0.0283, while ridge
+  gives 0.0190 / 0.0212 / 0.0270 / 0.0257. With the expanding window the wide MLP is above ridge (+0.0026, p = 0.16,
+  not significant) but below random-feature ridge (0.0315, p = 0.03). Width helps once data are sufficient (MLP
   8-year IC 0.0256 at 2k parameters, 0.0274 at 2.1M, 0.0270 at 8.4M), the opposite of over-fitting by capacity, and
   seeds help a little (1 seed 0.0254, 20 seeds 0.0263). The learning curve is in
   `figures/overnight/fig_diag_learning_curve`.
 - Raw sequences add nothing beyond the factors. Sequence-only encoders reach 0.0125 (GRU), 0.0131 (TCN), 0.0173
   (CNN+TF), so the price history carries signal, but the factors already summarise it.
+- Sub-periods (`results/diagnostics/subperiods.csv`). In 2006-2010 every model is significant and random-feature
+  ridge leads (0.042 against ridge 0.035 and the deep models 0.033 to 0.035). In 2011-2015 ridge, random-feature
+  ridge, LightGBM and the wide MLP all sit at 0.019 to 0.020, while the recurrent encoders (LSTM, GRU, TCN, GRU-ODE)
+  fall to 0.010 to 0.013 and are no longer significant (p = 0.20 to 0.30). The sequence models are the least robust
+  part of the deep family.
 - The ridge advantage is spread over years and volatility regimes (gap 0.002 to 0.005 in each volatility tercile,
   `results/diagnostics/ic_gap_by_year.csv`).
 
@@ -136,6 +144,47 @@ captures, so it gets zero weight on top of v2.
   0 to 5 extra days), no cliff after day 0 (first-step test p = 0.10 to 0.25). `figures/overnight/fig_timing_checks`.
 - Unit tests: `tests/test_dl.py` (embargo, causal sequence input, determinism, permutation equivariance, FactorVAE
   prediction does not read labels).
+
+## First look at PnL (input for the monetisation stage)
+
+The six signals were run through the unchanged ladder R9 portfolio (daily book, 5 tranches, lag 1, 10 bps,
+long only, 2% name cap). Net Sharpe ratios for max-Sharpe, target-risk and target-return:
+
+| Signal | IC | Max-Sharpe | Target-risk | Target-return |
+|---|---|---|---|---|
+| v0 (R9) | 0.0137 | 0.44 | 0.35 | 0.48 |
+| Ridge | 0.0270 | 0.47 | 0.34 | 0.53 |
+| RF ridge | 0.0303 | 0.48 | 0.36 | 0.53 |
+| v2 | 0.0307 | 0.48 | 0.35 | 0.53 |
+| MLP | 0.0256 | 0.45 | 0.32 | 0.52 |
+| CNN+TF | 0.0263 | 0.46 | 0.33 | 0.53 |
+| LightGBM | 0.0240 | 0.47 | 0.35 | 0.51 |
+
+The doubled IC barely moves these numbers. The long-only books have a correlation of 0.97 to 0.98 with the market and a beta of 1.0 to 1.06 (v2), so their
+Sharpe is the market's. Target-return is infeasible on 1,464 of 2,510 days and falls back to minimum variance, and
+target-risk falls back on 454 days, so two of the three objectives mostly measure the risk model.
+
+To see what the signal itself can earn, `scripts/signal_longshort.py` builds two books without an optimiser, each
+with 5 daily tranches, lag 1 and 10 bps per unit of turnover: (a) top quintile minus the equal-weight universe,
+(b) top minus bottom quintile, dollar neutral. Net Sharpe (p against v0, one-sided paired bootstrap):
+
+| Signal | (a) active long-only | (b) long-short | Turnover (a) / (b) per year |
+|---|---|---|---|
+| v0 (R9) | 0.11 | 0.00 | 50 / 102 |
+| v2 | 0.60 (p 0.020) | 0.49 (p 0.078) | 58 / 120 |
+| RF ridge | 0.65 (p 0.016) | 0.55 (p 0.067) | 58 / 123 |
+| Ridge | 0.45 (p 0.071) | 0.30 (p 0.18) | 58 / 116 |
+| MLP | 0.49 (p 0.064) | 0.30 (p 0.21) | 56 / 117 |
+| CNN+TF | 0.48 (p 0.079) | 0.35 (p 0.17) | 55 / 118 |
+| LightGBM | 0.34 (p 0.18) | 0.13 (p 0.33) | 53 / 115 |
+
+The signal is real at the book level, but three facts shape the monetisation work. First, turnover of about 120 per
+year in book (b) costs about 12% a year at 10 bps, more than the gross spread in quiet years. Second, most of the
+cumulative net return was earned in 2009 and the curves are flat or falling after 2011 (`figures/overnight/fig_signal_pnl`),
+which matches the subperiod IC (about 0.04 in 2006-10, 0.02 in 2011-15). Third, the IC term structure and the
+horizon study say the information lasts about 5 days, so slower trading (wider bands, partial rebalancing towards
+the target, or a turnover penalty) should cut cost faster than it cuts alpha. An active or beta-neutral objective
+with a turnover penalty is the natural next rung.
 
 ## Risk-model study (for the portfolio stage)
 

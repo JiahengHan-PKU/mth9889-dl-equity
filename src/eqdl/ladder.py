@@ -209,8 +209,11 @@ def _solve_body(mu: pd.Series, cov: pd.DataFrame, rf: float, sectors: Dict[str, 
 
 
 def run_rung(ctx: Context, rung: Rung, start: str, end: str, cache_dir: Optional[Path] = None,
-             n_jobs: Optional[int] = None) -> Dict:
+             n_jobs: Optional[int] = None, scores_override: Optional[pd.DataFrame] = None) -> Dict:
     """Run one rung on decision dates in [start, end].
+
+    ``scores_override`` (dates x tickers) replaces the rung's own walk-forward scores, so an external alpha can be
+    run through exactly the same expected-return, risk, optimiser and engine settings.
 
     Returns:
         Dict with the rung, IC series, scores, per-objective ``BookResult`` and optimiser statuses.
@@ -226,6 +229,8 @@ def run_rung(ctx: Context, rung: Rung, start: str, end: str, cache_dir: Optional
         if cache_dir is not None:
             Path(cache_dir).mkdir(parents=True, exist_ok=True)
             pickle.dump(sig, open(f, "wb"))
+    if scores_override is not None:
+        sig = dict(sig, scores=scores_override.reindex(index=sig["dates"], columns=sig["scores"].columns))
     rows = sig["rows"]
     rows = rows[sig["scores"].iloc[rows].notna().any(axis=1).to_numpy()]
     cfg = OptimizerConfig(gamma=rung.gamma, on_failure=rung.on_failure)

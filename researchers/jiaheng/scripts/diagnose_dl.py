@@ -178,6 +178,25 @@ def seeds_table(reg):
     print(t)
 
 
+def subperiods():
+    ids = ["bench_ridge_S2_w8", "bench_rfridge_S2_w8", "blend_w8_ridge+rfridge", "bench_lgbm_S2_w8", "W_mlp_S2_w8",
+           "W_mlp_S2_w8_h1024", "W_cnn_tf_S2_w8", "W_gru_S2_w8", "W_lstm_S2_w8", "W_tcn_S2_w8", "W_tf_S2_w8",
+           "W_gru_ode_S2_w8"]
+    rows = []
+    for i in ids:
+        s = ic(i)
+        if s is None:
+            continue
+        row = {"id": i}
+        for lab, (a, b) in {"2006-2010": ("2006", "2010"), "2011-2015": ("2011", "2015")}.items():
+            r = bootstrap_test(s[a:b], "mean", n_boot=2000, seed=0)
+            row[lab], row[lab + " p"] = r.estimate, r.p_value
+        rows.append(row)
+    t = pd.DataFrame(rows)
+    t.to_csv(OUT / "subperiods.csv", index=False)
+    print(t.round(4).to_string())
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     FIG.mkdir(parents=True, exist_ok=True)
@@ -187,6 +206,7 @@ def main():
     fig_learning_curve()
     fig_capacity(reg)
     seeds_table(reg)
+    subperiods()
     orthogonal_and_regimes(build_alpha_panel())
 
 

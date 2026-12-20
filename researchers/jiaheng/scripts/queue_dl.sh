@@ -64,3 +64,9 @@ python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --trai
 python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years 10 --tag _w10_h1024
 python run_dl.py --stage W --set S2 --base cap_mlp_h1024 --candidates mlp --train-years 12 --tag _w12_h1024
 for w in 10 12; do python run_benchmarks.py --set S2 --train-years $w --models ridge rfridge; done
+# ---- night queue 6 (04:45): 20 seeds for every encoder at 8 years ----
+for e in gru lstm tcn tf gru_ode; do python run_dl.py --stage W --set S2 --base A_${e}_S2 --candidates $e --train-years 8 --seeds 20 --tag _w8_seed20; done
+# ---- night queue 7 (05:10): long windows for the best sequence model and the tree benchmark ----
+for w in 10 12; do python run_dl.py --stage W --set S2 --base A_cnn_tf_S2 --candidates cnn_tf --train-years $w --tag _w${w}; done
+for w in 10 50; do python run_benchmarks.py --set S2 --train-years $w --models lgbm; done
+python run_dl.py --stage W --set S2 --base A_mlp_S2 --candidates mlp --train-years 50 --seeds 20 --tag _w50_seed20

@@ -44,3 +44,6 @@ researchers/jiaheng/results/risk/*/cov/
 researchers/jiaheng/results/risk/cache/
 researchers/jiaheng/results/risk/*/cache/
 researchers/jiaheng/results/risk/smoke/
+researchers/jiaheng/results/signals/
+researchers/jiaheng/results/pnl/*.pkl
+researchers/jiaheng/results/pnl/*.parquet
