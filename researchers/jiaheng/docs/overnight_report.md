@@ -300,7 +300,13 @@ variance (p < 0.001) but none beats NLS (E2E closest, -3.2%, p = 0.08). Every es
 - Horizon study (random-feature ridge, IC with its own horizon): 1 day 0.0156, 3 days 0.0249, 5 days 0.0303,
   10 days 0.0300, 20 days 0.0298. The 5-day IC is reached by day 5 and does not grow with the horizon, so holding
   longer than 5 days spreads the same information thinner.
-- Decision tables: `results/modules/` (moduleA_w8, window_ridge, moduleBD_w8, blends, adoption_path, rf_curve).
+- PnL inputs for monetisation: `results/pnl/` (R9-setting summaries per signal, `signal_longshort.csv`),
+  `results/monetisation/turnover_grid.csv` (gross return and turnover for every signal, smoothing half-life and
+  holding period, net Sharpe at 0, 5, 10, 20 bps), `results/diagnostics/ic_by_liquidity.csv`, covariances per
+  rebalance and estimator in `results/risk/cov/` and `results/risk/budget600/cov/` (read with `load_covs` in
+  `scripts/run_risk_study.py`). The signal and PnL parquet files are git-ignored (large) but on disk.
+- Decision tables: `results/modules/` (moduleA_w8, window_ridge, moduleBD_w8, fvae_w8, blends, adoption_path,
+  rf_curve, seeds20_w8, expanding_like_for_like).
 - Diagnostics: `results/diagnostics/`. Figures: `figures/overnight/`. Notebooks: the ladder notebook (Parts 1-9) and
   `alpha_research.ipynb` Parts 1 (factors) and 2 (deep models).
 
@@ -315,15 +321,21 @@ All at 600 dpi, PNG and PDF, under `figures/`.
   fig10_timing.
 - Overnight extras (`overnight/`): fig_moduleA_w8, fig_window_ridge, fig_moduleBD_w8, fig_fvae_w8,
   fig_expanding_like_for_like, fig_diag_* (learning curve, capacity, gap by year, tune against dev),
-  fig_sim_capacity, fig_sim_snr and fig_sim_drift (simulated learning curves), fig_placebo, fig_timing_checks, fig_signal_pnl, fig_turnover,
-  risk_gmv_vol, risk_bias_time.
+  fig_sim_capacity, fig_sim_snr and fig_sim_drift (simulated learning curves), fig_placebo, fig_timing_checks,
+  fig_signal_pnl, fig_turnover, risk_gmv_vol and risk_bias_time (also `_budget600`).
 
 ## Open issues
 
-- S2 has only 3 factors in 2015. Tested at 05:40: the union of each year's set with the previous year's (set `S2u2`, 47 factors in 2015) is not better, ridge 0.0252 against 0.0270 (two-sided p = 0.54), random-feature ridge 0.0278 against 0.0303 (p = 0.34), and in 2015 itself the union does worse (-0.012 and -0.017 against 0.002 and 0.004). The weak 2014-15 IC is common to both sets, not a consequence of the small set. S2 is kept.
+- S2 has only 3 factors in 2015. Tested at 05:40: the union of each year's set with the previous year's (set
+  `S2u2`, 47 factors in 2015) is not better, ridge 0.0252 against 0.0270 (two-sided p = 0.54), random-feature
+  ridge 0.0278 against 0.0303 (p = 0.34), and in 2015 itself the union does worse (-0.012 and -0.017 against 0.002
+  and 0.004). The weak 2014-15 IC is common to both sets, not a consequence of the small set. S2 is kept.
 - Tuning folds use 4-year windows while the adopted window is 8 years, so the deep hyperparameters were not retuned
   for the longer window.
 - The ladder R0 reproduction on 2018-2020 is quoted from the run log, its result files were not kept.
+- Not run: training on a wider universe (top 200 or 300 by dollar volume) and evaluating on the top 100, the
+  direct real-data test of the data-limited explanation. It needs the feature cache rebuilt with ranks inside the
+  wider universe.
 - The DL risk denoisers first ran with a reduced step budget because the GPU was shared. The full-budget rerun
   (Det 1500 steps, Diffusion 3000 steps, E2E 200 steps, 3 seeds, finished 07:13, `results/risk/budget600/`) gives
   the same conclusions: capped GMV volatility 0.1764 to 0.1771 for every daily estimator, unconstrained GMV Det

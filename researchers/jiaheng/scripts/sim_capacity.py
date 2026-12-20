@@ -147,6 +147,7 @@ def main():
     ap.add_argument("--drift-years", type=float, default=0.0,
                     help="years after which the truth has correlation 0.5 with today's (0 = stationary)")
     ap.add_argument("--test-years", type=int, default=10)
+    ap.add_argument("--mlp-seeds", type=int, default=1, help="average the MLP scores over this many seeds")
     args = ap.parse_args()
     out = JIAHENG_DIR / "results" / "diagnostics" / args.out
     # Pearson corr of s and s + e is 1 / sqrt(1 + sd^2); rank IC is close to Pearson for Gaussian data
@@ -170,7 +171,10 @@ def main():
         res = {"ridge": (fit_ridge(Xtr, ytr, Xva, yva, Xte), 0)}
         res["rf_ridge"] = (fit_ridge(Xtr, ytr, Xva, yva, Xte, rf=rf), 0)
         for w in (64, 512):
-            res[f"mlp_{w}"] = fit_mlp(Xtr, ytr, Xva, yva, Xte, w, seed=rep)
+            fits = [fit_mlp(Xtr, ytr, Xva, yva, Xte, w, seed=rep * 100 + k) if k else
+                    fit_mlp(Xtr, ytr, Xva, yva, Xte, w, seed=rep) for k in range(args.mlp_seeds)]
+            sc = torch.stack([zs(f[0]) for f in fits]).mean(0) if args.mlp_seeds > 1 else fits[0][0]
+            res[f"mlp_{w}"] = (sc, fits[0][1])
         for m, (sc, ep) in res.items():
             rows.append({"rep": rep, "rho": rho, "years": years, "model": m, "test_ic": daily_rank_ic(sc, yte),
                          "oracle_ic": oracle, "epochs": ep})
