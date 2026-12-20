@@ -142,7 +142,7 @@ def vae_spec_corrections(ret, grid, inputs, device, steps, seeds):
                                             np.zeros(len(inputs[d].lam), np.float32), d) for d in block])
         years.append((t_re, len(train), block, RK.stack(train), Xb, Mb))
     jobs = [(k, s) for k in range(len(years)) for s in seeds]
-    out = Parallel(n_jobs=min(20, len(jobs)), batch_size=1)(
+    out = Parallel(n_jobs=min(10, len(jobs)), batch_size=1)(
         delayed(cvae_one)(*years[k][3], years[k][4], years[k][5], steps, s) for k, s in jobs)
     preds, rows = {}, []
     for k, (t_re, n_train, block, _, _, _) in enumerate(years):

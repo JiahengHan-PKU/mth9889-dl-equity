@@ -128,6 +128,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--steps", type=int, default=1500)
+    ap.add_argument("--eval-only", action="store_true", help="skip fitting, evaluate the saved covariances now")
+    ap.add_argument("--wait-min", type=int, default=0, help="minutes to wait for vae_spec.npz before evaluating")
     args = ap.parse_args()
     out = RS.JIAHENG_DIR / "results" / "risk" / ("vae_smoke" if args.smoke else "vae")
     (out / "cov").mkdir(parents=True, exist_ok=True)
@@ -154,6 +156,8 @@ def main():
     cls = Parallel(n_jobs=8, batch_size=4)(delayed(RS.classical_covs)(*sl(d), len(sl(d)[1]) - 1, members[d])
                                            for d in grid)
     inputs = {d: c["inp"] for d, c in zip(grid, cls)}
+    if args.eval_only:
+        return evaluate(out, grid, ret, pos_of, sectors, args.wait_min, t0)
     samples = build_samples(ret, uni, dates)
     log.info("%d training matrices (%s..%s), last target end %s, %.0fs", len(samples), samples[0][0].date(),
              samples[-1][0].date(), samples[-1][1].date(), time.time() - t0)
@@ -178,10 +182,14 @@ def main():
     log.info("vae_matrix fitted in %.1f min", (time.time() - t0) / 60)
     if args.smoke:
         return
+    evaluate(out, grid, ret, pos_of, sectors, args.wait_min, t0)
 
-    # evaluate all estimators together (wait for vae_spec from risk_vae.py)
+
+def evaluate(out, grid, ret, pos_of, sectors, wait_min, t0):
+    """All estimators of results/risk/budget600/cov and results/risk/vae/cov, evaluated together."""
+    from joblib import Parallel, delayed
     spec = out / "cov" / "vae_spec.npz"
-    for _ in range(40):
+    for _ in range(wait_min):
         if spec.exists():
             break
         log.info("waiting for %s", spec)

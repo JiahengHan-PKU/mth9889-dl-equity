@@ -25,6 +25,13 @@ def set_style(font_size: float = 10.0) -> None:
         "savefig.dpi": 600, "savefig.bbox": "tight", "savefig.pad_inches": 0.02,
         "pdf.fonttype": 42, "ps.fonttype": 42,
     })
+    try:                                     # notebooks: embed figures as vector SVG instead of 150-dpi PNG
+        from IPython import get_ipython
+        if get_ipython() is not None:
+            from matplotlib_inline.backend_inline import set_matplotlib_formats
+            set_matplotlib_formats("svg")
+    except ImportError:
+        pass
 
 
 def save_figure(fig: plt.Figure, path: Union[str, Path], formats: Iterable[str] = ("pdf", "png")) -> list:

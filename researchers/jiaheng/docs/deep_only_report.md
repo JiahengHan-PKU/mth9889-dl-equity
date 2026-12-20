@@ -68,7 +68,8 @@ heads, losses and training switches were tested as one change each on the frozen
 | Augmentation | Gaussian jitter on features (sd 0.2 chosen on 2003-2005) | 0.0267 | +0.0011 | 0.12 |
 | Features | Factor exposures x market regime (10 interactions, 20 seeds, base 0.0263) | 0.0249 | -0.0014 | |
 | Features | Clustering coefficients of the correlation network (2, 20 seeds) | 0.0261 | -0.0002 | |
-| Interpretability | Feature-attention (FT-Transformer feature branch) | TBD | | |
+| Interpretability | Feature-attention (FT-Transformer feature branch, 5 seeds) | 0.0222 | -0.0034 | |
+| Loss | Top-decile classification: BCE / weighted BCE / focal (class imbalance, 1 seed) | 0.0089 / 0.0094 / 0.0095 | | |
 
 None is adopted. Augmentation is closest (p = 0.12).
 
@@ -109,15 +110,71 @@ oscillators first for both MLP widths: rccd, kdj_k, ddi_13, rev_2w, rev_1w and t
 followed by Alpha101 formulas 024, 019 and 084. By family, technical oscillators, price extremes, technical trend
 and the baseline features carry most of the signal (`fig_feature_importance`). The largest single drop is 0.0036
 (about an eighth of the IC), so the signal is spread over many factors. Gradient saliency and the attention
-weights of the feature-attention model are compared in TBD.
+weights of the feature-attention model are compared below.
+
+Gradient saliency (mean absolute gradient of the head output before the cross-sectional normalisation) agrees only
+loosely with permutation importance (Spearman 0.19 for the small MLP, 0.23 for MLP-1024). Gradients rank slow
+characteristics first (residual 12-1 momentum, market beta, sector momentum, seasonality), which the network is
+locally sensitive to but which carry little out-of-sample IC once shuffled. The attention weights of the
+feature-attention encoder are in `feature_importance_fattn.csv` (ATTN_TBD).
 
 ## Risk model
 
-TBD (Det, Diffusion, E2E, conditional VAE, VAE latent factor model, against the baseline covariance).
+All estimators use the same dates, universe (PIT top 100), 252-day windows and weekly refits, and are evaluated by
+the realised volatility of the minimum-variance book (GMV: long only, 2% name cap, 25% sector cap; UGMV:
+unconstrained) on 2006-2015, with paired block-bootstrap tests (`results/risk/vae/risk_summary_all.csv`).
+
+| Estimator | Type | GMV vol | p vs baseline | UGMV vol | p vs baseline |
+|---|---|---|---|---|---|
+| Baseline (instructor, fixed 0.2 shrinkage) | classical | 0.1819 | | 0.1414 | |
+| Ledoit-Wolf | classical | 0.1773 | 0.008 | 0.1291 | 0.042 |
+| Nonlinear shrinkage (NLS) | classical | 0.1772 | 0.003 | 0.1238 | 0.016 |
+| Det (eigenvalue denoiser, Hao) | deep | 0.1765 | 0.004 | 0.1238 | 0.014 |
+| Diffusion denoiser (Hao) | deep | 0.1765 | 0.004 | 0.1239 | 0.011 |
+| End-to-end GMV network | deep | 0.1771 | 0.005 | 0.1218 | 0.007 |
+| VAE latent factor model | deep | 0.1752 | 0.031 | 0.1403 | 0.81 |
+| Matrix VAE (reconstruction of the correlation matrix) | deep | 0.1778 | 0.006 | 0.1259 | 0.020 |
+| Conditional VAE on the spectrum | deep | VAESPEC_TBD | | | |
+
+Every deep estimator beats the instructor's covariance on the capped book, and none beats nonlinear shrinkage
+(p from 0.11 to 0.50). Among the deep estimators the differences are not significant, so the simplest, Det, is the
+deep risk model. Inside the long-short optimiser the choice hardly matters: with the five FF5 exposures neutralised
+and the volatility cap rarely binding, net Sharpe ratios range from 0.95 (IPCA) to 1.05 (E2E) for every estimator
+(`results/monetisation/opt_cov_ff5.csv`), all within one bootstrap standard error of the FF5 factor model.
 
 ## Portfolio results with the adopted alpha
 
-TBD (R9 settings, signal-level books, turnover grid, liquidity).
+Execution and costs. The signal at the close of day t is traded at the close of t+1. Costs are split into the
+half-spread (literature-anchored model, 1 to 2.5 bp for these stocks, with the EDGE estimator of Ardia, Guidotti
+and Kroencke 2024 as a stress case), fees (SEC Section 31 and FINRA TAF on sales from the official schedules, 0.5 bp
+commission, 50 bp a year borrow on the short side) and square-root impact Y·σ·sqrt(Q/ADV) with Y = 1 (0.5 and 1.5
+as sensitivity). The main capital is $10M.
+
+Horizon. The marginal IC of the bag is 0.011 on the first day after the trade, 0.009 on the second, and
+insignificant after day five (`fig_horizon_ic`). Rolling rank books held as L daily tranches confirm it: gross Sharpe
+falls from 1.9 (L = 1) to 0.95 (L = 15), while costs fall faster, so the net Sharpe is flat at 0.6 to 0.7 for
+L ≥ 3 (`fig_ls_grid`).
+
+Optimiser. Each day the book maximises α'w − κ·[c'|Δw| + k'|Δw|^1.5] with α = IC·σ·sqrt(5)·z (Grinold), subject
+to dollar, FF5 and sector neutrality, gross exposure 2, 3% name cap, 5% ADV participation and 10% annual volatility.
+κ and the signal half-life were tuned on 2003-2005 (κ = 2, no smoothing). FF5 neutrality beats market-beta and
+sector neutrality (net Sharpe 1.00 against 0.65, one-sided p = 0.03) and is adopted. Five forecast-to-alpha mappings
+(linear, winsorised, signed square root, rank, top/bottom quintile) tie (p ≥ 0.37), the linear z-score has the
+highest transfer coefficient (0.45), and both heuristic books without the optimiser are lower (0.69 and 0.67,
+`fig_mapping`).
+
+| Book | Signal | CAGR | Sharpe [95% CI] | Sortino | MaxDD | Calmar | Win rate | Turnover/yr | Cost/yr |
+|---|---|---|---|---|---|---|---|---|---|
+| Long-short | Bagged MLP | 6.8% | 1.00 [0.40, 1.54] | 1.57 | -10.8% | 0.63 | 52.8% | 42 | 2.9% |
+| Long-short | Baseline v0 | 0.0% | 0.04 [-0.51, 0.59] | 0.05 | -12.3% | 0.00 | 50.9% | 39 | 3.3% |
+| Long-only | Bagged MLP | 14.5% | 0.60 [0.10, 1.24] | 0.87 | -51.7% | 0.28 | 54.5% | 37 | 2.4% |
+| Long-only | Baseline v0 | 8.6% | 0.41 [-0.10, 1.07] | 0.58 | -57.6% | 0.15 | 53.7% | 26 | 2.1% |
+| Long-only | Market | 7.3% | 0.39 | 0.55 | -54.7% | 0.13 | 54.3% | | |
+
+Same optimiser, period, costs and execution for both signals (`results/monetisation/final_metrics.csv`). The deep
+signal raises the net Sharpe by 0.97 in the long-short book (one-sided paired bootstrap p = 0.002) and by 0.19 in
+the long-only control (p = 0.001). Capacity: the long-short net Sharpe is 1.11 at $1M, 1.00 at $10M, 0.71 at $50M
+and 0.55 at $100M (Y = 1), with impact the largest cost from $10M on (`fig_books`).
 
 ## Reference: simple models
 
