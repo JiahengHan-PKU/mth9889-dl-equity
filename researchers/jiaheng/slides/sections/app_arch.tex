@@ -108,6 +108,7 @@
         \item \hl{Transformer} (PatchTST style): token $u_j = W_e\,[z_{i,5j-4},\dots,z_{i,5j}] + p_j$ with learned positions $p_j$, then layers $u \leftarrow u + \mathrm{MHA}(\mathrm{LN}\,u)$, $u \leftarrow u + \mathrm{FFN}(\mathrm{LN}\,u)$. Frozen: $L = 40$, 4 heads, width 64.
         \item \hl{CNN-Transformer} (\citel{gpz2022}{Guijarro-Ordonez et al.\ 2022}): two causal convolutions of kernel 2 with 8 filters find local patterns, then one attention layer over all days without positions, read at day $t$. Frozen: $L = 40$, 2 heads.
         \item $Q = UW_Q$, $K = UW_K$, $V = UW_V$ for tokens $U$. Attention lets the model \hl{choose which past days matter}.
+        \item With one token per feature (\citel{gorishniy2021}{FT-Transformer}) the weights can also be read as feature importance, which we test in \hyperlink{fimp}{A23}.
         \archcommon
       \end{itemize}
     \end{column}

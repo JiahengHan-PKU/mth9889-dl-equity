@@ -18,11 +18,11 @@
   \outq{6.1}{alpha}{Encoders, ensembles and the adopted model}\vspace{0.3mm}
   \outq{6.2}{checks}{Placebo tests and feature importance}
   \vspace{1.2mm}
-  \outpart{7}{risk}{Risk models and portfolio construction}
+  \outpart{7}{risk}{Risk models}
   \vspace{1.2mm}
-  \outpart{8}{execution}{Execution and results}
+  \outpart{8}{execution}{Portfolio construction and results}
   \vspace{0.5mm}
-  \outq{8.1}{execution}{Trading costs and holding horizon}\vspace{0.3mm}
+  \outq{8.1}{execution}{Optimiser, trading costs and holding horizon}\vspace{0.3mm}
   \outq{8.2}{results}{Performance in sample and out of sample}
   \vspace{1.2mm}
   \outpart{9}{concl}{Conclusion and discussion}
@@ -233,7 +233,7 @@
 % Layout 3: table with caption on the left, bullets and a boxed equation on the right
 \begin{frame}[label=checks]{\chap{6}{Is the deep signal real?}}
   \vspace{-1mm}\centering
-  \includegraphics[width=112mm]{figures/fig_checks.pdf}\par\vspace{0.5mm}
+  \includegraphics[width=104mm]{figures/fig_checks.pdf}\par\vspace{0.5mm}
   {\raggedright\figcap{The adopted alpha, 2006 to 2015.}{(a)~Each step adds one change to the previous one, mean daily rank IC with 95\% stationary block bootstrap intervals, $p$ is one-sided paired for the gain of a step over the step before. (b)~IC of the bagged MLP trained on labels shuffled across stocks within each day, 100 runs.}}
   \vspace{3mm}\raggedright
   {\fontsize{8.4}{10.2}\selectfont
@@ -241,12 +241,11 @@
     \item The \hl{8-year window} gives the largest gain. Seeds and bagging add smaller but significant gains.
     \item With shuffled labels the IC is $0.0002$ on average and at most $0.0151$, far below $0.0282$, so the signal is \hl{not an artefact} of the pipeline, $p = 1/101$.
   \end{itemize}}
+  \links{\toapp{fimp}{Feature importance}}
 \end{frame}
 
 % Layout 4: section placeholders, same as layout 1 or 2
-\begin{frame}[label=risk]{\todo{Q-style title for the risk models}}
-  \todo{Use layout 1, 2 or 3.}
-\end{frame}
+\input{sections/risk}
 
 \begin{frame}[label=money]{\todo{Q-style title for monetisation}}
   \todo{Use layout 1, 2 or 3.}

@@ -1,0 +1,78 @@
+% Chapter 7: risk models (covariance estimators)
+\newcommand{\rrow}[2]{\par\vspace{0.8mm}\noindent\makebox[16.5mm][l]{\textcolor{navy}{\bfseries #1}}#2}
+\begin{frame}[label=risk]{\chap{7}{Covariance estimators we compared}}
+  \vspace{-4mm}
+  {\small Each estimator gives the 5-day covariance of the top 100 from 252 daily returns, \hl{refitted weekly}.\par}
+  \vspace{2mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{Classical shrinkage}{25mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\hat\Sigma = \delta F + (1-\delta)S,\qquad \hat\Sigma = U\,\mathrm{diag}(\tilde\lambda)\,U^\top}
+        \rrow{Instructor}{$0.8S + 0.2\,\mathrm{diag}(S)$, weekly returns}
+        \rrow{LW}{linear, \citel{lw2004}{Ledoit and Wolf 2004}}
+        \rrow{NLS}{\hl{nonlinear}, \citel{lw2020}{Ledoit and Wolf 2020}}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{Deep spectrum denoisers}{25mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\tilde\lambda_k = \lambda_k^{\mathrm{NLS}}\,e^{\hat r_k},\quad d_k^\ast = u_k^\top C_{t+1:t+63}\,u_k}
+        \rrow{Det}{Transformer, MSE on $r_k$}
+        \rrow{Diffusion}{DDPM, \citel{ho2020}{Ho et al.\ 2020}}
+        \rrow{CVAE}{VAE, \citel{kw2014}{Kingma and Welling 2014}}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{Factor models}{25mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\hat\Sigma = B\,\Sigma_f\,B^\top + D,\qquad B_{i} = g(z_{i,t})}
+        \rrow{IPCA}{$g$ linear, \citel{kps2019}{Kelly et al.\ 2019}}
+        \rrow{VAE factor}{$g$ a network, \citel{gkx2021}{Gu et al.\ 2021}}
+        \rrow{Idea}{loadings \hl{move with characteristics}}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{Matrix and decision-focused}{25mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\hat C = BB^\top + \mathrm{diag}(\psi),\quad \min_\theta \mathbb E\big[(w_\theta^\top r)^2\big]}
+        \rrow{Matrix VAE}{$\hat C$ fitted to the next 63 days}
+        \rrow{End-to-end}{minimises \hl{realised GMV variance}}
+      \end{cbox}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}
+  {\fontsize{7.2}{8.6}\selectfont $S$ sample covariance, $(u_k, \lambda_k)$ its eigenpairs, $d_k^\ast$ the oracle eigenvalue, $z_{i,t}$ characteristics, deep models retrained yearly.\par}
+\end{frame}
+
+\begin{frame}[label=risk-res]{\chap{7}{Covariance results}}
+  \vspace{-1mm}
+  \tabcap{Covariance estimators, 2006 to 2015.}{Realised volatility of the minimum-variance book, capped long only (GMV) and unconstrained (UGMV), two-sided paired $p$ against the instructor, realised over predicted variance (bias, 1 is unbiased), and net Sharpe of the chapter 8 long-short book with this covariance. Best in orange.}\vspace{1mm}
+  {\centering\fontsize{7.3}{8.6}\selectfont\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{0.92}
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    Family & Estimator & GMV vol & $p$ & UGMV vol & $p$ & Bias & Net Sharpe \\
+    \midrule
+    Classical & Instructor & 18.19\% & & 14.14\% & & 2.44 & \\
+     & Sample & 17.73\% & 0.008 & 14.22\% & 0.86 & 1.13 & 1.01 \\
+     & Ledoit--Wolf & 17.73\% & 0.008 & 12.91\% & 0.042 & 1.18 & 1.00 \\
+     & Nonlinear shrinkage & 17.72\% & 0.003 & 12.38\% & 0.016 & 1.13 & 1.01 \\
+    \addlinespace[0.3mm]
+    Factor & IPCA & 17.63\% & 0.013 & 14.44\% & 0.56 & \hl{1.06} & 0.95 \\
+     & VAE factor & \hl{17.52\%} & 0.031 & 14.03\% & 0.81 & 1.22 & 0.98 \\
+    \addlinespace[0.3mm]
+    Deep spectrum & Det & 17.65\% & 0.004 & 12.38\% & 0.014 & 1.10 & 1.04 \\
+     & Diffusion & 17.65\% & 0.004 & 12.39\% & 0.011 & 1.16 & 1.04 \\
+     & Conditional VAE & 17.65\% & 0.005 & 12.33\% & 0.012 & 1.17 & \hl{1.05} \\
+    \addlinespace[0.3mm]
+    Matrix, decision & Matrix VAE & 17.78\% & 0.006 & 12.59\% & 0.020 & 1.25 & 0.99 \\
+     & End-to-end GMV & 17.71\% & 0.005 & \hl{12.18\%} & 0.007 & 1.65 & \hl{1.05} \\
+    \midrule
+    Book default & FF5 factor model & & & & & & 1.00 \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{2mm}
+  {\fontsize{8.4}{10.2}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.6mm}
+    \item The instructor \hl{underpredicts risk 2.4 times}. All estimators beat it on GMV, but \hl{no deep one beats NLS} ($p \ge 0.11$).
+    \item In the long-short book all give a net Sharpe of 0.95 to 1.05, so the \hl{choice hardly matters} and the book keeps its FF5 factor model.
+  \end{itemize}}
+\end{frame}

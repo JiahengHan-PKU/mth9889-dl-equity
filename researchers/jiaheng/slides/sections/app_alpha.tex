@@ -155,3 +155,16 @@
   \end{columns}
   \links{\back{ensembles}{Bagging, boosting and blending}}
 \end{frame}
+
+\begin{frame}[label=fimp]\apptitle{fimp}{Which features drive the alpha}
+  \vspace{-2mm}\centering
+  \includegraphics[width=92mm]{figures/fig_fimp.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Feature importance, 2006 to 2015.}{(a)~Drop of the IC of the small MLP when one feature is shuffled across the day's stocks, averaged over the ten test years (zero in years without the feature), 12 largest. (b)~Feature-attention encoder, one point per feature: mean attention weight against the same permutation importance.}}
+  \vspace{3mm}\raggedright
+  {\fontsize{8.2}{10}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item Permutation importance (\citel{breiman2001}{Breiman 2001}) ranks \hl{short-horizon oscillators and price extremes} first. The largest drop is an eighth of the IC, the signal is spread out.
+    \item The feature-attention encoder (an FT-Transformer branch, \citel{gorishniy2021}{Gorishniy et al.\ 2021}) attends to formulaic alphas. Its weights match its gradients (Spearman 0.71) but \hl{not the IC drop} (0.16), so attention is not importance, as \citel{jw2019}{Jain and Wallace (2019)} warn.
+  \end{itemize}}
+  \links{\back{checks}{Is the deep signal real?}}
+\end{frame}
