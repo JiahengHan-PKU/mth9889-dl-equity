@@ -26,29 +26,180 @@
   \outpart{8}{concl}{Conclusion and discussion}
 \end{frame}
 
-% Layout 1: bullets on the left, one figure with caption on the right
-\begin{frame}[label=baseline]{\todo{Question-style title, e.g. What was wrong with the baseline?}}
+\begin{frame}[label=overview]{\chap{1}{Overview}}
+  \vspace{2mm}
+  {\fontsize{12}{15}\selectfont\color{navy}
+  A market-neutral strategy on the 100 largest US stocks,\\ judged by its Sharpe ratio \hl{net of all trading costs}\par}
+  \vspace{1.5mm}
+  {\small\color{muted} Spread, regulatory fees, commission, borrow and market impact\par}
+  \vspace{6mm}
+  {\small Deep learning turns raw price signals into a \hl{stronger alpha} in three places.\par}
+  \vspace{3mm}
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b0) at (0,0) {};
+    \fill[navy] (b0.north west) rectangle ($(b0.north east)+(0,-6.5)$);
+    \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b0.north west)+(3,-3.25)$) {\hyperlink{alpha}{Alpha model}};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b0.north west)+(3,-9)$) {MLP, RNN, Transformer, GNN and Neural ODE encoders\\[1mm] Bagged ensembles};
+    \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b49) at (49,0) {};
+    \fill[navy] (b49.north west) rectangle ($(b49.north east)+(0,-6.5)$);
+    \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b49.north west)+(3,-3.25)$) {\hyperlink{risk}{Covariance matrix}};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b49.north west)+(3,-9)$) {Deep factor, diffusion\\ and VAE estimators\\[1mm] Compared with shrinkage};
+    \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b98) at (98,0) {};
+    \fill[navy] (b98.north west) rectangle ($(b98.north east)+(0,-6.5)$);
+    \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b98.north west)+(3,-3.25)$) {\hyperlink{execution}{Trading and execution}};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b98.north west)+(3,-9)$) {Cost-aware optimiser with neutrality and liquidity limits\\[1mm] Execution at the next close};
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  {\small Performance is tested in sample and on a \hl{pure out-of-sample} holdout.\par}
+\end{frame}
+
+\begin{frame}[label=data]{\chap{2}{Data sources and processing}}
   \vspace{-3mm}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.51\textwidth}
+    \begin{column}{0.47\textwidth}
       \small
       \begin{itemize}
-        \item \hl{A short phrase as the first-level point}
+        \item Daily stock data, \hl{Dec 31, 1997 to Nov 24, 2020}
           \begin{itemize}
-            \item A phrase has no period
-            \item A complete sentence ends with a period.
-            \item The key number can be highlighted \hl{inside} the line, not only at its start.
+            \item 504 tickers, the \hl{S\&P 500 members in 2020}.
+            \item Firms that left the index earlier are missing.
+            \item Open $O_{i,t}$, high $H_{i,t}$, low $L_{i,t}$ and close $C_{i,t}$.
+            \item Volume $V_{i,t}$, dividend $D_{i,t}$, sector and industry.
           \end{itemize}
-        \item Another first-level point with a numbered equation
-          \begin{equation}\mathrm{IC}_t = \operatorname{corr}_{\text{rank}}\big(s_{i,t},\, r^{\text{res}}_{i,t+1\to t+6}\big)\end{equation}
+        \item Daily FF5 factor returns $f_t$ and risk-free rate $r^f_t$
+        \item Total return including the dividend $D_{i,t}$
+          {\footnotesize\begin{equation}
+            r_{i,t} = \frac{C_{i,t} + D_{i,t}}{C_{i,t-1}} - 1 \label{eq:ret}
+          \end{equation}}
+        \item The target is the 5-day FF5 residual return.
+          {\footnotesize\begin{equation}
+            y_{i,t} = \sum_{s=t+2}^{t+6}\big(r_{i,s} - r^f_s - \hat\beta_{i,t}^{\top} f_s\big) \label{eq:target}
+          \end{equation}}
+          \vspace{-3mm}
+          \begin{itemize}
+            \item $\hat\beta_{i,t}$ comes from a 252-day regression up to $t$.
+            \item We trade a day after the signal, so $s$ starts at $t+2$.
+          \end{itemize}
       \end{itemize}
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \fbox{\parbox[c][38mm][c]{0.95\textwidth}{\centering\todo{figures/fig\_name.pdf}}}\par\vspace{1mm}
-      \figcap{Title of the figure as a finding.}{What is shown, how it is computed, the sample and the period, and what to look at. The reader should understand the figure from this caption alone.}
+    \begin{column}{0.51\textwidth}
+      \includegraphics[width=\linewidth]{figures/fig_split.pdf}\par\vspace{0.5mm}
+      \figcap{Data split for each part of the pipeline.}{Each row is one part of the pipeline. Light blue marks the years used to tune hyperparameters, dark blue the years on which the design is chosen, orange the holdout. 1998 to 2002 only supplies history for the first training windows. Models are refitted yearly on a rolling window, so the 2010 forecast uses 2002 to 2009 only.}
     \end{column}
   \end{columns}
-  \links{\toapp{ladder}{Ladder}\ \toapp{timing}{Timing}}
+\end{frame}
+
+% Layout 1: bullets on the left, one figure with caption on the right
+\begin{frame}[label=baseline]{\chap{3}{The baseline pipeline and its problems}}
+  \vspace{3mm}\centering
+  \begin{tikzpicture}[x=1mm,y=1mm,
+      pbox/.style={draw=navy!35,line width=0.4pt,fill=white,rounded corners=1.2mm,text width=16.07mm,minimum height=23mm,inner sep=1.2mm,align=center,anchor=north,font=\fontsize{7.3}{8.7}\selectfont,execute at begin node={\hyphenpenalty=10000}},
+      pmark/.style={circle,fill=accent,text=white,font=\fontsize{6.5}{6.5}\selectfont\bfseries,inner sep=0pt,minimum size=3.8mm},
+      parr/.style={-{Stealth[length=2mm,width=2mm]},navy,line width=1.2pt}]
+    \fill[navy!6,rounded corners=1.5mm] (0.00,0) rectangle (20.67,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (10.33,-1.8) {Data};
+    \node[pbox] (p0) at (10.33,-8) {All 403 tickers with prices on \hl{80\%} of days in 2000--2020};
+    \node[pmark] at ($(p0.north east)+(-0.0,0)$) {2};
+    \node[pmark] at ($(p0.north east)+(-4.4,0)$) {1};
+    \fill[navy!6,rounded corners=1.5mm] (24.27,0) rectangle (44.93,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (34.60,-1.8) {Target};
+    \node[pbox] (p1) at (34.60,-8) {Next week's 52-week average FF5 residual return};
+    \node[pmark] at ($(p1.north east)+(-0.0,0)$) {3};
+    \draw[parr] (20.97,-19.5) -- (23.97,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (48.53,0) rectangle (69.20,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (58.87,-1.8) {Features};
+    \node[pbox] (p2) at (58.87,-8) {21 features: momentum, reversal, volatility, RSI, MACD, FF5 betas};
+    \draw[parr] (45.23,-19.5) -- (48.23,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (72.80,0) rectangle (93.47,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (83.13,-1.8) {Alpha model};
+    \node[pbox] (p3) at (83.13,-8) {Average of ElasticNet, random forest and XGBoost};
+    \draw[parr] (69.50,-19.5) -- (72.50,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (97.07,0) rectangle (117.73,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (107.40,-1.8) {Portfolio};
+    \node[pbox] (p4) at (107.40,-8) {Ledoit--Wolf covariance, PyPortfolioOpt max Sharpe, long only};
+    \node[pmark] at ($(p4.north east)+(-0.0,0)$) {4};
+    \draw[parr] (93.77,-19.5) -- (96.77,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (121.33,0) rectangle (142.00,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (131.67,-1.8) {Backtest};
+    \node[pbox] (p5) at (131.67,-8) {Weekly rebalance at the signal's close, 10 bp trading cost, 2018--2020};
+    \node[pmark] at ($(p5.north east)+(-0.0,0)$) {5};
+    \draw[parr] (118.03,-19.5) -- (121.03,-19.5);
+  \end{tikzpicture}\par\vspace{5mm}
+  \begin{columns}[T,totalwidth=142mm]
+    \begin{column}{69mm}
+      \fontsize{8.6}{10.4}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.8mm}
+        \item[\markn{1}] Dividends \hl{ignored} in returns
+        \item[\markn{2}] Keeps only stocks with \hl{long histories up to 2020}
+        \item[\markn{3}] Target is \hl{not a forecast}, it is known at $t$
+      \end{itemize}
+    \end{column}
+    \begin{column}{69mm}
+      \fontsize{8.6}{10.4}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.8mm}
+        \item[\markn{4}] \hl{Optimiser errors} in risk and return inputs
+        \item[\markn{5}] \hl{No execution lag}, trades at the signal's own close
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=repairs]{\chap{3}{Our corrections}}
+  \vspace{-5mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{\markn{1}\,\markn{2}\ Universe and returns}{26mm}
+        \begin{itemize}\setlength{\itemsep}{1mm}
+          \item Each day, the \hl{100 stocks} with the largest mean dollar volume $C_{i,t}V_{i,t}$ over the past year.
+          \item Ranks use data up to day $t$ only.
+          \item Returns include dividends, eq.~\eqref{eq:ret}.
+        \end{itemize}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{\markn{4}\ Optimiser inputs}{36mm}
+        \begin{itemize}\setlength{\itemsep}{0.6mm}
+          \item Ledoit--Wolf fitted on returns, not on prices.
+          \item Scores are turned into \hl{return units}.
+        \end{itemize}
+        \vspace{-1mm}
+        {\footnotesize\begin{equation}
+          \mu_{i,t} = r^f_t + \beta_{i,t}\,\pi + \mathrm{IC}\cdot\sigma_{i,t}\, z_{i,t}
+        \end{equation}}
+        \vspace{-2mm}
+        \begin{itemize}
+          \item[] \vspace{-1mm}
+            \begin{itemize}
+              \item $z_{i,t}$ is the z-scored model score.
+              \item $\sigma_{i,t}$ is residual volatility, $\pi$ is 5\% a year.
+            \end{itemize}
+        \end{itemize}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{\markn{3}\ Target}{26mm}
+        \begin{itemize}\setlength{\itemsep}{1mm}
+          \item Baseline: $\hat\alpha_{i,t+1}$ is a regression on weeks $t-51$ to $t$, so it is \hl{known at $t$}.
+          \item Ours: $y_{i,t}$ of eq.~\eqref{eq:target} uses returns from $t+2$ to $t+6$, so it is \hl{unknown at $t$}.
+        \end{itemize}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{\markn{5}\ Execution timing}{36mm}
+        \begin{itemize}
+          \item Signal at the close of $t$, trade at the close of $t+1$, \hl{earn $t+2$ to $t+6$}.
+          \item Rebalanced daily, each position held five days.
+        \end{itemize}
+        \vspace{2mm}\centering
+        \begin{tikzpicture}[x=1mm,y=1mm]
+          \fill[accent!22] (8,-1) rectangle (48,1);
+          \draw[navy,line width=0.6pt,-{Stealth[length=1.5mm]}] (0,0) -- (60,0);
+          \foreach \i/\l in {0/$t$,8/$t+1$,16/$t+2$,48/$t+6$}{\draw[navy,line width=0.5pt] (\i,-1.2) -- (\i,1.2); \node[font=\fontsize{7}{8}\selectfont,below=1.2mm] at (\i,0) {\l};}
+          \node[font=\fontsize{7}{8}\selectfont,text=navy,above=1.4mm] at (0,0) {signal};
+          \node[font=\fontsize{7}{8}\selectfont,text=navy,above=1.4mm] at (8,0) {trade};
+          \node[font=\fontsize{7}{8}\selectfont,text=accent,above=1.4mm] at (32,0) {return earned};
+        \end{tikzpicture}
+      \end{cbox}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % Layout 2: one-line claim, two figures side by side
@@ -76,7 +227,7 @@
   \vspace{-3mm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.50\textwidth}
-      \tabcap{Title of the table as a finding.}{What each column means and how p-values are computed.}\vspace{1mm}
+      \tabcap{Title that describes the table.}{What each column means and how p-values are computed.}\vspace{1mm}
       {\footnotesize
       \begin{tabular}{@{}lrrr@{}}
         \toprule

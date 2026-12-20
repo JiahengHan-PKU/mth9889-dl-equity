@@ -121,3 +121,13 @@
 % There: \refitem{authors (year).}{DOI}{title with its final . or ?}{journal, volume, pages} opens the paper.
 \newcommand{\citel}[1]{\hyperlink{refs}{\textcolor{navy}{#1}}}
 \newcommand{\refitem}[4]{\item #1 \href{https://doi.org/#2}{\textcolor{navy}{#3}} #4.}
+% Frame title with its chapter number: \frametitle{\chap{2}{Data sources}}
+\newcommand{\chap}[2]{\textcolor{accent}{#1}\enspace #2}
+% Orange numbered marker for problems: \markn{3}
+\newcommand{\markn}[1]{\tikz[baseline=-0.6ex]\node[circle,fill=accent,text=white,font=\fontsize{6.5}{6.5}\selectfont\bfseries,inner sep=0pt,minimum size=3.8mm]{#1};}
+% Box with a navy title band: \begin{cbox}{title}{height} ... \end{cbox}
+\RequirePackage[most]{tcolorbox}
+\newtcolorbox{cbox}[2]{enhanced,colback=white,colframe=navy,boxrule=0.6pt,arc=0pt,outer arc=0pt,
+  left=2.2mm,right=2.2mm,top=1.6mm,bottom=1mm,height=#2,valign=top,
+  colbacktitle=navy,coltitle=white,fonttitle=\fontsize{8.8}{10}\selectfont\bfseries,toptitle=0.3mm,bottomtitle=0.3mm,
+  title={#1},fontupper=\fontsize{8.2}{10}\selectfont}

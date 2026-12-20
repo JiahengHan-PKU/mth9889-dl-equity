@@ -7,7 +7,7 @@ Build with `./build.sh` (tectonic, conda env `latex`).
 
 - 16:9 Beamer, white background, STIX Two text and math (same face as the figures), navy structure, one orange
   accent. Footer: authors, short title, page `n/N` on main slides and `A1, A2, ...` in the appendix.
-- Titles are questions or findings ("Q1. Does the impact of a trade fade over time?"), not topics.
+- Frame titles carry the chapter number, `\chap{3}{The instructor's baseline}`.
 - About 12 main pages: title, outline, one page per question, conclusion, thank you. Everything else goes to the
   appendix, reached by a button at the bottom right of the main page (`\toapp{label}{Name}`) and linked back
   (`\back{label}{Name}`).
@@ -28,7 +28,7 @@ Build with `./build.sh` (tectonic, conda env `latex`).
 
 ## Figures and tables
 
-- Every figure and table has a caption, `\figcap{Title as a finding.}{What is shown, how it is computed, the sample
+- Every figure and table has a caption, `\figcap{Title that describes what is shown.}{What is shown, how it is computed, the sample
   and what to look at.}` or `\tabcap{...}{...}`, so it can be read without the speaker.
 - Figures are vector PDF drawn at their final size on the slide with `figures/deckstyle.py`
   (`fig = plt.figure(figsize=(W * MM, H * MM))`, half width about 66 mm, full width about 140 mm), so the 7-7.5 pt
