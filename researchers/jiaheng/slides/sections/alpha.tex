@@ -45,9 +45,9 @@
 \end{frame}
 
 \begin{frame}[label=encoders-cmp]{\chap{6}{Encoder comparison}}
-  \vspace{-4mm}
-  \tabcap{Deep encoders on S2, 2006 to 2015.}{IC and block bootstrap SE ($\times10^{-2}$), annualised ICIR, share of positive days, IC in 2014 to 2015 (S2 keeps 47 and 3 features), one-sided paired $p$ for a gain over v0 and for the leader beating the model. Seeds are networks with different initialisations, averaged. Params per network in 2006. Orange marks the best of each column.}\vspace{1mm}
-  {\centering\fontsize{7.2}{8.5}\selectfont\setlength{\tabcolsep}{4.2pt}
+  \vspace{-1mm}
+  \tabcap{Deep encoders on S2, 2006 to 2015.}{IC and block bootstrap SE ($\times10^{-2}$), annualised ICIR, share of positive days, IC in 2014 to 2015 (S2 keeps 47 and 3 features), one-sided paired $p$ for a gain over v0 and for the leader beating the model. Seeds: networks with different initialisations, averaged. Params per network in 2006. Best in orange.}\vspace{1mm}
+  {\centering\fontsize{7.2}{8.5}\selectfont\setlength{\tabcolsep}{4.2pt}\renewcommand{\arraystretch}{0.9}
   \begin{tabular}{@{}llrrrrrrrrr@{}}
     \toprule
     Family & Model & Seeds & Params & IC & SE & ICIR & IC$>$0 & IC 2014--15 & $p$ vs v0 & $p$ leader \\
@@ -55,15 +55,15 @@
     Feed-forward & MLP, width 32 (adopted) & 20 & 2.3k & 2.63 & 0.55 & 2.76 & 57.1\% & 0.25 & 0.018 & 0.36 \\
      & MLP, width 512 (leader) & 20 & 528k & \hl{2.71} & 0.54 & 2.96 & \hl{57.9\%} & $-$0.60 & 0.012 & \\
      & MLP, width 1024 & 20 & 2.1M & 2.70 & 0.54 & \hl{2.99} & 57.8\% & $-$0.69 & 0.013 & 0.43 \\
-    \addlinespace[0.5mm]
+    \addlinespace[0.3mm]
     Recurrent & LSTM & 20 & 16.5k & 2.31 & 0.64 & 2.31 & 56.5\% & $-$1.16 & 0.077 & 0.15 \\
      & GRU & 20 & 5.8k & 2.32 & 0.65 & 2.32 & 56.7\% & $-$1.29 & 0.077 & 0.14 \\
      & TCN & 20 & 15.8k & 2.24 & 0.61 & 2.28 & 55.8\% & $-$1.05 & 0.090 & 0.062 \\
      & Neural ODE & 20 & 7.9k & 2.31 & 0.65 & 2.31 & 56.2\% & $-$1.47 & 0.081 & 0.12 \\
-    \addlinespace[0.5mm]
+    \addlinespace[0.3mm]
     Attention & Transformer & 20 & 43.6k & 2.46 & 0.58 & 2.55 & 56.1\% & $-$0.65 & 0.042 & 0.20 \\
      & CNN-Transformer & 20 & 4.4k & 2.67 & 0.55 & 2.83 & 57.2\% & 0.57 & 0.014 & 0.44 \\
-    \addlinespace[0.5mm]
+    \addlinespace[0.3mm]
     Relational & MLP + GAT & 5 & 5.4k & 2.48 & 0.56 & 2.51 & 56.7\% & 0.11 & 0.035 & 0.13 \\
      & MLP + GCN & 5 & 3.3k & 2.50 & 0.56 & 2.58 & 56.6\% & 0.28 & 0.031 & 0.17 \\
     \midrule
@@ -80,8 +80,8 @@
 \end{frame}
 
 \begin{frame}[label=diag]{\chap{6}{Why bigger networks do not help}}
-  \vspace{-4mm}\centering
-  \includegraphics[width=104mm]{figures/fig_diag.pdf}\par\vspace{0.5mm}
+  \vspace{-1mm}\centering
+  \includegraphics[width=98mm]{figures/fig_diag.pdf}\par\vspace{0.5mm}
   {\raggedright\figcap{MLP family against ridge on S2, 2006 to 2015.}{(a)~Rank IC of the part of one score that the other cannot explain, from a daily cross-sectional regression of the ranks, $\rho$ is the mean daily rank correlation with ridge. (b)~Mean rank IC by year, bars are the number of S2 features.}}
   \vspace{3mm}\raggedright
   {\fontsize{8.4}{10.2}\selectfont
