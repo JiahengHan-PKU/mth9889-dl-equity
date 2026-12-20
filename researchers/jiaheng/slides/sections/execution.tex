@@ -62,3 +62,53 @@
   \end{itemize}}
   \links{\toapp{ls-grid}{Rolling books}}
 \end{frame}
+
+\begin{frame}[label=results]{\chap{8}{Development period: the deep signal pays}}
+  \vspace{-1.5mm}
+  \centering
+  \includegraphics[width=108mm]{figures/fig_dev.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Growth of \$1 net of costs, 2006 to 2015.}{Same optimizer, costs and execution for both signals, AUM \$10M. Long-short is FF5 and sector neutral at 10\% volatility, long-only is fully invested with 5\% tracking error to equal weight.}}
+  \vspace{1mm}
+  {\centering\fontsize{7.6}{9}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{@{}llrrcrrrr@{}}
+    \toprule
+    Book & Signal & CAGR & Vol & Net Sharpe [95\%] & MaxDD & Turnover & Cost/yr & $p$ vs v0 \\
+    \midrule
+    Long-short & Bagged MLP & \hl{6.8\%} & 6.7\% & \hl{1.00} [0.40, 1.54] & \hl{$-$10.8\%} & 42 & 2.9\% & \hl{0.002} \\
+     & Baseline v0 & 0.0\% & 6.0\% & 0.04 [$-$0.51, 0.59] & $-$12.3\% & 39 & 3.3\% & \\
+    \midrule
+    Long-only & Bagged MLP & \hl{14.5\%} & 26.9\% & \hl{0.60} [0.10, 1.24] & $-$51.7\% & 37 & 2.4\% & \hl{0.001} \\
+     & Baseline v0 & 8.6\% & 26.0\% & 0.41 [$-$0.10, 1.07] & $-$57.6\% & 26 & 2.1\% & \\
+     & Market & 7.3\% & 20.9\% & 0.39 & $-$54.7\% & & & \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{1mm}
+  {\small\begin{itemize}
+    \item The same optimizer turns v0 into nothing and the deep signal into a \hl{net Sharpe of 1.00} ($p = 0.002$).
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}[label=holdout]{\chap{8}{Holdout 2016 to 2020: the edge fades}}
+  \vspace{-1.5mm}
+  \centering
+  \includegraphics[width=104mm]{figures/fig_holdout.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Frozen design run once on 2016 to 2020.}{(a) Mean daily rank IC by year, 95\% block bootstrap intervals for the bag. (b, c) Growth of \$1 net of costs. When S2 selects nothing the bag uses all features.}}
+  \vspace{1mm}
+  {\centering\fontsize{7.6}{9}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{@{}llrcrcr@{}}
+    \toprule
+    Book & Signal & IC & $p$ (IC $>0$) & CAGR & Net Sharpe [95\%] & MaxDD \\
+    \midrule
+    Long-short & Bagged MLP & 0.0113 & 0.052 & $-$4.4\% & $-$0.73 [$-$1.55, 0.08] & $-$28.7\% \\
+     & Bagged MLP, all features & \hl{0.0160} & \hl{0.011} & $-$2.2\% & $-$0.36 [$-$1.19, 0.46] & $-$20.8\% \\
+     & Baseline v0 & 0.0042 & 0.24 & $-$4.1\% & $-$0.76 [$-$1.65, 0.11] & $-$20.9\% \\
+    \midrule
+    Long-only & Bagged MLP & & & 20.8\% & 0.92 [0.15, 1.99] & $-$35.0\% \\
+     & Market & & & 18.7\% & 0.92 & $-$34.3\% \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{1mm}
+  {\small\begin{itemize}\setlength{\itemsep}{0.3mm}
+    \item The IC falls from 0.048 in 2016 to \hl{about zero from 2018}, gross Sharpe $-0.30$. The decay showed in 2014 and 2015 already \citel{mp2016}{(McLean and Pontiff 2016)}.
+  \end{itemize}}
+\end{frame}
