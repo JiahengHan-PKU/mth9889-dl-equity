@@ -124,6 +124,10 @@ captures, so it gets zero weight on top of v2.
   8-year IC 0.0256 at 2k parameters, 0.0274 at 2.1M, 0.0270 at 8.4M), the opposite of over-fitting by capacity, and
   seeds help a little (1 seed 0.0254, 20 seeds 0.0263). The learning curve is in
   `figures/overnight/fig_diag_learning_curve`.
+- Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
+  The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
+  GRU, LSTM and GRU-ODE 0.0231 to 0.0232, TCN 0.0224), and random-feature ridge stays better than every one of them
+  (one-sided p = 0.005 to 0.044).
 - Raw sequences add nothing beyond the factors. Sequence-only encoders reach 0.0125 (GRU), 0.0131 (TCN), 0.0173
   (CNN+TF), so the price history carries signal, but the factors already summarise it.
 - Sub-periods (`results/diagnostics/subperiods.csv`). In 2006-2010 every model is significant and random-feature
