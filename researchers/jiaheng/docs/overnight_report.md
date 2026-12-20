@@ -138,6 +138,10 @@ captures, so it gets zero weight on top of v2.
   wide MLP at every size (8 years 0.019 and 0.020). At a stock-return signal-to-noise ratio, a trained network needs
   far more than 8 years of data to beat a random-feature ridge even when the truth is nonlinear, because the random
   features buy the nonlinearity without paying the estimation noise of learning the features.
+  Repeating the half nonlinear case at higher signal-to-noise ratios moves the crossover forward
+  (`figures/overnight/fig_sim_snr`). At oracle IC 0.10 the wide MLP reaches random-feature ridge at about 16 years
+  (0.080 against 0.077), at oracle IC 0.20 it already leads at 4 years (0.163 against 0.155) and stays ahead. Deep
+  networks win where the signal is strong. Daily stock returns sit at the low end, where 8 years are not enough.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
   The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
   GRU, LSTM and GRU-ODE 0.0231 to 0.0232, TCN 0.0224), and random-feature ridge stays better than every one of them
@@ -157,6 +161,10 @@ random-feature ridge (4096 features) and two-layer MLPs of width 64 and 512, whe
 (b) half linear and half nonlinear, (c) purely nonlinear. 100 stocks a day, 40 features, oracle IC about 0.047
 (dotted). Mean of five repetitions with standard errors, each scored on 10 fresh years. The vertical line marks the
 8-year window used on the real data.*
+
+*Figure `fig_sim_snr`. Simulated test IC as a percentage of the oracle IC against training years, half nonlinear
+truth, at oracle IC 0.05 (a, five repetitions), 0.10 (b) and 0.20 (c, three repetitions each). Error bars are
+standard errors across repetitions. The vertical line marks 8 years.*
 
 ## Look-ahead and timing checks
 
@@ -276,7 +284,7 @@ All at 600 dpi, PNG and PDF, under `figures/`.
   fig10_timing.
 - Overnight extras (`overnight/`): fig_moduleA_w8, fig_window_ridge, fig_moduleBD_w8, fig_fvae_w8,
   fig_expanding_like_for_like, fig_diag_* (learning curve, capacity, gap by year, tune against dev),
-  fig_sim_capacity (simulated learning curves), fig_placebo, fig_timing_checks, fig_signal_pnl, fig_turnover,
+  fig_sim_capacity and fig_sim_snr (simulated learning curves), fig_placebo, fig_timing_checks, fig_signal_pnl, fig_turnover,
   risk_gmv_vol, risk_bias_time.
 
 ## Open issues
