@@ -1,6 +1,6 @@
 % Chapter 8: portfolio construction and results (matches scripts/opt_ls.py, ls_grid.py, monetisation_table.py)
 \newcommand{\optdef}[1]{\par\vspace{0.8mm}{\fontsize{7.3}{8.8}\selectfont\raggedright #1\par}}
-\newcommand{\boxeq}[2]{\par\vspace{0.3mm}\noindent\makebox[\linewidth]{\hspace{6mm}\hfill$\displaystyle #1$\hfill\refstepcounter{equation}\label{#2}\makebox[6mm][r]{(\theequation)}}\par}
+\newcommand{\boxeq}[2]{\par\vspace{0.3mm}\noindent\makebox[\linewidth]{\hspace{1mm}\hfill$\displaystyle #1$\hfill\refstepcounter{equation}\label{#2}\makebox[6mm][r]{(\theequation)}}\par}
 \begin{frame}[label=execution]{\chap{8}{From signal to positions: the optimizer}}
   \vspace{-4mm}
   \begin{columns}[T,totalwidth=\textwidth]
@@ -10,8 +10,8 @@
         \optdef{$w$ weights, $\Delta w = w - w_{t-1}$ the trade, $c_i$ spread and fees, $k_i$ impact, $\kappa = 2$.}
       \end{cbox}
       \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Constraints: hedges and risk limits}{20.5mm}
-        \boxeq{\mathbf 1^\top w = 0,\quad B^\top w = 0,\quad G^\top w = 0,\quad \lVert w\rVert_1 \le 2,\quad \lvert w_i\rvert \le 3\%}{eq:cons}
-        \boxeq{\lvert\Delta w_i\rvert\,\mathrm{AUM} \le 5\%\,\mathrm{ADV}_i,\qquad \sqrt{252\,w^\top\Sigma w} \le 10\%}{eq:cons2}
+        \boxeq{\mathbf 1^\top w = 0,\quad B^\top w = 0,\quad G^\top w = 0,\quad \lVert w\rVert_1 \le 2}{eq:cons}
+        \boxeq{\lvert w_i\rvert \le 3\%,\ \lvert\Delta w_i\rvert\,\mathrm{AUM} \le 5\%\,\mathrm{ADV}_i,\ \sqrt{252\,w^\top\Sigma w} \le 10\%}{eq:cons2}
         \optdef{$B$ FF5 betas, $G$ sector dummies, so the book is \hl{dollar, factor and sector neutral}.}
       \end{cbox}
       \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Expected return from the score}{16.5mm}

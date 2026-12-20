@@ -250,30 +250,39 @@
 \input{sections/execution}
 
 \begin{frame}[label=concl]{\chap{9}{Conclusion}}
-  \vspace{-1mm}\centering
-  \begin{tikzpicture}[x=1mm,y=1mm]
-    \answer{a}{(0,0)}{alpha}{1. Small networks win}{We adopt 20 bagged small MLPs on daily data, which double the IC. Larger or sequence networks do not beat ridge.}{0.0282}{IC, v0 0.0137, $p = 0.008$}
-    \answer{b}{(0,-14)}{risk-res}{2. NLS is hard to beat}{No deep covariance estimator significantly beats nonlinear shrinkage, so the book keeps the FF5 factor model.}{0.11}{smallest $p$ against NLS}
-    \answer{c}{(0,-28)}{holdout}{3. An edge until 2015}{The FF5 neutral, cost-aware book pays in 2006 to 2015 and fails in 2016 to 2020 as the factors fade.}{1.00 / $-$0.73}{net Sharpe, dev / holdout}
-    \answer{d}{(0,-42)}{checks}{4. Honest by design}{Frozen tuning, paired tests, placebos and a one-shot holdout reveal the decay instead of hiding it.}{1/101}{placebo $p$-value}
-    \node[anchor=north west,inner sep=0pt,minimum width=141.6mm,minimum height=11mm,draw=accent,line width=0.8pt] (e) at (0,-57) {};
-    \node[anchor=west,inner sep=0pt,text width=136mm,align=flush left,font=\fontsize{9.5}{11.5}\selectfont\bfseries] at ($(e.west)+(2.6,0)$) {Daily price and volume carry little edge after 2015. \hl{Stronger, differentiated data} matter more than bigger models.};
-  \end{tikzpicture}
+  \vspace{-1mm}
+  \begin{itemize}\setlength{\itemsep}{2.4mm}
+    \item On daily price and volume data, \hl{20 bagged small MLPs} lift the IC to 0.0282 from 0.0137 for v0 ($p = 0.008$), while larger or sequence networks do not beat ridge.
+    \item For risk, no deep estimator significantly beats \hl{nonlinear shrinkage} ($p \ge 0.11$). Once the book is hedged, every estimator gives a net Sharpe near 1.0, so we keep the FF5 factor model that matches the hedges.
+    \item The FF5 neutral, cost-aware book earns a \hl{net Sharpe of 1.00} in 2006 to 2015 against 0.04 for v0, and $-0.73$ in 2016 to 2020 as the factors fade.
+    \item Frozen tuning, paired tests, placebos ($p = 1/101$) and a one-shot holdout \hl{reveal the decay} instead of hiding it.
+  \end{itemize}
+  \vspace{3mm}
+  \begin{tcolorbox}[enhanced,colback=white,colframe=accent,boxrule=0.8pt,arc=0pt,outer arc=0pt,left=2.6mm,right=2.6mm,top=1.6mm,bottom=1.6mm]
+    {\fontsize{9.5}{11.5}\selectfont\bfseries Daily price and volume carry little edge after 2015. \hl{Stronger, differentiated data} matter more than bigger models.\par}
+  \end{tcolorbox}
 \end{frame}
 
 \begin{frame}[label=discussion]{\chap{9}{Limitations and next steps}}
-  \vspace{0mm}
-  {\centering\fontsize{8.6}{10.6}\selectfont\renewcommand{\arraystretch}{1.5}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{30mm}>{\raggedright\arraybackslash}p{56mm}>{\raggedright\arraybackslash}p{46mm}@{}}
-    \toprule
-    Limitation & Evidence & Next step \\
-    \midrule
-    \hl{Information decay} & S2 selects no feature in 4 of 5 holdout years, the 101 alphas were published in 2016 \citel{kakushadze2016}{(Kakushadze)}, \citel{mp2016}{McLean and Pontiff (2016)} & Fundamental, intraday and alternative data with less crowded signals \\
-    Frozen hyperparameters & Tuned on 2003 to 2005 only, networks refitted once a year & Rolling retuning and more frequent refits, given more compute \\
-    Cost model & Spread level and impact $Y$ assumed, the EDGE stress case loses money & Calibrate on TAQ or own executions \\
-    \hl{Low power} & 100 names, Sharpe interval [0.40, 1.54], a 5-year holdout cannot tell 0.5 from 0 & Larger universe and longer history \\
-    \bottomrule
-  \end{tabular}\par}
+  \vspace{-1mm}
+  \begin{itemize}\setlength{\itemsep}{2.4mm}
+    \item Signals from daily price and volume have decayed. S2 selects no feature in \hl{4 of 5 holdout years}, and the 101 alphas were published in 2016 \citel{kakushadze2016}{(Kakushadze 2016}, \citel{mp2016}{McLean and Pontiff 2016)}.
+      \begin{itemize}
+        \item Next, fundamental, intraday and alternative data with less crowded signals.
+      \end{itemize}
+    \item Hyperparameters were \hl{frozen after 2003 to 2005} and the networks are refitted once a year, so they cannot follow a change of regime.
+      \begin{itemize}
+        \item Next, rolling retuning and more frequent refits, given more compute.
+      \end{itemize}
+    \item The spread level and the impact coefficient are assumed rather than calibrated, and the \hl{EDGE stress case loses money}.
+      \begin{itemize}
+        \item Next, calibrate on TAQ data or on our own executions.
+      \end{itemize}
+    \item With 100 stocks \hl{statistical power is low}. The Sharpe interval is [0.40, 1.54], and a 5-year holdout cannot tell 0.5 from 0.
+      \begin{itemize}
+        \item Next, a larger universe and a longer history.
+      \end{itemize}
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[plain,c]
