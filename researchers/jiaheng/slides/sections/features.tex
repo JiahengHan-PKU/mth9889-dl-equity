@@ -1,34 +1,36 @@
 % Chapter 5: features and feature selection
-\newcommand{\ffam}[3]{\hyperlink{#1}{\textcolor{navy}{\bfseries #2}}\ {\color{muted}(#3)}}
+\newcommand{\ffam}[3]{\hyperlink{#1}{\hl{#2}}\ {\color{muted}(#3)}:}
 \begin{frame}[label=features]{\chap{5}{Feature families}}
   \vspace{-4mm}
   {\small The pool has \hl{305 features}, the 21 baseline features plus 284 daily factors in seven families.\par}
-  \vspace{2mm}
+  \vspace{4mm}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.60\textwidth}
-      \fontsize{8.4}{10.1}\selectfont
-      \begin{itemize}\setlength{\itemsep}{0.7mm}
-        \item \ffam{f-mom}{Momentum and reversal}{18}. Past-year winners keep winning, last month's losers rebound.
-        \item \ffam{f-vol}{Volatility, tails and beta}{30}. Investors overpay for risky, lottery-like stocks, which then earn less.
-        \item \ffam{f-candle}{Price position and candlesticks}{33}. Where the close sits in its range shows who controlled trading.
-        \item \ffam{f-liq}{Volume and liquidity}{33}. Illiquid stocks pay a premium, unusual volume draws attention.
-        \item \ffam{f-tech}{Technical indicators}{50}. Trend and oscillator rules from the practitioner literature.
-        \item \ffam{f-alpha}{Formulaic alphas}{106}. Price-volume formulas mined for holding periods of days.
-        \item \ffam{f-rel}{Relations and networks}{14}. News reaches a stock slowly through its sector and correlation peers.
+    \begin{column}{0.49\textwidth}
+      \fontsize{9.6}{11.8}\selectfont
+      \begin{itemize}\setlength{\itemsep}{2.6mm}
+        \item \ffam{f-mom}{Momentum and reversal}{18}
+          \begin{itemize}\item Winners of the past year keep winning, while last month's losers tend to rebound.\end{itemize}
+        \item \ffam{f-vol}{Volatility, tails and beta}{30}
+          \begin{itemize}\item Investors overpay for risky, lottery-like stocks, which then earn less.\end{itemize}
+        \item \ffam{f-candle}{Price position and candlesticks}{33}
+          \begin{itemize}\item Where the close sits in its range shows who controlled trading.\end{itemize}
+        \item \ffam{f-liq}{Volume and liquidity}{33}
+          \begin{itemize}\item Illiquid stocks pay a premium, unusual volume draws attention.\end{itemize}
       \end{itemize}
     \end{column}
-    \begin{column}{0.37\textwidth}
-      \begin{cbox}{Exact or approximated}{50mm}
-        \begin{itemize}\setlength{\itemsep}{1mm}
-          \item \hl{Exact} from $O$, $H$, $L$, $C$, $V$, $D$ and $f_t$, for momentum, volatility and technical rules.
-          \item VWAP is approximated by the typical price $(H+L+C)/3$.
-          \item Turnover is approximated by relative volume $V_{i,t}/\overline V_{i}$, with $\overline V_{i}$ the 252-day mean, since shares outstanding are missing.
-          \item Sector, industry and state come from the 2020 snapshot.
-        \end{itemize}
-      \end{cbox}
+    \begin{column}{0.49\textwidth}
+      \fontsize{9.6}{11.8}\selectfont
+      \begin{itemize}\setlength{\itemsep}{2.6mm}
+        \item \ffam{f-tech}{Technical indicators}{50}
+          \begin{itemize}\item Trend and oscillator rules that practitioners have used for decades.\end{itemize}
+        \item \ffam{f-alpha}{Formulaic alphas}{106}
+          \begin{itemize}\item Price-volume formulas mined for holding periods of a few days.\end{itemize}
+        \item \ffam{f-rel}{Relations and networks}{14}
+          \begin{itemize}\item News reaches a stock slowly through its sector and correlation peers.\end{itemize}
+      \end{itemize}
     \end{column}
   \end{columns}
-  \vspace{1mm}
+  \vspace{5mm}
   {\small Every feature uses data up to day $t$ only, checked by recomputing it on data truncated at $t$.\par}
 \end{frame}
 
