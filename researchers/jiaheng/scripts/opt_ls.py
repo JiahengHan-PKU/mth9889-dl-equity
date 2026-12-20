@@ -48,6 +48,10 @@ def load(period: str):
         z = cs_z(raw, p.mask)
         keep = np.isfinite(z).any(1) & (p.dates >= "2003-01-01") & (p.dates <= "2005-12-31")
         sig = pd.DataFrame(z[keep], p.dates[keep], p.tickers)
+    elif period == "holdout":                                       # 2016-2020, run once (Dec 20)
+        z = cs_z(np.load(RES / "dl" / "scores_W_mlp_S2fb_w8_bag20_holdout.npy"), p.mask)
+        keep = np.isfinite(z).any(1) & (p.dates >= "2016-01-01")
+        sig = pd.DataFrame(z[keep], p.dates[keep], p.tickers)
     else:
         sig = pd.read_parquet(RES / "signals" / "dl_bag_w8.parquet")
     dates, tick = sig.index, sig.columns
@@ -56,9 +60,12 @@ def load(period: str):
     d = {k: pd.DataFrame(zz[k][zi][:, ti], dates, tick) for k in
          ("half_spread", "half_spread_edge", "sigma", "adv", "price")}
     d["sig"] = sig
-    if period == "dev":                                             # instructor baseline (ladder R9) for comparison
-        v0 = cs_z(np.load(RES / "dl" / "scores_v0.npy"), p.mask)
+    if period in ("dev", "holdout"):                                # instructor baseline (ladder R9) for comparison
+        v0 = cs_z(np.load(RES / "dl" / ("scores_v0.npy" if period == "dev" else "scores_H_v0.npy")), p.mask)
         d["sig_v0"] = pd.DataFrame(v0, p.dates, p.tickers).reindex(index=sig.index, columns=sig.columns)
+    if period == "holdout":                                         # sensitivity: all features every year
+        s1 = cs_z(np.load(RES / "dl" / "scores_W_mlp_S1_w8_bag20_holdout.npy"), p.mask)
+        d["sig_s1"] = pd.DataFrame(s1, p.dates, p.tickers).reindex(index=sig.index, columns=sig.columns)
     d["uni"] = ds.universe.reindex(index=dates, columns=tick).fillna(False).astype(bool)
     d["ret"] = ds.panel.total_return.reindex(columns=tick)
     L = ds.loadings
@@ -111,7 +118,7 @@ def mapping(z, kind):
 def run_book(d, hl, kappa, aum=1e7, y_imp=1.0, cap=0.03, vol=0.10, neutral="bs", kind="z", cov=None,
              commission_bp=0.5, signal="bag", long_only=False, te=0.05):
     """long_only: fully invested, w >= 0, w_i <= 5%, tracking error to the equal-weight universe <= te."""
-    s0 = d["sig"] if signal == "bag" else d["sig_v0"]
+    s0 = {"bag": d["sig"]}.get(signal) if signal == "bag" else d[f"sig_{signal}"]
     sig = s0 if hl == 0 else s0.ewm(halflife=hl, min_periods=1).mean()
     S, U = sig.to_numpy(), d["uni"].to_numpy()
     sec = pd.get_dummies(d["sector"]).astype(float).to_numpy()
@@ -189,6 +196,7 @@ def run_book(d, hl, kappa, aum=1e7, y_imp=1.0, cap=0.03, vol=0.10, neutral="bs",
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tune", action="store_true")
+    ap.add_argument("--holdout", action="store_true", help="2016-2020, frozen design (run once)")
     ap.add_argument("--hl", type=int, default=0)
     ap.add_argument("--kappa", type=float, default=1.0)
     ap.add_argument("--configs", default="base", help="base | mapping | neutral | cov | capacity")
@@ -196,7 +204,7 @@ def main():
     ap.add_argument("--neutral", default="bs", help="bs (dollar, beta, sector) or ff5 (dollar, five betas, sector)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    period = "tune" if args.tune else "dev"
+    period = "tune" if args.tune else "holdout" if args.holdout else "dev"
     d = load(period)
     print(period, d["sig"].shape, "F finite", np.isfinite(d["F"]).all((1, 2)).mean().round(3),
           "resid vol median", np.nanmedian(d["rv"]).round(4), flush=True)
@@ -211,10 +219,12 @@ def main():
                  "cov": [dict(base, cov=c) for c in ("sample", "lw", "nls", "ipca", "det", "diffusion", "e2e_gmv",
                                                      "vae_factor", "vae_spec", "vae_matrix")
                          if any((RES / "risk" / t / "cov" / f"{c}.npz").exists() for t in ("vae", "budget600"))],
-                 "compare": [dict(base, signal=s, long_only=lo) for s in ("bag", "v0") for lo in (False, True)],
+                 "compare": [dict(base, signal=s, long_only=lo) for s in ("bag", "v0") for lo in (False, True)]
+                 + ([dict(base, signal="s1", long_only=lo) for lo in (False, True)] if args.holdout else []),
                  "capacity": [dict(base, aum=a, y_imp=y) for a in (1e6, 1e7, 5e7, 1e8, 1e9) for y in (0.5, 1.0, 1.5)],
                  }[args.configs]
-        tag = f"_{args.configs}" + ("_ff5" if args.neutral == "ff5" and args.configs != "neutral" else "")
+        tag = f"_{args.configs}" + ("_ff5" if args.neutral == "ff5" and args.configs != "neutral" else "") \
+            + ("_holdout" if args.holdout else "")
 
     def one(cfg):
         daily, tc, fails, Wf = run_book(d, **cfg)

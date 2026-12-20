@@ -28,7 +28,7 @@ all factors, p = 0.001), a decision that never involved ridge. With the MLP S2 a
 0.0225, tie at p = 0.20, baseline features 0.0153). The window decision repeats with deep models only (3 years
 0.0187, 5 years 0.0179, 8 years 0.0256, expanding 0.0258, 8 years adopted as the simplest of the tie).
 
-The network is 3 hidden layers of width 32 (Linear, GELU, dropout 0.26), a linear head and a daily
+The network is 2 hidden layers of width 32 (Linear, GELU, dropout 0.26), a linear head and a daily
 cross-sectional standardisation of the score, trained with the IC loss (AdamW, learning rate 2.4e-3, weight decay
 6.0e-3, 4 epochs, 32 days per batch), all chosen by Optuna on 2003-2005. It has 2.3k to 7.5k parameters depending
 on the year's number of S2 factors (167 in 2006, 3 in 2015), so the bag has about 105k parameters in a year. The
@@ -98,8 +98,9 @@ the deep-only bag is kept.
 
 A placebo trains the small MLP exactly as in step 3 (5 seeds) on labels permuted across stocks within each day.
 Over 100 runs the IC has mean -0.0001, standard deviation 0.0078 and maximum 0.0189, against 0.0256 with real labels
-(p = 1/101, `fig_placebo_dl`). The ridge placebo (200 runs) gives p = 1/201. The placebo of the bagged MLP is
-running (TBD). The timing checks of the signal are unchanged: the delay profile of the bag falls from 0.0282 at no
+(p = 1/101, `fig_placebo_dl`). The ridge placebo (200 runs) gives p = 1/201. The placebo of the adopted bagged MLP
+(20 block bootstraps, 100 runs) has mean 0.0002, standard deviation 0.0056 and maximum 0.0151, against 0.0282 with
+real labels (p = 1/101). The timing checks of the signal are unchanged: the delay profile of the bag falls from 0.0282 at no
 extra delay to 0.0243, 0.0211 and 0.0155 at one, two and five extra days (first-step test p = 0.15).
 
 ## Feature importance
@@ -134,12 +135,13 @@ unconstrained) on 2006-2015, with paired block-bootstrap tests (`results/risk/va
 | End-to-end GMV network | deep | 0.1771 | 0.005 | 0.1218 | 0.007 |
 | VAE latent factor model | deep | 0.1752 | 0.031 | 0.1403 | 0.81 |
 | Matrix VAE (reconstruction of the correlation matrix) | deep | 0.1778 | 0.006 | 0.1259 | 0.020 |
-| Conditional VAE on the spectrum | deep | VAESPEC_TBD | | | |
+| Conditional VAE on the spectrum (1 seed, 600 steps) | deep | 0.1765 | 0.005 | 0.1233 | 0.012 |
 
-Every deep estimator beats the instructor's covariance on the capped book, and none beats nonlinear shrinkage
+The conditional VAE was cut to one seed and 600 steps to meet the deadline (three seeds and 1,500 steps
+would have taken past 13:30). Every deep estimator beats the instructor's covariance on the capped book, and none beats nonlinear shrinkage
 (p from 0.11 to 0.72). Among the deep estimators the differences are not significant, so the simplest, Det, is the
 deep risk model. Inside the long-short optimiser the choice hardly matters: with the five FF5 exposures neutralised
-and the volatility cap rarely binding, net Sharpe ratios range from 0.95 (IPCA) to 1.05 (E2E) for every estimator
+and the volatility cap rarely binding, net Sharpe ratios range from 0.95 (IPCA) to 1.05 (conditional VAE and E2E) for every estimator
 (`results/monetisation/opt_cov_ff5.csv`), all within one bootstrap standard error of the FF5 factor model.
 
 ## Portfolio results with the adopted alpha
@@ -175,6 +177,40 @@ Same optimiser, period, costs and execution for both signals (`results/monetisat
 signal raises the net Sharpe by 0.97 in the long-short book (one-sided paired bootstrap p = 0.002) and by 0.19 in
 the long-only control (p < 0.001). Capacity: the long-short net Sharpe is 1.11 at $1M, 1.00 at $10M, 0.71 at $50M
 and 0.55 at $100M (Y = 1), with impact the largest cost from $10M on (`fig_books`).
+
+## Holdout 2016-2020 (run once)
+
+The design was frozen on 2003-2015 and run once on 2016-01 to 2020-11 (1,234 days): the bagged small MLP with the
+same hyperparameters, 8-year window and annual refits, the baseline v0 with its own walk-forward, and the
+FF5-neutral optimiser with κ = 2 and the same costs at $10M. One decision had to be made before seeing results: the
+S2 rule (univariate significance, q = 0.10, 5-year window) selects no factor in 2016, 2017, 2019 and 2020 and 8 in
+2018 (it had already shrunk to 3 in 2015). When the selection is empty we fall back to all factors (S1, which tied S2
+on the development period), and we also report S1 in every year as a sensitivity.
+
+| Signal | IC [95% CI] | p (IC > 0) | IC by year 2016 / 17 / 18 / 19 / 20 |
+|---|---|---|---|
+| Bagged MLP (S2, fallback to all factors) | 0.0113 [-0.0023, 0.0249] | 0.052 | 0.048 / 0.017 / -0.006 / 0.001 / -0.006 |
+| Bagged MLP (all factors) | 0.0160 [0.0021, 0.0301] | 0.011 | 0.048 / 0.017 / 0.017 / 0.001 / -0.006 |
+| Baseline v0 | 0.0042 [-0.0079, 0.0156] | 0.24 | -0.013 / 0.001 / -0.000 / 0.013 / 0.023 |
+
+The deep signal is ahead of v0 (by 0.007 and 0.012, paired p = 0.23 and 0.11) but the gap is no longer
+significant, and the deep IC decays from 0.048 in 2016 to zero in 2019 and 2020.
+
+| Book | Signal | CAGR | Sharpe [95% CI] | MaxDD | Turnover/yr | Cost/yr |
+|---|---|---|---|---|---|---|
+| Long-short | Bagged MLP | -4.4% | -0.73 [-1.55, 0.08] | -28.7% | 41 | 2.6% |
+| Long-short | Bagged MLP, all factors | -2.2% | -0.36 [-1.19, 0.46] | -20.8% | 37 | 2.4% |
+| Long-short | Baseline v0 | -4.1% | -0.76 [-1.65, 0.11] | -20.9% | 46 | 3.2% |
+| Long-only | Bagged MLP | 20.8% | 0.92 [0.15, 1.99] | -35.0% | 27 | 1.5% |
+| Long-only | Baseline v0 | 18.1% | 0.81 [0.09, 1.80] | -39.2% | 29 | 2.1% |
+| Long-only | Market | 18.7% | 0.92 | -34.3% | | |
+
+(`results/monetisation/final_metrics_holdout.csv`). The long-short book loses money on the holdout: the gross
+Sharpe is already negative (-0.30) because the signal is weak after 2017, and the 2.6% a year of costs then drive
+it to -0.73. The long-only books track the market. None of the differences against v0 is significant (p from 0.18
+to 0.47). The development result (net Sharpe 1.00) therefore does not carry over: the edge of these daily OHLC
+factors decays over 2016-2020, which the shrinking factor selection already announced at the end of the
+development period.
 
 ## Reference: simple models
 

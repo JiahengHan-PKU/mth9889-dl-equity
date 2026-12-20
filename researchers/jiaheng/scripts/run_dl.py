@@ -88,7 +88,13 @@ def main():
     ap.add_argument("--extra", default="", help="extra feature groups added to every year's set, e.g. interact,cluster")
     ap.add_argument("--target-file", default="", help="training-label override with '{year}', e.g. boost/resid_dev_{year}.npy")
     ap.add_argument("--bootstrap", action="store_true", help="bagging: moving-block bootstrap of the training days per seed")
+    ap.add_argument("--period", default="dev", choices=["dev", "holdout"],
+                    help="holdout: 2016-2020 walk-forward with S2 from sets_holdout.json (run once, Dec 20)")
     args = ap.parse_args()
+    global DEV
+    if args.period == "holdout":
+        DEV = ("2016-01-01", "2020-11-24")
+        args.tag += "_holdout"
     if args.extra:
         os.environ["EQDL_EXTRA"] = args.extra                 # read by build_alpha_panel, also in the workers
     OUT.mkdir(parents=True, exist_ok=True)
@@ -97,7 +103,8 @@ def main():
                                   logging.StreamHandler()])
     log = logging.getLogger("dl")
     p = build_alpha_panel()
-    cols = cols_by_year(JIAHENG_DIR / "results" / "factors" / "sets.json", args.set, p.names)
+    sets_file = "sets_holdout.json" if args.period == "holdout" else "sets.json"
+    cols = cols_by_year(JIAHENG_DIR / "results" / "factors" / sets_file, args.set, p.names)
     if args.extra:
         ex = np.array([i for i, s in enumerate(p.source) if s == "extra"])
         cols = {y: np.concatenate([c, ex]) for y, c in cols.items()}
