@@ -34,7 +34,7 @@
     \begin{column}{0.555\textwidth}
       \fontsize{7.6}{9.1}\selectfont
       \begin{itemize}\setlength{\itemsep}{1.6mm}
-        \item The \hl{half-spread} grows with volatility above a half-tick floor, $a$ set so that the 2015 mean is 1.4 bp. Stock-level \citel{ardia2024}{EDGE} estimates are too noisy for large caps and serve only as a stress case.
+        \item The \hl{half-spread} grows with volatility above a half-tick floor, $a$ set so that the 2015 mean is 1.4 bp.
           \vspace{0.3mm}\begin{equation}C^{\mathrm{spr}}_i = s_i\,\lvert\Delta w_i\rvert,\qquad s_i = \max\big(\$0.005/P_i,\ a\,\sigma_i\big)\label{eq:spread}\end{equation}\vspace{-2.8mm}
         \item \hl{Fees} on sales follow the dated \citel{sec31}{SEC Section 31} and \citel{taf}{FINRA TAF} schedules, plus a 0.5 bp commission and a 50 bp borrow fee on shorts \citel{davolio2002}{(D'Avolio 2002)}.
           \vspace{0.3mm}\begin{equation}C^{\mathrm{fee}}_i = \Big(f^{\mathrm{SEC}}_t + \frac{f^{\mathrm{TAF}}_t}{P_i}\Big)\lvert\Delta w_i^-\rvert + 0.5\,\mathrm{bp}\,\lvert\Delta w_i\rvert + \frac{50\,\mathrm{bp}}{252}\,\lvert w_i^-\rvert\label{eq:fees}\end{equation}\vspace{-2.8mm}
