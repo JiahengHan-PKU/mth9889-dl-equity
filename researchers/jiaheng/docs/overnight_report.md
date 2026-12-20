@@ -122,7 +122,10 @@ captures, so it gets zero weight on top of v2.
   gives 0.0190 / 0.0212 / 0.0270 / 0.0257. With the expanding window the wide MLP is above ridge (+0.0026, p = 0.16,
   not significant) but below random-feature ridge (0.0315, p = 0.03). Width helps once data are sufficient (MLP
   8-year IC 0.0256 at 2k parameters, 0.0274 at 2.1M, 0.0270 at 8.4M), the opposite of over-fitting by capacity, and
-  seeds help a little (1 seed 0.0254, 20 seeds 0.0263). The learning curve is in
+  seeds help a little (1 seed 0.0254, 20 seeds 0.0263). Longer windows for the best sequence model and the tree
+  benchmark do not close the gap either: CNN+TF 0.0274 (10 years) and 0.0269 (12 years), LightGBM 0.0242 (10
+  years) and 0.0225 (expanding), MLP expanding with 20 seeds 0.0258, against random-feature ridge 0.0318 and 0.0319
+  at 10 and 12 years. The learning curve is in
   `figures/overnight/fig_diag_learning_curve`.
 - Not seed noise. Every deep encoder was rerun at 8 years with 20 seeds instead of 5 (`results/modules/seeds20_w8.csv`).
   The IC moves by -0.0005 to +0.0009 (MLP 0.0263, wide MLPs 0.0270 to 0.0271, CNN+TF 0.0267, Temporal TF 0.0246,
@@ -235,7 +238,21 @@ variance (p < 0.001) but none beats NLS (E2E closest, -3.2%, p = 0.08). Every es
   longer than 5 days spreads the same information thinner.
 - Decision tables: `results/modules/` (moduleA_w8, window_ridge, moduleBD_w8, blends, adoption_path, rf_curve).
 - Diagnostics: `results/diagnostics/`. Figures: `figures/overnight/`. Notebooks: the ladder notebook (Parts 1-9) and
-  `alpha_research.ipynb` Part 1.
+  `alpha_research.ipynb` Parts 1 (factors) and 2 (deep models).
+
+## Figure index for the slides
+
+All at 600 dpi, PNG and PDF, under `figures/`.
+
+- Baseline repair (`notebook/`): fig1_universe, fig2_baseline_target, fig3_feature_ic, fig4_covariance,
+  fig5_ladder (IC and net Sharpe per rung), fig6 and fig7 equity curves.
+- Factors (`alpha/`): fig1_set_sizes, fig2_selection_paths, fig3_selection_stability, fig4_set_ic.
+- Deep models (`alpha/`): fig5_module_a, fig6_learning_curve, fig7_capacity, fig8_adoption_path, fig9_tune_vs_dev,
+  fig10_timing.
+- Overnight extras (`overnight/`): fig_moduleA_w8, fig_window_ridge, fig_moduleBD_w8, fig_fvae_w8,
+  fig_expanding_like_for_like, fig_diag_* (learning curve, capacity, gap by year, tune against dev),
+  fig_sim_capacity (simulated learning curves), fig_placebo, fig_timing_checks, fig_signal_pnl, fig_turnover,
+  risk_gmv_vol, risk_bias_time.
 
 ## Open issues
 
