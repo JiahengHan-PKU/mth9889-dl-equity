@@ -27,7 +27,7 @@
     resid\_mom\_12\_1 & $\sum_{s=t-252}^{t-21} e_{i,s}$ divided by its standard deviation & 12 months \\
     season\_hs & mean return in the same calendar month of past years & 1 to 10 years \\
   }
-  \famsrc{Sources: Jegadeesh and Titman (1993), De Bondt and Thaler (1985), Novy-Marx (2012), Heston and Sadka (2008), Blitz, Huij and Martens (2011).}{Windows are the standard ones of these papers, 21 trading days to a month, no tuning on our data.}
+  \famsrc{Sources: \citel{jt1993}{Jegadeesh and Titman (1993)}, \citel{dt1985}{De Bondt and Thaler (1985)}, \citel{nm2012}{Novy-Marx (2012)}, \citel{hs2008}{Heston and Sadka (2008)}, \citel{bhm2011}{Blitz, Huij and Martens (2011)}.}{Windows are the standard ones of these papers, 21 trading days to a month, no tuning on our data.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -42,7 +42,7 @@
     tail\_dn\_1y & $\Pr\big(r_i < q_{10}(r_i) \mid m < q_{10}(m)\big)$ & 252 days \\
     downside\_beta & $\mathrm{Cov}(r_i, m \mid m < \bar m)/\mathrm{Var}(m \mid m < \bar m)$ & 245 days \\
   }
-  \famsrc{Sources: Ang, Hodrick, Xing and Zhang (2006), Harvey and Siddique (2000), Ang, Chen and Xing (2006), Bollerslev, Patton and Quaedvlieg (2022).}{Exact from daily returns and FF factors, windows follow the papers.}
+  \famsrc{Sources: \citel{ahxz2006}{Ang, Hodrick, Xing and Zhang (2006)}, \citel{hs2000}{Harvey and Siddique (2000)}, \citel{acx2006}{Ang, Chen and Xing (2006)}, \citel{bpq2022}{Bollerslev, Patton and Quaedvlieg (2022)}.}{Exact from daily returns and FF factors, windows follow the papers.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -57,7 +57,7 @@
     will\_lo\_mean & mean lower Williams shadow $(C-L)$ over $\mathrm{MA}_5(C)$ & 20 days \\
     tow\_nr\_1m & share of days with $r^{co} > 0$ and $r^{oc} < 0$ & 21 days \\
   }
-  \famsrc{Sources: George and Hwang (2004), Bali, Cakici and Whitelaw (2011), the KBAR features of Qlib Alpha158 (Yang et al., 2020), Lou, Polk and Skouras (2019).}{Exact from $O$, $H$, $L$, $C$, except the VWAP terms.}
+  \famsrc{Sources: \citel{gh2004}{George and Hwang (2004)}, \citel{bcw2011}{Bali, Cakici and Whitelaw (2011)}, the KBAR features of Qlib Alpha158, \citel{yang2020}{Yang et al.\ (2020)}, \citel{lps2019}{Lou, Polk and Skouras (2019)}.}{Exact from $O$, $H$, $L$, $C$, except the VWAP terms.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -72,7 +72,7 @@
     obv\_ratio\_20 & $\sum V_{i}\,\mathrm{sign}(\Delta C_{i}) / \sum V_{i}$, normalised OBV & 20 days \\
     mfi\_14 & money flow index & 14 days \\
   }
-  \famsrc{Sources: Amihud (2002), Datar, Naik and Radcliffe (1998), Chordia, Subrahmanyam and Anshuman (2001), Granville (1963), Qlib Alpha158.}{Turnover terms use the relative-volume proxy, volume levels are divided by mean volume.}
+  \famsrc{Sources: \citel{amihud2002}{Amihud (2002)}, \citel{dnr1998}{Datar, Naik and Radcliffe (1998)}, \citel{csa2001}{Chordia, Subrahmanyam and Anshuman (2001)}, \citel{granville1963}{Granville (1963)}, Qlib Alpha158 of \citel{yang2020}{Yang et al.\ (2020)}.}{Turnover terms use the relative-volume proxy, volume levels are divided by mean volume.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -87,13 +87,13 @@
     cci\_14 & $(\mathrm{TYP} - \mathrm{MA}_{14}\mathrm{TYP})/(0.015\,\mathrm{AVEDEV}_{14}\mathrm{TYP})$ & 14 days \\
     hurst\_rs\_60 & rescaled-range Hurst statistic & 60 days \\
   }
-  \famsrc{Sources: Wilder (1978), Lambert (1980), Achelis (2000), Ehlers (2001), Hurst (1951).}{Exact from $O$, $H$, $L$, $C$, $V$, parameters are the textbook defaults.}
+  \famsrc{Sources: \citel{wilder1978}{Wilder (1978)}, \citel{lambert1980}{Lambert (1980)}, \citel{achelis2000}{Achelis (2000)}, \citel{ehlers2001}{Ehlers (2001)}, \citel{hurst1951}{Hurst (1951)}.}{Exact from $O$, $H$, $L$, $C$, $V$, parameters are the textbook defaults.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
 \begin{frame}[label=f-alpha]\apptitle{f-alpha}{Formulaic alpha features}
   \vspace{-3mm}
-  \famtab{Formulaic alphas, 106 features.}{The 101 alphas of Kakushadze (2016), 100 of them computable, and six formulas in the style of genetic-programming search. $\mathrm{rank}$ is the cross-sectional percentile, $\mathrm{Corr}_n$ a rolling correlation over $n$ days.}{
+  \famtab{Formulaic alphas, 106 features.}{The 101 alphas of \citel{kakushadze2016}{Kakushadze (2016)}, 100 of them computable, and six formulas in the style of genetic-programming search. $\mathrm{rank}$ is the cross-sectional percentile, $\mathrm{Corr}_n$ a rolling correlation over $n$ days.}{
     alpha101 & $(C - O)/(H - L + 0.001)$ & 1 day \\
     alpha054 & $-(L - C)\,O^5 / \big((L - H)\,C^5\big)$ & 1 day \\
     alpha042 & $\mathrm{rank}(\mathrm{VWAP} - C)/\mathrm{rank}(\mathrm{VWAP} + C)$ & 1 day \\
@@ -101,7 +101,7 @@
     gp\_alpha1 & $\mathrm{Corr}_{10}(\mathrm{VWAP}/H,\ H)$ & 10 days \\
     gp\_alpha6 & $\sum_{5}(H + L)/C$ & 5 days \\
   }
-  \famsrc{Sources: Kakushadze (2016), 101 formulaic alphas, \emph{Wilmott}. Windows follow the original formulas.}{VWAP is the typical price, ADV the mean share volume, industry neutralisation uses the sector.}
+  \famsrc{Source: \citel{kakushadze2016}{Kakushadze (2016)}. Windows follow the original formulas.}{VWAP is the typical price, ADV the mean share volume, industry neutralisation uses the sector.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -115,7 +115,7 @@
     net\_eigcent & eigenvector centrality in the correlation network & 12 months \\
     net\_spill\_20 & mean return of the network neighbours & 20 days \\
   }
-  \famsrc{Sources: Moskowitz and Grinblatt (1999), Hou (2007), Pirinsky and Wang (2006), Pu et al.\ (2023).}{Sector, industry and state are taken from the 2020 snapshot, an approximation for earlier years.}
+  \famsrc{Sources: \citel{mg1999}{Moskowitz and Grinblatt (1999)}, \citel{hou2007}{Hou (2007)}, \citel{pw2006}{Pirinsky and Wang (2006)}, \citel{pu2023}{Pu et al.\ (2023)}.}{Sector, industry and state are taken from the 2020 snapshot, an approximation for earlier years.}
   \links{\back{features}{Feature families}}
 \end{frame}
 

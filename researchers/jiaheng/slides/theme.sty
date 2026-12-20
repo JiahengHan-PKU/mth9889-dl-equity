@@ -118,10 +118,12 @@
 % Term of an equation with its meaning under a brace: \term{\lambda q_b}{permanent}
 \newcommand{\term}[2]{\underbrace{#1}_{\text{\fontsize{6.8}{7}\selectfont\textcolor{accent}{#2}}}}
 
-% Citations. On a slide: \citel{Bouchaud et al.\ 2004} jumps to the References page.
+% Citations. On a slide: \citel{key}{Bouchaud et al.\ (2004)} jumps to the matching entry on the References pages.
 % There: \refitem{authors (year).}{DOI}{title with its final . or ?}{journal, volume, pages} opens the paper.
-\newcommand{\citel}[1]{\hyperlink{refs}{\textcolor{navy}{#1}}}
-\newcommand{\refitem}[4]{\item #1 \href{https://doi.org/#2}{\textcolor{navy}{#3}} #4.}
+\newcommand{\citel}[2]{\hyperlink{ref:#1}{\textcolor{navy}{#2}}}
+\newcommand{\refitem}[5]{\item\hypertarget{ref:#1}{}#2 \href{https://doi.org/#3}{\textcolor{navy}{#4}} #5.}
+\newcommand{\refurl}[5]{\item\hypertarget{ref:#1}{}#2 \href{#3}{\textcolor{navy}{#4}} #5.}
+\newcommand{\refbook}[4]{\item\hypertarget{ref:#1}{}#2 \textit{#3} #4.}
 % Frame title with its chapter number: \frametitle{\chap{2}{Data sources}}
 \newcommand{\chap}[2]{\textcolor{accent}{#1}\enspace #2}
 % Orange numbered marker for problems: \markn{3}

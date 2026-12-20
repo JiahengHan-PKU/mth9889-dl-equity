@@ -44,7 +44,7 @@
     \node[chip,anchor=north east] at (\cb+15.25,-27.2) {FactorVAE head};
     \node[card,anchor=north] at (\cb,-32.2) {Bagging and boosting};
     % covariance
-    \node[card,anchor=north] at (\cc,-6) {Nonlinear shrinkage};
+    \node[card,anchor=north] at (\cc,-6) {\citel{lw2020}{Nonlinear shrinkage}};
     \node[card,anchor=north] at (\cc,-12.3) {Deep factor model (IPCA)};
     \node[card,anchor=north] at (\cc,-18.6) {Diffusion denoiser};
     \node[card,anchor=north] at (\cc,-24.9) {VAE latent factors};
@@ -104,7 +104,7 @@
     \node[anchor=north west,text width=78mm,align=left,font=\fontsize{7.6}{9.2}\selectfont,inner sep=0pt] at (0,-37) {%
       \begin{itemize}\setlength{\itemsep}{0.8mm}
         \item Whole \hl{blocks of consecutive days} are resampled, so the serial dependence of $d_t$ is kept.
-        \item The \hl{Politis--White} rule sets the block length, so autocorrelation does not \hl{understate} the SE or the $p$-value.
+        \item The \hyperlink{ref:pw2004}{\hl{Politis--White}} rule sets the block length, so autocorrelation does not \hl{understate} the SE or the $p$-value.
         \item If several candidates beat A but not each other, we keep the \hl{simpler}, \hl{more interpretable} one with \hl{fewer parameters}.
       \end{itemize}};
   \end{tikzpicture}
