@@ -1,0 +1,150 @@
+% Appendix to chapter 6: architecture of every encoder family (matches src/eqdl/dl/models.py)
+\tikzset{
+  ab/.style={draw=navy,fill=white,line width=0.5pt,minimum height=4.6mm,inner sep=1.2pt,font=\fontsize{6.6}{7.4}\selectfont,align=center},
+  af/.style={ab,fill=navy!8},
+  ao/.style={ab,draw=orange,fill=orange!10},
+  aa/.style={-{Stealth[length=1.3mm]},line width=0.45pt,draw=navy!80},
+  al/.style={font=\fontsize{6.2}{7}\selectfont,text=navy}}
+\newcommand{\archcommon}{%
+  \item Every encoder ends the same way, $e_{i,t} = \mathrm{GELU}(W_f[\cdot])$, score $s_{i,t} = w^\top e_{i,t}$, then the daily z-score $\hat y_{i,t} = (s_{i,t} - \bar s_t)/\sigma_t(s)$.}
+
+\begin{frame}[label=arch-mlp]\apptitle{arch-mlp}{Feed-forward: MLP}
+  \vspace{-3mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \node[af,minimum width=26mm] (x) at (0,40) {$x_{i,t}$, S2 features of today};
+        \node[ab,minimum width=26mm] (h1) at (0,31) {Linear, GELU, dropout};
+        \node[ab,minimum width=26mm] (h2) at (0,23) {Linear, GELU, dropout};
+        \node[ab,minimum width=26mm] (f) at (0,14) {fusion: Linear, GELU};
+        \node[ab,minimum width=26mm] (s) at (0,6) {head $w^\top e$};
+        \node[ao,minimum width=26mm] (z) at (0,-2) {daily z-score $\to \hat y_{i,t}$};
+        \draw[aa] (x)--(h1); \draw[aa] (h1)--(h2); \draw[aa] (h2)--(f); \draw[aa] (f)--(s); \draw[aa] (s)--(z);
+        \draw[decorate,decoration={brace,amplitude=1.5mm},line width=0.5pt,navy] (14.5,33.5) -- (14.5,20.5) node[midway,right=2mm,al,align=left] {$K = 2$\\width 32};
+        \node[al,align=center] at (0,-9) {loss on all stocks of a day,\\32 days per batch};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \fontsize{8}{9.8}\selectfont
+      \begin{equation}h^{(k)} = \mathrm{Dropout}\big(\mathrm{GELU}(W_k h^{(k-1)} + b_k)\big),\quad h^{(0)} = x_{i,t}\label{eq:mlp}\end{equation}
+      \vspace{-3mm}
+      \begin{equation}\boxed{\mathcal L = -\frac{1}{|\mathcal B|}\sum_{t \in \mathcal B}\mathrm{corr}_i\big(\hat y_{i,t},\, y_{i,t}\big)}\label{eq:icloss}\end{equation}
+      \vspace{-3mm}
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \archcommon
+        \item $\mathcal B$ is a batch of days, $\mathrm{corr}_i$ the Pearson correlation across the day's stocks, so the network learns a \hl{ranking}, not a return level.
+        \item AdamW with learning rate $2.4\times10^{-3}$, weight decay $6\times10^{-3}$, one-cycle schedule, 4 epochs, dropout 0.26.
+        \item 2.3k to 7.5k parameters, as the number of S2 features changes from year to year.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\back{alpha}{Deep encoders}}
+\end{frame}
+
+\begin{frame}[label=arch-rnn]\apptitle{arch-rnn}{Recurrent: LSTM, GRU, TCN, Neural ODE}
+  \vspace{-3mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \foreach \j/\lab in {0/{t-L+1},1/{t-L+2},3/{t}}{
+          \node[af,minimum width=8mm] (z\j) at (\j*11,30) {$z_{i,\lab}$};
+          \node[ab,minimum width=8mm] (c\j) at (\j*11,20) {cell};
+          \draw[aa] (z\j)--(c\j);}
+        \node[al] at (22,20) {$\cdots$};
+        \draw[aa] (c0)--(c1); \draw[aa] (c1)--(18.5,20); \draw[aa] (25.5,20)--(c3);
+        \node[al,above] at (5.5,20.6) {$h$};
+        \node[af,minimum width=14mm] (x) at (-1,8) {$x_{i,t}$};
+        \node[ab,minimum width=10mm] (m) at (-1,0) {MLP};
+        \node[ab,minimum width=22mm] (f) at (20,0) {fusion $W_f[\,\cdot\,;\,\cdot\,]$};
+        \draw[aa] (x)--(m); \draw[aa] (m)--(f); \draw[aa] (c3)--node[right,al] {$h_t$} (f);
+        \node[ao,minimum width=22mm] (y) at (20,-9) {head, z-score $\to \hat y_{i,t}$};
+        \draw[aa] (f)--(y);
+      \end{tikzpicture}
+      \par\vspace{1mm}{\fontsize{6.6}{8}\selectfont $z_{i,s}$: rank-gauss residual return, total return and change in log dollar volume of day $s$\par}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \fontsize{7.8}{9.4}\selectfont
+      \begin{itemize}\setlength{\itemsep}{0.9mm}
+        \item \hl{LSTM}: gates $i,f,o = \sigma(W z_s + U h_{s-1})$, memory $c_s = f\odot c_{s-1} + i\odot\tanh(W_c z_s + U_c h_{s-1})$, $h_s = o\odot\tanh(c_s)$.
+        \item \hl{GRU}: gates $r, u = \sigma(W z_s + U h_{s-1})$, $h_s = (1-u)\odot h_{s-1} + u\odot\tanh\big(W_h z_s + U_h(r\odot h_{s-1})\big)$.
+        \item \hl{TCN}: $2K$ residual blocks $h^{(j)} = h^{(j-1)} + \mathrm{GELU}\big(\mathrm{Conv}_{d=2^{j-1}}(h^{(j-1)})\big)$, causal kernel 3 with dilation $d$, read at day $t$.
+        \item \hl{Neural ODE} (GRU-ODE, \citel{dbr2019}{De Brouwer et al.\ 2019}): between days
+          \begin{equation}\frac{dh}{d\tau} = \big(1 - \sigma(W_z h)\big)\odot\big(\tanh(W_g h) - h\big)\label{eq:gruode}\end{equation}
+          integrated with 4 Euler steps, then a GRU cell reads $z_{i,s}$.
+        \archcommon
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\back{alpha}{Deep encoders}}
+\end{frame}
+
+\begin{frame}[label=arch-attn]\apptitle{arch-attn}{Attention: Transformer and CNN-Transformer}
+  \vspace{-3mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \foreach \j in {0,...,7}{\fill[navy!25] (\j*4.2,36) rectangle ++(3.8,3);}
+        \node[al,anchor=east] at (-0.6,37.5) {$z_{i,s}$};
+        \foreach \j in {0,1,2,3}{\draw[orange,line width=0.7pt] (\j*8.4-0.2,35.6) rectangle ++(8.2,3.8);
+          \node[ab,minimum width=6mm] (p\j) at (\j*8.4+4,27) {$u_{\j}$};
+          \draw[aa] (\j*8.4+4,35.6)--(p\j);}
+        \node[al,anchor=west] at (34,37.5) {5-day patches};
+        \node[ab,minimum width=33mm,minimum height=7mm] (enc) at (16.6,16) {pre-LN encoder\\multi-head self-attention, FFN};
+        \foreach \j in {0,1,2,3}{\draw[aa] (p\j)--(\j*8.4+4,19.5);}
+        \node[ab,minimum width=10mm] (last) at (29.2,6) {last token};
+        \draw[aa] (29.2,12.5)--(last);
+        \node[ao,minimum width=26mm] (y) at (16.6,-3) {fusion with MLP$(x_{i,t})$, head};
+        \draw[aa] (last)--(y);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \fontsize{7.8}{9.4}\selectfont
+      \begin{equation}\mathrm{Attn}(Q,K,V) = \mathrm{softmax}\Big(\frac{QK^\top}{\sqrt{d}}\Big)V\label{eq:attn}\end{equation}
+      \vspace{-3mm}
+      \begin{itemize}\setlength{\itemsep}{0.9mm}
+        \item \hl{Transformer} (PatchTST style): token $u_j = W_e\,[z_{i,5j-4},\dots,z_{i,5j}] + p_j$ with learned positions $p_j$, then layers $u \leftarrow u + \mathrm{MHA}(\mathrm{LN}\,u)$, $u \leftarrow u + \mathrm{FFN}(\mathrm{LN}\,u)$. Frozen: $L = 40$, 4 heads, width 64.
+        \item \hl{CNN-Transformer} (\citel{gpz2022}{Guijarro-Ordonez et al.\ 2022}): two causal convolutions of kernel 2 with 8 filters find local patterns, then one attention layer over all days without positions, read at day $t$. Frozen: $L = 40$, 2 heads.
+        \item $Q = UW_Q$, $K = UW_K$, $V = UW_V$ for tokens $U$. Attention lets the model \hl{choose which past days matter}.
+        \archcommon
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\back{alpha}{Deep encoders}}
+\end{frame}
+
+\begin{frame}[label=arch-rel]\apptitle{arch-rel}{Relational: GAT, GCN and stock attention}
+  \vspace{-3mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \node[circle,draw=orange,fill=orange!15,line width=0.7pt,minimum size=6mm,font=\fontsize{6.6}{7}\selectfont] (i) at (16,24) {$i$};
+        \foreach \a/\n/\l in {90/a/{j_1},160/b/{j_2},215/c/{j_3},320/d/{j_4},20/e/{j_5}}{
+          \node[circle,draw=navy,fill=white,line width=0.5pt,minimum size=5mm,font=\fontsize{6}{6}\selectfont] (\n) at ($(i)+(\a:13)$) {$\l$};
+          \draw[aa,draw=navy!60] (\n)--(i);}
+        \node[al] at ($(i)+(55:10)$) {$\alpha_{ij}$};
+        \node[ab,minimum width=30mm] (g) at (16,4) {$h_i' = h_i + \tanh(g)\,m_i$};
+        \draw[aa] (i)--(g);
+        \node[ao,minimum width=20mm] (y) at (16,-5) {head, z-score};
+        \draw[aa] (g)--(y);
+      \end{tikzpicture}
+      \par\vspace{1mm}{\fontsize{6.6}{8}\selectfont Neighbours: same GICS industry group, or among the 6 most correlated stocks by 252-day residual returns, refreshed every 21 days\par}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \fontsize{7.8}{9.4}\selectfont
+      \begin{equation}\alpha_{ij} = \mathop{\mathrm{softmax}}_{j \in \mathcal N(i)}\Big(\frac{q_i^\top k_j}{\sqrt d}\Big),\quad m_i^{\mathrm{GAT}} = \sum\nolimits_{j \in \mathcal N(i)}\alpha_{ij}\,v_j\label{eq:gat}\end{equation}
+      \vspace{-1mm}
+      \begin{equation}m^{\mathrm{GCN}} = \mathrm{GELU}\big(\tilde D^{-1/2}(A + I)\tilde D^{-1/2} H W\big)\label{eq:gcn}\end{equation}
+      \vspace{-3mm}
+      \begin{itemize}\setlength{\itemsep}{0.8mm}
+        \item $h_i$ is the embedding of the frozen MLP, $q, k, v$ are linear maps of it, $A$ the adjacency and $\tilde D$ the degree matrix of $A + I$.
+        \item The gate $g$ starts at 0, so training starts from the MLP and only uses neighbours if they help. A fifth of the edges is dropped in each step.
+        \item \hl{Stock attention} uses \eqref{eq:gat} with all stocks of the day as neighbours.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\back{alpha}{Deep encoders}}
+\end{frame}

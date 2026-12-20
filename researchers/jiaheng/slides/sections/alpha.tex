@@ -1,0 +1,144 @@
+% Chapter 6: deep alpha models
+\newcommand{\encrow}[2]{\par\vspace{0.8mm}\noindent\makebox[13mm][l]{\textcolor{navy}{\bfseries #1}}#2}
+\newcommand{\encq}[1]{{\centering$#1$\par}\vspace{0.6mm}}
+\begin{frame}[label=alpha]{\chap{6}{Deep encoders we compared}}
+  \vspace{-4mm}
+  {\small Each encoder maps the inputs of stock $i$ on day $t$ to a score $\hat y_{i,t}$, trained to maximise the daily \hl{rank IC}.\par}
+  \vspace{2mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{Feed-forward: MLP}{26mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{h^{(k)} = \sigma\big(W_k h^{(k-1)}\big),\quad h^{(0)} = x_{i,t},\quad \hat y_{i,t} = w^\top h^{(K)}}
+        \encrow{Input}{today's S2 features $x_{i,t}$}
+        \encrow{Strength}{\hl{nonlinear} mixing of features}
+        \encrow{Tried}{width 8 to 2048, depth $K \in \{1, 2, 4\}$}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{Attention: Transformer, CNN-Transformer}{26mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\mathrm{Attn}(Q,K,V) = \mathrm{softmax}\big(QK^\top/\sqrt{d}\big)V}
+        \encrow{Input}{last $L$ days in 5-day patches}
+        \encrow{Strength}{\hl{picking the days} that matter}
+        \encrow{Tried}{$L \in \{20, 40, 60\}$, 2 or 4 heads}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{Recurrent: LSTM, GRU, TCN, Neural ODE}{26mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{h_s = \mathrm{GRU}(h_{s-1}, z_{i,s}),\quad s = t-L+1,\dots,t}
+        \encrow{Input}{last $L$ days of returns and volume}
+        \encrow{Strength}{each stock's recent \hl{path}}
+        \encrow{Tried}{$L \in \{20, 40, 60\}$}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{Relational: GAT, GCN, stock attention}{26mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{h_i' = h_i + g\textstyle\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W h_j}
+        \encrow{Input}{industry or correlation graph}
+        \encrow{Strength}{\hl{spillovers} between peers}
+        \encrow{Tried}{added on top of the MLP}
+      \end{cbox}
+    \end{column}
+  \end{columns}
+  \links{\toapp{arch-mlp}{MLP}\enspace\toapp{arch-rnn}{Recurrent}\enspace\toapp{arch-attn}{Attention}\enspace\toapp{arch-rel}{Relational}\enspace\toapp{encoders}{Hyperparameters}}
+\end{frame}
+
+\begin{frame}[label=encoders-cmp]{\chap{6}{Encoder comparison}}
+  \vspace{-4mm}
+  \tabcap{Deep encoders on S2, 2006 to 2015.}{IC and block bootstrap SE ($\times10^{-2}$), annualised ICIR, share of positive days, IC in 2014 to 2015 (S2 keeps 47 and 3 features), one-sided paired $p$ for a gain over v0 and for the leader beating the model. Seeds are networks with different initialisations, averaged. Params per network in 2006. Orange marks the best of each column.}\vspace{1mm}
+  {\centering\fontsize{7.2}{8.5}\selectfont\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}llrrrrrrrrr@{}}
+    \toprule
+    Family & Model & Seeds & Params & IC & SE & ICIR & IC$>$0 & IC 2014--15 & $p$ vs v0 & $p$ leader \\
+    \midrule
+    Feed-forward & MLP, width 32 (adopted) & 20 & 2.3k & 2.63 & 0.55 & 2.76 & 57.1\% & 0.25 & 0.018 & 0.36 \\
+     & MLP, width 512 (leader) & 20 & 528k & \hl{2.71} & 0.54 & 2.96 & \hl{57.9\%} & $-$0.60 & 0.012 & \\
+     & MLP, width 1024 & 20 & 2.1M & 2.70 & 0.54 & \hl{2.99} & 57.8\% & $-$0.69 & 0.013 & 0.43 \\
+    \addlinespace[0.5mm]
+    Recurrent & LSTM & 20 & 16.5k & 2.31 & 0.64 & 2.31 & 56.5\% & $-$1.16 & 0.077 & 0.15 \\
+     & GRU & 20 & 5.8k & 2.32 & 0.65 & 2.32 & 56.7\% & $-$1.29 & 0.077 & 0.14 \\
+     & TCN & 20 & 15.8k & 2.24 & 0.61 & 2.28 & 55.8\% & $-$1.05 & 0.090 & 0.062 \\
+     & Neural ODE & 20 & 7.9k & 2.31 & 0.65 & 2.31 & 56.2\% & $-$1.47 & 0.081 & 0.12 \\
+    \addlinespace[0.5mm]
+    Attention & Transformer & 20 & 43.6k & 2.46 & 0.58 & 2.55 & 56.1\% & $-$0.65 & 0.042 & 0.20 \\
+     & CNN-Transformer & 20 & 4.4k & 2.67 & 0.55 & 2.83 & 57.2\% & 0.57 & 0.014 & 0.44 \\
+    \addlinespace[0.5mm]
+    Relational & MLP + GAT & 5 & 5.4k & 2.48 & 0.56 & 2.51 & 56.7\% & 0.11 & 0.035 & 0.13 \\
+     & MLP + GCN & 5 & 3.3k & 2.50 & 0.56 & 2.58 & 56.6\% & 0.28 & 0.031 & 0.17 \\
+    \midrule
+    Linear & Ridge & 1 & \hl{168} & 2.70 & 0.55 & 2.82 & 57.7\% & 0.29 & 0.012 & 0.48 \\
+    Baseline & v0 & 1 & & 1.37 & 0.48 & 1.63 & 54.3\% & \hl{1.55} & & \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{2mm}
+  {\fontsize{8.4}{10.2}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.5mm}
+    \item Same setup for all (S2, Optuna on 2003 to 2005, 8-year window). All encoders and ridge \hl{tie} the leader, $p \ge 0.06$, so the simplicity rule keeps the small MLP.
+  \end{itemize}}
+  \links{\toapp{capacity}{MLP capacity}\quad\toapp{window}{Window length}}
+\end{frame}
+
+\begin{frame}[label=diag]{\chap{6}{Why bigger networks do not help}}
+  \vspace{-4mm}\centering
+  \includegraphics[width=104mm]{figures/fig_diag.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{MLP family against ridge on S2, 2006 to 2015.}{(a)~Rank IC of the part of one score that the other cannot explain, from a daily cross-sectional regression of the ranks, $\rho$ is the mean daily rank correlation with ridge. (b)~Mean rank IC by year, bars are the number of S2 features.}}
+  \vspace{3mm}\raggedright
+  {\fontsize{8.4}{10.2}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item The small MLP is \hl{almost linear}. Wider networks add nonlinear signal but lose as much linear signal.
+    \item An IC near 0.03 explains about 0.1\% of the return cross-section, too \hl{little signal} for more capacity.
+    \item In 2014 and 2015 S2 keeps 47 and 3 features and \hl{every model falls to zero}, while v0 keeps 0.016.
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}[label=ensembles]{\chap{6}{Bagging, boosting and blending}}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{cbox}[valign=center,bottom=1.6mm]{Bagging}{15.5mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\hat y = \frac{1}{B}\sum\nolimits_{b=1}^{B} f_b(x)}
+        {\centering $f_b$ fitted on a \hl{block bootstrap}\par}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{cbox}[valign=center,bottom=1.6mm]{Boosting}{15.5mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\hat y = (1-w)\,z(\hat y^{\,\mathrm{ridge}}) + w\,z(f)}
+        {\centering $f$ fitted to the \hl{ridge residual}\par}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{cbox}[valign=center,bottom=1.6mm]{Blending}{15.5mm}
+        \fontsize{7.8}{9.4}\selectfont
+        \encq{\hat y = (1-w)\,z(\hat y^{\,\mathrm{deep}}) + w\,z(\hat y^{\,\mathrm{v0}})}
+        {\centering v0 is the \hl{baseline ensemble}\par}
+      \end{cbox}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \tabcap{Combinations on S2, 2006 to 2015.}{Columns as in \hyperlink{encoders-cmp}{Table~1}, $p$ is one-sided paired for a gain over the reference. $z$ is the daily cross-sectional z-score, $w = 0.25$ is set on 2003 to 2005.}\vspace{1mm}
+  {\centering\fontsize{7.4}{8.8}\selectfont\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}llrrrrlr@{}}
+    \toprule
+    Method & Model & IC & ICIR & IC$>$0 & IC 2014--15 & Reference & $p$ \\
+    \midrule
+    Bagging & MLP, 20 bootstraps (adopted) & 2.82 & 3.02 & 58.5\% & 0.26 & MLP, 20 seeds (2.63) & \hl{0.033} \\
+     & MLP-1024, 20 bootstraps & 2.79 & \hl{3.29} & \hl{59.5\%} & $-$0.49 & MLP-1024, 20 seeds (2.70) & 0.35 \\
+    \addlinespace[0.5mm]
+    Boosting & Ridge, then MLP & 2.81 & 2.98 & 58.0\% & $-$0.05 & Ridge (2.70) & 0.17 \\
+     & Ridge, then MLP-1024 & 2.84 & 3.01 & 58.5\% & $-$0.11 & Ridge (2.70) & 0.093 \\
+     & Ridge, then CNN-Transformer & 2.80 & 2.97 & 57.9\% & 0.33 & Ridge (2.70) & 0.20 \\
+    \addlinespace[0.5mm]
+    Blending & Bagged MLP + v0 & \hl{2.92} & 3.13 & 58.7\% & \hl{0.58} & Bagged MLP (2.82) & 0.17 \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{2.5mm}
+  {\fontsize{8.4}{10.2}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item Only \hl{bagging the small MLP} beats its reference, the gain comes from \hl{diverse training data}.
+    \item Boosting and blending raise the IC a little but miss $p < 0.05$, so they are not adopted.
+  \end{itemize}}
+  \links{\toapp{ens-detail}{How each combination is built}}
+\end{frame}

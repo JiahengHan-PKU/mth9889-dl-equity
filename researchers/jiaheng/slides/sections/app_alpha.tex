@@ -1,0 +1,157 @@
+% Appendix to chapter 6: encoder configurations, MLP capacity, window length
+\begin{frame}[label=encoders]\apptitle{encoders}{Search space and frozen configurations}
+  \vspace{-2mm}
+  \tabcap{Hyperparameters of every encoder.}{Optuna search space shared by all encoders (24 trials on 2003 to 2005) and the frozen values. Epochs is the best epoch of the validation curve.}\vspace{1.5mm}
+  {\centering\fontsize{7.6}{9.2}\selectfont\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lrrrrrrrrr@{}}
+    \toprule
+    Encoder & Width & Depth & Dropout & $L$ & Heads & Learning rate & Weight decay & Epochs & Params \\
+    \midrule
+    Search space & \{16, 32, 64\} & \{1, 2\} & [0, 0.4] & \{20, 40, 60\} & \{2, 4\} & [2e-4, 3e-3] & [1e-5, 1e-2] & 1 to 10 & \\
+    \midrule
+    MLP & 32 & 2 & 0.26 & & & 2.4e-3 & 6.0e-3 & 4 & 2.3k \\
+    LSTM & 32 & 2 & 0.40 & 20 & & 1.7e-3 & 1.0e-5 & 7 & 16.5k \\
+    GRU & 32 & 1 & 0.27 & 20 & & 2.9e-3 & 2.5e-4 & 4 & 5.8k \\
+    TCN & 32 & 2 & 0.10 & 40 & & 2.1e-3 & 2.0e-5 & 4 & 15.8k \\
+    Neural ODE & 32 & 1 & 0.23 & 40 & & 2.8e-3 & 4.9e-3 & 4 & 7.9k \\
+    Transformer & 64 & 1 & 0.09 & 40 & 4 & 6.2e-4 & 3.0e-5 & 7 & 43.6k \\
+    CNN-Transformer & 32 & 2 & 0.22 & 40 & 2 & 2.9e-3 & 1.1e-4 & 4 & 4.4k \\
+    \addlinespace[0.6mm]
+    MLP + GAT & \multicolumn{8}{l}{frozen MLP, graph layer added, only the epochs re-chosen} & 5.4k \\
+    MLP + GCN & \multicolumn{8}{l}{frozen MLP, graph layer added, only the epochs re-chosen} & 3.3k \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{2mm}
+  {\fontsize{8}{9.8}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.5mm}
+    \item Width is the size of each hidden layer, depth the number of layers, $L$ the input sequence length in days.
+    \item MLP widths up to 2048 and depth 4 were a capacity check after the search, see \hyperlink{capacity}{the next page}.
+  \end{itemize}}
+  \links{\toapp{capacity}{MLP capacity}\quad\back{alpha}{Deep encoders}}
+\end{frame}
+
+\begin{frame}[label=capacity]\apptitle{capacity}{MLP capacity}
+  \vspace{-3mm}\centering
+  \includegraphics[width=112mm]{figures/fig_capacity.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Width and depth of the MLP on S2, 2006 to 2015.}{Mean daily rank IC with 95\% stationary block bootstrap intervals (grey band), one seed, 8-year window, all other hyperparameters frozen. (a)~Width of both hidden layers at depth 2, parameter count below each width. (b)~Depth at width 32. The adopted size is orange.}}
+  \vspace{3mm}\raggedright
+  {\fontsize{8.4}{10.2}\selectfont
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item From 185 to 8.4M parameters the IC moves between 0.024 and 0.028, well inside one interval.
+    \item One, two or four layers give the same IC, so we keep the \hl{two-layer, width-32} MLP from the search.
+  \end{itemize}}
+  \links{\back{encoders-cmp}{Encoder comparison}}
+\end{frame}
+
+\begin{frame}[label=window]\apptitle{window}{Length of the training window}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fig_window.pdf}\par\vspace{0.5mm}
+      \figcap{Training window for four models on S2, 2006 to 2015.}{Mean daily rank IC with 95\% stationary block bootstrap intervals, one seed, yearly refit. Expanding starts in 1998.}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \fontsize{8.4}{10.2}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.4mm}
+        \item The window is the only change, every model keeps its frozen hyperparameters.
+        \item \hl{8 years beats 5 years} for all four models, one-sided $p$ between 0.001 and 0.006.
+        \item Expanding ties 8 years, $p \ge 0.45$, so we keep the \hl{8-year rolling} window, whose training size stays fixed.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\back{encoders-cmp}{Encoder comparison}}
+\end{frame}
+
+\begin{frame}[label=ens-detail]\apptitle{ens-detail}{How each combination is built}
+  \vspace{-3mm}
+  \tikzset{nn/.style={draw=navy,fill=white,line width=0.5pt,minimum width=7mm,minimum height=4mm,inner sep=1pt,font=\fontsize{6.4}{7}\selectfont},
+    op/.style={circle,draw=orange,line width=0.6pt,inner sep=0.6pt,font=\fontsize{6.4}{7}\selectfont},
+    ar/.style={-{Stealth[length=1.3mm]},line width=0.45pt,draw=navy!80},
+    lb/.style={font=\fontsize{6.2}{7}\selectfont,text=navy}}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \centering{\color{navy}\bfseries\small Bagging}\par\vspace{1mm}
+      \begin{tikzpicture}[x=1mm,y=0.72mm]
+        % training days
+        \foreach \i in {0,...,11}{\fill[navy!25] (\i*3.2,30) rectangle ++(3,2.2);}
+        \node[lb,anchor=east] at (-0.5,31.1) {days};
+        % resamples: coloured blocks
+        \foreach \r/\a/\b/\c in {0/2/7/4, 1/9/0/5, 2/5/5/10}{
+          \pgfmathsetmacro{\yy}{22-\r*6}
+          \foreach \k/\s in {0/\a,1/\b,2/\c}{
+            \pgfmathsetmacro{\cc}{mod(\k+\r,2)==0 ? 75 : 40}\fill[orange!\cc] (\k*12.8,\yy) rectangle ++(12.2,2.6);
+}
+        }
+        \node[lb,anchor=east] at (-0.5,23.1) {$\mathcal D^{(1)}$};
+        \node[lb,anchor=east] at (-0.5,17.1) {$\mathcal D^{(2)}$};
+        \node[lb,anchor=east] at (-0.5,11.1) {$\mathcal D^{(B)}$};
+        \node[lb] at (19,7.3) {$\vdots$};
+        \node[nn] (f1) at (6,1) {$f_1$}; \node[nn] (f2) at (19,1) {$f_2$}; \node[nn] (fb) at (32,1) {$f_B$};
+        \node[op] (av) at (19,-8) {$\frac1B\Sigma$};
+        \foreach \f in {f1,f2,fb}{\draw[ar] (\f) -- (av);}
+        \draw[ar] (av) -- ++(0,-6) node[below,lb] {$\hat y$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering{\color{navy}\bfseries\small Boosting}\par\vspace{1mm}
+      \begin{tikzpicture}[x=1mm,y=0.72mm]
+        \node[lb] (x) at (17,31) {$x_{i,t}$ (S2), $y_{i,t}$};
+        \node[nn,minimum width=13mm] (rd) at (6,20) {ridge $\hat\beta$};
+        \node[op] (mi) at (28,20) {$-$};
+        \node[nn,minimum width=13mm] (f) at (28,6) {network $f$};
+        \draw[ar] (x) -- (rd); \draw[ar] (x) -- node[right,lb] {$y$} (mi);
+        \draw[ar] (rd) -- node[below,lb] {$x^\top\hat\beta$} (mi);
+        \draw[ar] (mi) -- node[right,lb] {$r = y - x^\top\hat\beta$} (f);
+        \node[op] (cb) at (17,-8) {$+$};
+        \draw[ar] (rd) |- node[pos=0.3,left,lb] {$1-w$} (cb);
+        \draw[ar] (f) |- node[pos=0.3,right,lb] {$w$} (cb);
+        \draw[ar] (cb) -- ++(0,-6) node[below,lb] {$\hat y$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering{\color{navy}\bfseries\small Blending}\par\vspace{1mm}
+      \begin{tikzpicture}[x=1mm,y=0.72mm]
+        \node[nn,minimum width=14mm] (d) at (6,20) {bagged MLP};
+        \node[nn,minimum width=14mm] (v) at (28,20) {v0 ensemble};
+        \node[nn,minimum width=8mm] (zd) at (6,6) {$z(\cdot)$};
+        \node[nn,minimum width=8mm] (zv) at (28,6) {$z(\cdot)$};
+        \draw[ar] (d) -- (zd); \draw[ar] (v) -- (zv);
+        \node[op] (cb) at (17,-8) {$+$};
+        \draw[ar] (zd) |- node[pos=0.3,left,lb] {$1-w$} (cb);
+        \draw[ar] (zv) |- node[pos=0.3,right,lb] {$w$} (cb);
+        \draw[ar] (cb) -- ++(0,-6) node[below,lb] {$\hat y$};
+        \node[lb,align=center] at (17,31) {EN + RF + XGBoost\\on the 21 baseline features};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}
+  \fontsize{7.6}{9.2}\selectfont
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{equation}\hat y = \frac1B\sum\nolimits_{b=1}^{B} f_b\big(x;\mathcal D^{(b)}\big)\label{eq:bag}\end{equation}
+      \vspace{-3mm}
+      \begin{itemize}\setlength{\itemsep}{0.3mm}
+        \item $\mathcal D^{(b)}$: $\lceil T/21\rceil$ blocks of 21 days, random starts.
+        \item $B = 20$, with seeds each $f_b$ sees all days.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{equation}\hat y = (1-w)\,z\big(x^\top\hat\beta\big) + w\,z(f)\label{eq:boost}\end{equation}
+      \vspace{-3mm}
+      \begin{itemize}\setlength{\itemsep}{0.3mm}
+        \item Ridge $\lambda = 0.1$, $r$ is its in-sample residual.
+        \item $f$ is trained on $r$, IC loss.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{equation}\hat y = (1-w)\,z\big(\hat y^{\,\mathrm{deep}}\big) + w\,z\big(\hat y^{\,\mathrm{v0}}\big)\label{eq:blend}\end{equation}
+      \vspace{-3mm}
+      \begin{itemize}\setlength{\itemsep}{0.3mm}
+        \item $z$ is the daily cross-sectional z-score.
+        \item $w \in \{0, .25, .5, .75\}$ set on 2003 to 2005, here $0.25$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\back{ensembles}{Bagging, boosting and blending}}
+\end{frame}
