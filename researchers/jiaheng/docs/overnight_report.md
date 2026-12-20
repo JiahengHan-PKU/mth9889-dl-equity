@@ -235,8 +235,9 @@ Two facts about where the alpha sits (`scripts/ic_by_liquidity.py`, `results/dia
 help the cost model. Within terciles of trailing 20-day dollar volume, v2 has IC 0.026 in the least liquid third,
 0.031 in the middle and 0.035 in the most liquid third (all p <= 0.001), so the alpha is not a small-name effect and
 is largest where trading is cheapest. Demeaning the signal within sectors every day keeps most of it (0.028 against
-0.031), so a sector-neutral book loses little. The same pattern holds for ridge and the deep models, and the deep
-models are below the linear ones in every tercile.
+0.031), so a sector-neutral book loses little. The same rise with liquidity holds for ridge and the deep models. The
+deep models are below v2 in every tercile, with the largest gap in the middle and most liquid terciles (0.006 to
+0.007), but in the least liquid tercile the MLP (0.0252) is level with ridge (0.0247).
 
 *Figure `fig_turnover`. Net Sharpe ratio of the v2 long-short quintile book, 2006-2015. (a) Without smoothing,
 against the holding period of each tranche, for four cost levels per unit of turnover. (b) Every combination of
