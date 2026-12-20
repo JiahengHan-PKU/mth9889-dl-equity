@@ -1,0 +1,61 @@
+% Chapter 8: portfolio construction and results (matches scripts/opt_ls.py, ls_grid.py, monetisation_table.py)
+\begin{frame}[label=execution]{\chap{8}{From signal to positions: the optimizer}}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.555\textwidth}
+      \fontsize{7.8}{9.4}\selectfont
+      \begin{equation}\boxed{\max_{w}\ \alpha^\top w - \kappa\sum_i\Big[c_i\,\lvert\Delta w_i\rvert + k_i\,\lvert\Delta w_i\rvert^{3/2}\Big]}\label{eq:opt}\end{equation}
+      \begin{equation}\begin{gathered}\mathbf 1^\top w = 0,\quad B^\top w = 0,\quad G^\top w = 0,\quad \lVert w\rVert_1 \le 2,\\ \lvert w_i\rvert \le 3\%,\quad \lvert\Delta w_i\rvert\,\mathrm{AUM} \le 5\%\,\mathrm{ADV}_i,\quad \sqrt{252\,w^\top\Sigma w} \le 10\%\end{gathered}\label{eq:cons}\end{equation}
+      \begin{equation}\alpha_i = \mathrm{IC}\cdot\sigma_i\cdot\sqrt 5\cdot z_{i,t}\label{eq:grinold}\end{equation}
+      \begin{itemize}\setlength{\itemsep}{1mm}
+        \item \hl{Expected return} \eqref{eq:grinold} from the score \citel{gk2000}{(Grinold and Kahn 2000)}, $z_{i,t}$ the daily z-score, $\sigma_i$ the daily volatility, IC $= 0.028$, $\sqrt 5$ for the 5-day label.
+        \item \hl{Trading costs} penalize the trade $\Delta w = w - w_{t-1}$, $c_i$ spread and fees, $k_i$ market impact (next page), $\kappa = 2$ chosen on 2003 to 2005.
+        \item \hl{Hedges} are dollar, the five FF5 betas $B$ and 11 sectors $G$, $\Sigma$ the FF5 factor risk model. Hedging only the market leaves a CMA tilt, all five raise the net Sharpe from 0.65 to \hl{1.00} ($p = 0.03$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.425\textwidth}
+      \centering
+      \includegraphics[width=57mm]{figures/fig_neutral.pdf}\par\vspace{0.5mm}
+      {\raggedright\figcap{Hedging choices, 2006 to 2015.}{(a) Net Sharpe of the bagged MLP books with 95\% bootstrap intervals. Long-only is fully invested with a 5\% tracking error to equal weight. (b) OLS loadings of daily net returns on the FF5 factors.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=tcost]{\chap{8}{Trading costs}}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.555\textwidth}
+      \fontsize{7.6}{9.1}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.6mm}
+        \item The \hl{half-spread} grows with volatility above a half-tick floor, $a$ set so that the 2015 mean is 1.4 bp. Stock-level \citel{ardia2024}{EDGE} estimates are too noisy for large caps and serve only as a stress case.
+          \vspace{0.3mm}\begin{equation}C^{\mathrm{spr}}_i = s_i\,\lvert\Delta w_i\rvert,\qquad s_i = \max\big(\$0.005/P_i,\ a\,\sigma_i\big)\label{eq:spread}\end{equation}\vspace{-2.8mm}
+        \item \hl{Fees} on sales follow the dated \citel{sec31}{SEC Section 31} and \citel{taf}{FINRA TAF} schedules, plus a 0.5 bp commission and a 50 bp borrow fee on shorts \citel{davolio2002}{(D'Avolio 2002)}.
+          \vspace{0.3mm}\begin{equation}C^{\mathrm{fee}}_i = \Big(f^{\mathrm{SEC}}_t + \frac{f^{\mathrm{TAF}}_t}{P_i}\Big)\lvert\Delta w_i^-\rvert + 0.5\,\mathrm{bp}\,\lvert\Delta w_i\rvert + \frac{50\,\mathrm{bp}}{252}\,\lvert w_i^-\rvert\label{eq:fees}\end{equation}\vspace{-2.8mm}
+        \item \hl{Impact} follows the square-root law \citel{athl2005}{(Almgren et al.\ 2005}, \citel{toth2011}{T\'oth et al.\ 2011)} with $Y = 1$, and 0.5 or 1.5 as stress cases.
+          \vspace{0.3mm}\begin{equation}\boxed{C^{\mathrm{imp}}_i = Y\,\sigma_i\,\lvert\Delta w_i\rvert\sqrt{\lvert\Delta w_i\rvert\,\mathrm{AUM}/\mathrm{ADV}_i}}\label{eq:impact}\end{equation}\vspace{-2.8mm}
+          \begin{itemize}
+            \item $\sigma_i$ the 60-day volatility, ADV the 20-day dollar volume, $P_i$ the price.
+            \item $\Delta w_i^-$ the sales, $w_i^-$ the shorts, all costs in fractions of AUM.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.425\textwidth}
+      \centering
+      \includegraphics[width=54mm]{figures/fig_costs.pdf}\par\vspace{0.5mm}
+      {\raggedright\figcap{Costs of the long-short book, 2006 to 2015.}{(a) Annual gross return, costs and net return at \$10M with $Y = 1$, turnover 42 times a year. (b) Net Sharpe against AUM, 95\% bootstrap band for $Y = 1$.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=horizon]{\chap{8}{How long does the alpha last?}}
+  \vspace{-3mm}
+  \centering
+  \includegraphics[width=132mm]{figures/fig_horizon.pdf}\par\vspace{1mm}
+  {\raggedright\figcap{Horizon of the signal, 2006 to 2015.}{(a) Rank IC of the bagged MLP with the residual return of each single day $h$ after the trade ($h = 1$ is day $t+2$), 95\% intervals, orange if $p < 0.05$. (b) Ridge and random-feature ridge trained on $H$-day labels, IC with the 5-day label. (c) Dollar, beta and sector neutral rank books held as $L$ daily tranches at \$10M, 95\% band for net.}}
+  \vspace{0.8mm}
+  {\small\begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item The signal pays on the \hl{first two days} (IC 0.011 and 0.009, $p < 0.01$). From day 3 on no day is significant.
+    \item Training on 1 to 5-day labels gives the same 5-day IC. 10 and 20-day labels lose up to a third.
+    \item A fixed holding period trades alpha against costs. Daily rebalancing loses money net, longer books are flat at 0.6 to 0.7. The optimizer trades only when the alpha pays for the cost and earns \hl{1.00}.
+  \end{itemize}}
+\end{frame}
