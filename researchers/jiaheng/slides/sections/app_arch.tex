@@ -132,7 +132,7 @@
         \node[ao,minimum width=20mm] (y) at (16,-5) {head, z-score};
         \draw[aa] (g)--(y);
       \end{tikzpicture}
-      \par\vspace{1mm}{\fontsize{6.6}{8}\selectfont Neighbours: same GICS industry group, or among the 6 most correlated stocks by 252-day residual returns, refreshed every 21 days\par}
+      \par\vspace{1mm}{\fontsize{6.6}{8}\selectfont Neighbors: same GICS industry group, or among the 6 most correlated stocks by 252-day residual returns, refreshed every 21 days\par}
     \end{column}
     \begin{column}{0.58\textwidth}
       \fontsize{7.8}{9.4}\selectfont
@@ -142,8 +142,8 @@
       \vspace{-3mm}
       \begin{itemize}\setlength{\itemsep}{0.8mm}
         \item $h_i$ is the embedding of the frozen MLP, $q, k, v$ are linear maps of it, $A$ the adjacency and $\tilde D$ the degree matrix of $A + I$.
-        \item The gate $g$ starts at 0, so training starts from the MLP and only uses neighbours if they help. A fifth of the edges is dropped in each step.
-        \item \hl{Stock attention} uses \eqref{eq:gat} with all stocks of the day as neighbours.
+        \item The gate $g$ starts at 0, so training starts from the MLP and only uses neighbors if they help. A fifth of the edges is dropped in each step.
+        \item \hl{Stock attention} uses \eqref{eq:gat} with all stocks of the day as neighbors.
       \end{itemize}
     \end{column}
   \end{columns}

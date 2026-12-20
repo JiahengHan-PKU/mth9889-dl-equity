@@ -8,7 +8,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 
 > Thank you. This is the baseline strategy we were given, read from left to right.
 >
-> The data step keeps all 403 tickers that have prices on **80 percent** of the days from 2000 to 2020. The target is next week's 52-week average Fama-French residual return. The features are 21 technical indicators, such as momentum, reversal, volatility, RSI and MACD, plus the factor betas. The alpha model averages an ElasticNet, a random forest and XGBoost. The portfolio step estimates a Ledoit-Wolf covariance and runs a long-only max Sharpe optimiser. The backtest rebalances weekly, with a 10 basis point trading cost, from 2018 to 2020.
+> The data step keeps all 403 tickers that have prices on **80 percent** of the days from 2000 to 2020. The target is next week's 52-week average Fama-French residual return. The features are 21 technical indicators, such as momentum, reversal, volatility, RSI and MACD, plus the factor betas. The alpha model averages an ElasticNet, a random forest and XGBoost. The portfolio step estimates a Ledoit-Wolf covariance and runs a long-only max Sharpe optimizer. The backtest rebalances weekly, with a 10 basis point trading cost, from 2018 to 2020.
 >
 > The orange numbers mark five problems, listed below.
 >
@@ -18,7 +18,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 >
 > Three, the target is **not a forecast**. It is an average of the past year, so it is already known when the model is trained.
 >
-> Four, the optimiser receives **wrong inputs**: the covariance is never actually estimated, and model scores are used as if they were returns.
+> Four, the optimizer receives **wrong inputs**: the covariance is never actually estimated, and model scores are used as if they were returns.
 >
 > Five, there is **no execution lag**: the strategy trades at the same closing price that produced the signal.
 
@@ -30,7 +30,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 >
 > Target: the baseline target is a regression on the past 52 weeks, so it is **known at t**. Ours is the residual return from t plus 2 to t plus 6, equation two, so it is **unknown at t**. The model now has to predict.
 >
-> Optimiser inputs: Ledoit-Wolf is fitted on returns, and scores are turned into **return units** with equation three, the standard rule that expected return is IC times volatility times the score.
+> Optimizer inputs: Ledoit-Wolf is fitted on returns, and scores are turned into **return units** with equation three, the standard rule that expected return is IC times volatility times the score.
 >
 > Execution: the signal is formed at the close of t, we trade at the close of t plus 1, and we **earn the returns from t plus 2 to t plus 6**. We rebalance every day and hold each position for five days.
 
@@ -40,7 +40,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 >
 > On the right is the long-only book. Notice that the uncorrected baseline actually grows more. That is not skill: its universe was chosen with hindsight, and a long-only book mostly follows the market. After the corrections the strategy **does not beat the market yet**, but it now has a real forecast, so a stronger forecast can turn into profit.
 >
-> This gives us an honest framework. From here on, every change to the features, the deep alpha model and the optimiser is an **A/B test** inside it. The full step-by-step table is in appendix A1.
+> This gives us an honest framework. From here on, every change to the features, the deep alpha model and the optimizer is an **A/B test** inside it. The full step-by-step table is in appendix A1.
 >
 > I now hand over to Hao for the features and the deep alpha models.
 
@@ -56,9 +56,9 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 
 **What was wrong with the covariance?** The code passes returns to a function that expects prices. The function turns them into "returns of returns", gets invalid numbers and fails every week, so the code falls back to a fixed 20 percent shrinkage. The real Ledoit-Wolf estimate was never used.
 
-**What does "wrong units" mean?** The optimiser needs expected returns, for example 0.2 percent per week. The baseline gives it z-scores, numbers like 1 or 2, which read as 100 or 200 percent per week. The return target is then always met and the risk trade-off is meaningless.
+**What does "wrong units" mean?** The optimizer needs expected returns, for example 0.2 percent per week. The baseline gives it z-scores, numbers like 1 or 2, which read as 100 or 200 percent per week. The return target is then always met and the risk trade-off is meaningless.
 
-**What is equation three?** The Grinold rule: expected excess return equals the information coefficient times the stock's residual volatility times its standardised score, plus a fixed market premium times its beta. It turns a ranking into a return of a realistic size.
+**What is equation three?** The Grinold rule: expected excess return equals the information coefficient times the stock's residual volatility times its standardized score, plus a fixed market premium times its beta. It turns a ranking into a return of a realistic size.
 
 **Why does the uncorrected baseline make more money?** Its universe is the stocks that survived and stayed liquid until 2020, which were chosen knowing the future. Removing this alone lowers the Sharpe ratio from 0.54 to 0.29. The rest of the gap is market beta, which any long-only book has.
 
@@ -87,7 +87,7 @@ Give this section and the repository to your agent and ask it to explain each po
 - Baseline ensemble (ElasticNetCV, random forest, XGBoost, equal weights, walk-forward with an embargo): `src/eqdl/models/ml_ensemble.py`, `walk_forward`.
 - Covariance: `src/eqdl/portfolio/risk.py`, `baseline_cov` (the fallback the baseline actually used) and `ledoit_wolf_cov` (on returns).
 - Expected returns: `src/eqdl/portfolio/expected_return.py`, `zscore_mu` (baseline) and `return_unit_mu` (equation (3), IC 0.02 and premium 5 percent a year fixed in advance).
-- Optimiser (cvxpy with Clarabel, same constraints as PyPortfolioOpt: long only, 2 percent per stock, 25 percent per sector, L2 penalty): `src/eqdl/portfolio/optimizer.py`.
+- Optimizer (cvxpy with Clarabel, same constraints as PyPortfolioOpt: long only, 2 percent per stock, 25 percent per sector, L2 penalty): `src/eqdl/portfolio/optimizer.py`.
 - Backtest engine (execution lag, tranches, drifted weights, turnover on all names, costs): `src/eqdl/backtest/engine.py`, `run_book`.
 
 ### Numbers on the slides and where they come from

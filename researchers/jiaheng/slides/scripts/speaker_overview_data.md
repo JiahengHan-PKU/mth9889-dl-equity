@@ -18,7 +18,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 
 > Our goal is a **market-neutral** strategy on the 100 largest US stocks, and we judge it by one number: its Sharpe ratio **net of all trading costs**. That means the bid-ask spread, regulatory fees, commission, the cost of borrowing stock to short it, and market impact.
 >
-> Deep learning enters in three places, as shown in the three boxes on the slide. First, the **alpha model**, which forecasts returns: we tried MLPs, recurrent networks, Transformers, graph networks and neural ODEs, and ensembles of them. Second, the **covariance matrix**, which measures risk: we compared deep factor, diffusion and VAE estimators with classical shrinkage. Third, **trading**: a cost-aware optimiser that trades one day after the signal.
+> Deep learning enters in three places, as shown in the three boxes on the slide. First, the **alpha model**, which forecasts returns: we tried MLPs, recurrent networks, Transformers, graph networks and neural ODEs, and ensembles of them. Second, the **covariance matrix**, which measures risk: we compared deep factor, diffusion and VAE estimators with classical shrinkage. Third, **trading**: a cost-aware optimizer that trades one day after the signal.
 >
 > Finally, everything is tested twice: in sample, where we make our choices, and on a **pure out-of-sample** holdout that we ran only once at the very end.
 
@@ -36,7 +36,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 
 ### Likely questions and answers
 
-**Why only the 100 largest stocks?** The assignment asks for it, and these are the cheapest stocks to trade. Size is measured by the average dollar volume over the past year, because the data have no market capitalisation.
+**Why only the 100 largest stocks?** The assignment asks for it, and these are the cheapest stocks to trade. Size is measured by the average dollar volume over the past year, because the data have no market capitalization.
 
 **Why 504 tickers and not 500?** Some companies have two share classes, for example GOOG and GOOGL, and each class is a ticker. We keep one class per company.
 
@@ -80,7 +80,7 @@ Give this section and the repository to your agent and ask it to explain each po
 - Annual walk-forward folds: `src/eqdl/alpha/walkforward.py`, `annual_folds`. Each test year is predicted by a model trained on the previous `train_years` years, with an embargo of a few days (`LABEL_END`) between the last training label and the first test day (`check_embargo`).
 - Tuning folds 2003 to 2005 (4-year training windows) and development folds 2006 to 2015 (8-year windows): `researchers/jiaheng/scripts/run_dl.py`, variables `tune_folds` and `dev_folds`. Hyperparameters are chosen by Optuna on the tuning folds and then frozen.
 - Feature selection is recomputed every year from the previous 5 years: `researchers/jiaheng/scripts/run_factor_selection.py`.
-- Optimiser hyperparameters (cost aversion κ and smoothing half-life) are tuned on 2003 to 2005: `researchers/jiaheng/scripts/opt_ls.py --tune`.
+- Optimizer hyperparameters (cost aversion κ and smoothing half-life) are tuned on 2003 to 2005: `researchers/jiaheng/scripts/opt_ls.py --tune`.
 - Holdout 2016-01 to 2020-11-24: `run_dl.py --period holdout`, `opt_ls.py --holdout`, results in `researchers/jiaheng/results/monetisation/final_metrics_holdout.csv`.
 - Why ten development years: bootstrap interval of the adopted model's IC is [0.018, 0.038] over 2,510 days (`researchers/jiaheng/docs/deep_only_report.md`, section "Adopted alpha").
 
@@ -90,4 +90,4 @@ Give this section and the repository to your agent and ask it to explain each po
 
 ### Overview slide
 
-- The three deep learning areas follow `course/final_project_assignment.md` (sections 1 and 2 and the suggested enhancements). Results for each are summarised in `researchers/jiaheng/docs/deep_only_report.md`.
+- The three deep learning areas follow `course/final_project_assignment.md` (sections 1 and 2 and the suggested enhancements). Results for each are summarized in `researchers/jiaheng/docs/deep_only_report.md`.

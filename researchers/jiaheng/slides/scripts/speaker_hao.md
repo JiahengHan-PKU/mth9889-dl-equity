@@ -58,7 +58,7 @@ Must say on slide 10:
 
 > With 305 features, choosing them one by one would give us far too many degrees of freedom, and we would overfit the test period. So we compare **selection rules, not single features**. Each rule is rerun every year on that year's 5-year training window.
 >
-> S1 keeps everything and lets the model decide through regularisation. S2 keeps a feature if its mean daily IC is **significantly different from zero**, with a Benjamini-Hochberg correction for the many tests. S3 runs a tournament of paired tests and adds features greedily to a ridge model. S4 clusters correlated features and keeps a feature only if lasso and XGBoost pick it in 70 percent of subsamples.
+> S1 keeps everything and lets the model decide through regularization. S2 keeps a feature if its mean daily IC is **significantly different from zero**, with a Benjamini-Hochberg correction for the many tests. S3 runs a tournament of paired tests and adds features greedily to a ridge model. S4 clusters correlated features and keeps a feature only if lasso and XGBoost pick it in 70 percent of subsamples.
 >
 > From left to right the rules filter **more and more aggressively**.
 
@@ -87,7 +87,7 @@ Must say on slide 12:
 
 ### Slide 13. Deep encoders we compared (45 seconds)
 
-> Now the alpha model. Each encoder maps the inputs of a stock on a day to a score, and we train it to **maximise the daily rank IC** directly, with a correlation loss.
+> Now the alpha model. Each encoder maps the inputs of a stock on a day to a score, and we train it to **maximize the daily rank IC** directly, with a correlation loss.
 >
 > We tried four families. The **MLP** mixes today's S2 features nonlinearly. **Recurrent** models, LSTM, GRU, TCN and a neural ODE, read each stock's last 20 to 60 days of returns and volume. **Attention** models, a Transformer and the CNN-Transformer of Guijarro-Ordonez and coauthors, pick which past days matter. **Relational** models, graph attention and graph convolution, let a stock learn from its industry and correlation peers.
 >
@@ -120,7 +120,7 @@ Must say on slide 14:
 
 > Why does more capacity not help? We looked inside the MLP family.
 >
-> On the left, the small MLP is **almost linear**: its scores have a rank correlation of 0.93 with ridge, and the part that ridge cannot explain carries an IC of only 0.003. Wider networks learn more nonlinear signal, the orange bars grow, but they **lose about as much linear signal**, the grey bars grow too. The two effects cancel.
+> On the left, the small MLP is **almost linear**: its scores have a rank correlation of 0.93 with ridge, and the part that ridge cannot explain carries an IC of only 0.003. Wider networks learn more nonlinear signal, the orange bars grow, but they **lose about as much linear signal**, the gray bars grow too. The two effects cancel.
 >
 > The deeper reason is the signal-to-noise ratio. An IC near 0.03 means the score explains about **0.1 percent** of the cross-section of returns. There is too little signal to feed millions of parameters.
 >
@@ -129,7 +129,7 @@ Must say on slide 14:
 Must say on slide 15:
 
 - The small MLP is almost a linear model, rank correlation 0.93 with ridge, only 0.003 of IC beyond ridge.
-- Wider networks add nonlinear signal (orange bars grow) but lose the same amount of linear signal (grey bars grow), so the IC stays flat.
+- Wider networks add nonlinear signal (orange bars grow) but lose the same amount of linear signal (gray bars grow), so the IC stays flat.
 - The signal is weak: an IC of 0.03 explains about 0.1 percent of the cross-section, too little to fit millions of parameters.
 - Single years are noisy, the standard errors are 0.01 to 0.02 per year, so only the overall pattern matters.
 - In 2014 and 2015, with 47 and 3 features, every deep model falls to zero while v0 keeps 0.016. The weakness of the deep models at the end comes from the feature set, not the networks.
@@ -153,7 +153,7 @@ Must say on slide 16:
 
 > To sum up the alpha, on the left is the path from v0 to our final model. Each bar adds one change. S2 with the small MLP is not yet significant on its own. The **8-year window** gives the largest step, p 0.001, and seeds and bagging add smaller but significant steps. We end at **0.028, twice v0**.
 >
-> Is this real, or can our pipeline find signal in anything? On the right we trained the same bagged model **100 times on shuffled labels**, permuted across stocks within each day. The IC is zero on average and at most 0.015, far below the real 0.028. The signal is **not an artefact** of the pipeline, p equals 1 over 101.
+> Is this real, or can our pipeline find signal in anything? On the right we trained the same bagged model **100 times on shuffled labels**, permuted across stocks within each day. The IC is zero on average and at most 0.015, far below the real 0.028. The signal is **not an artifact** of the pipeline, p equals 1 over 101.
 >
 > I now hand over to Jiaheng for the risk model, the portfolio and the results.
 
@@ -206,11 +206,11 @@ Skip the third paragraph of slide 9, read only the first and last paragraph of s
 
 **Did the width really not matter?** We swept the width from 8 to 2048, from 185 to 8.4 million parameters. The IC stays between 0.024 and 0.028, inside one confidence interval. Depth 1, 2 and 4 also tie (appendix A20).
 
-**Why do recurrent models do worse?** They are about 0.004 below the leader but not significantly. Their extra input is the price and volume path of the last 20 to 60 days, much of which the momentum, reversal and volatility features in S2 already summarise. Trained on the sequence alone, without the S2 features, they reach only 0.013 (GRU), 0.013 (TCN) and 0.017 (CNN-Transformer).
+**Why do recurrent models do worse?** They are about 0.004 below the leader but not significantly. Their extra input is the price and volume path of the last 20 to 60 days, much of which the momentum, reversal and volatility features in S2 already summarize. Trained on the sequence alone, without the S2 features, they reach only 0.013 (GRU), 0.013 (TCN) and 0.017 (CNN-Transformer).
 
 **What is the 2014 to 2015 column?** The mean IC over the last two development years, when S2 keeps only 47 and 3 features. It shows how the models behave when the feature set collapses. Every deep model is near zero there, v0 keeps 0.016.
 
-**What are seeds?** The number of networks with different random initialisations that are trained for each refit. Their scores are averaged. Averaging 20 seeds removes most of the noise from initialisation.
+**What are seeds?** The number of networks with different random initializations that are trained for each refit. Their scores are averaged. Averaging 20 seeds removes most of the noise from initialization.
 
 **How does bagging differ from seeds?** With seeds every network sees all training days. With bagging each network sees a different block bootstrap of the days, blocks of 21 days. Same network, same number of models, more diversity in the data. Bagging gains 0.002 in IC (p = 0.033).
 

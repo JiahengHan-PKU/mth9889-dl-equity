@@ -13,7 +13,7 @@ ROWS = [  # (label, [(start, end, role, text)])
     ("Deep alpha model", [(2003, 2006, "val", ""), (2006, 2016, "test", "model chosen"),
                           (2016, END, "hold", "frozen")]),
     ("Covariance matrix", [(2006, 2016, "test", "estimator chosen"), (2016, END, "hold", "frozen")]),
-    ("Optimiser and costs", [(2003, 2006, "val", ""), (2006, 2016, "test", "book design chosen"),
+    ("Optimizer and costs", [(2003, 2006, "val", ""), (2006, 2016, "test", "book design chosen"),
                              (2016, END, "hold", "frozen")]),
     ("Baseline v0", [(2006, 2016, "test", "repairs tested"), (2016, END, "hold", "frozen")]),
     ("Yearly refit, e.g. 2010", [(2002, 2010, "train", "8-year window"), (2010, 2011, "test", "")]),

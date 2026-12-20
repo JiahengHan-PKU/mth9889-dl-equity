@@ -22,7 +22,7 @@
   \vspace{1.2mm}
   \outpart{8}{execution}{Portfolio construction and results}
   \vspace{0.5mm}
-  \outq{8.1}{execution}{Optimiser, trading costs and holding horizon}\vspace{0.3mm}
+  \outq{8.1}{execution}{Optimizer, trading costs and holding horizon}\vspace{0.3mm}
   \outq{8.2}{results}{Performance in sample and out of sample}
   \vspace{1.2mm}
   \outpart{9}{concl}{Conclusion and discussion}
@@ -49,7 +49,7 @@
     \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b98) at (98,0) {};
     \fill[navy] (b98.north west) rectangle ($(b98.north east)+(0,-6.5)$);
     \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b98.north west)+(3,-3.25)$) {\hyperlink{execution}{Trading and execution}};
-    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b98.north west)+(3,-9)$) {Cost-aware optimiser with neutrality and liquidity limits\\[1mm] Execution at the next close};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b98.north west)+(3,-9)$) {Cost-aware optimizer with neutrality and liquidity limits\\[1mm] Execution at the next close};
   \end{tikzpicture}\par
   \vspace{4mm}
   {\small Performance is tested in sample and on a \hl{pure out-of-sample} holdout.\par}
@@ -139,7 +139,7 @@
     \begin{column}{69mm}
       \fontsize{8.6}{10.4}\selectfont
       \begin{itemize}\setlength{\itemsep}{1.8mm}
-        \item[\markn{4}] \hl{Optimiser errors} in risk and return inputs
+        \item[\markn{4}] \hl{Optimizer errors} in risk and return inputs
         \item[\markn{5}] \hl{No execution lag}, trades at the signal's own close
       \end{itemize}
     \end{column}
@@ -158,7 +158,7 @@
         \end{itemize}
       \end{cbox}
       \vspace{2mm}
-      \begin{cbox}{\markn{4}\ Optimiser inputs}{36mm}
+      \begin{cbox}{\markn{4}\ Optimizer inputs}{36mm}
         \begin{itemize}\setlength{\itemsep}{0.6mm}
           \item \citel{lw2004}{Ledoit--Wolf} fitted on returns, not on prices.
           \item Scores are turned into \hl{return units}.
@@ -218,7 +218,7 @@
             \item It does not beat the market yet, but a stronger forecast can now turn into profit.
           \end{itemize}
         \item The baseline's higher growth comes from its hindsight universe and market beta, not from skill.
-        \item Features, deep alpha models and the optimiser are now \hl{A/B tested} inside this framework.
+        \item Features, deep alpha models and the optimizer are now \hl{A/B tested} inside this framework.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -239,7 +239,7 @@
   {\fontsize{8.4}{10.2}\selectfont
   \begin{itemize}\setlength{\itemsep}{0.8mm}
     \item The \hl{8-year window} gives the largest gain. Seeds and bagging add smaller but significant gains.
-    \item With shuffled labels the IC is $0.0002$ on average and at most $0.0151$, far below $0.0282$, so the signal is \hl{not an artefact} of the pipeline, $p = 1/101$.
+    \item With shuffled labels the IC is $0.0002$ on average and at most $0.0151$, far below $0.0282$, so the signal is \hl{not an artifact} of the pipeline, $p = 1/101$.
   \end{itemize}}
   \links{\toapp{fimp}{Feature importance}}
 \end{frame}
@@ -247,7 +247,7 @@
 % Layout 4: section placeholders, same as layout 1 or 2
 \input{sections/risk}
 
-\begin{frame}[label=money]{\todo{Q-style title for monetisation}}
+\begin{frame}[label=money]{\todo{Q-style title for monetization}}
   \todo{Use layout 1, 2 or 3.}
 \end{frame}
 
@@ -258,7 +258,7 @@
     \answer{a}{(0,0)}{baseline}{1. Baseline}{\todo{One-line answer.}}{\todo{number}}{\todo{what it measures}}
     \answer{b}{(0,-14)}{alpha}{2. Deep alpha}{\todo{One-line answer.}}{\todo{number}}{\todo{what it measures}}
     \answer{c}{(0,-28)}{risk}{3. Deep risk}{\todo{One-line answer.}}{\todo{number}}{\todo{what it measures}}
-    \answer{d}{(0,-42)}{money}{4. Monetisation}{\todo{One-line answer.}}{\todo{number}}{\todo{what it measures}}
+    \answer{d}{(0,-42)}{money}{4. Monetization}{\todo{One-line answer.}}{\todo{number}}{\todo{what it measures}}
     \node[anchor=north west,inner sep=0pt,minimum width=141.6mm,minimum height=9mm,draw=accent,line width=0.8pt] (e) at (0,-57) {};
     \node[anchor=west,inner sep=0pt,font=\fontsize{9.5}{11}\selectfont\bfseries] at ($(e.west)+(2.6,0)$) {\todo{One-sentence take-away.} \hl{\todo{Key phrase.}}};
   \end{tikzpicture}

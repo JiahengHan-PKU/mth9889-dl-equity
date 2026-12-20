@@ -33,7 +33,7 @@
 \begin{frame}[label=capacity]\apptitle{capacity}{MLP capacity}
   \vspace{-3mm}\centering
   \includegraphics[width=112mm]{figures/fig_capacity.pdf}\par\vspace{0.5mm}
-  {\raggedright\figcap{Width and depth of the MLP on S2, 2006 to 2015.}{Mean daily rank IC with 95\% stationary block bootstrap intervals (grey band), one seed, 8-year window, all other hyperparameters frozen. (a)~Width of both hidden layers at depth 2, parameter count below each width. (b)~Depth at width 32. The adopted size is orange.}}
+  {\raggedright\figcap{Width and depth of the MLP on S2, 2006 to 2015.}{Mean daily rank IC with 95\% stationary block bootstrap intervals (gray band), one seed, 8-year window, all other hyperparameters frozen. (a)~Width of both hidden layers at depth 2, parameter count below each width. (b)~Depth at width 32. The adopted size is orange.}}
   \vspace{3mm}\raggedright
   {\fontsize{8.4}{10.2}\selectfont
   \begin{itemize}\setlength{\itemsep}{1mm}
@@ -76,7 +76,7 @@
         % training days
         \foreach \i in {0,...,11}{\fill[navy!25] (\i*3.2,30) rectangle ++(3,2.2);}
         \node[lb,anchor=east] at (-0.5,31.1) {days};
-        % resamples: coloured blocks
+        % resamples: colored blocks
         \foreach \r/\a/\b/\c in {0/2/7/4, 1/9/0/5, 2/5/5/10}{
           \pgfmathsetmacro{\yy}{22-\r*6}
           \foreach \k/\s in {0/\a,1/\b,2/\c}{

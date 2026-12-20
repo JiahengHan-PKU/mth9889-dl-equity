@@ -9,7 +9,7 @@
       \centering
       \begin{tikzpicture}[x=1mm,y=1mm]
         \node[af,minimum width=30mm] (r) at (0,40) {daily returns $R \in \mathbb R^{252\times N}$};
-        \node[ab,minimum width=30mm] (z) at (0,31) {standardise, $D = \mathrm{diag}(\hat\sigma_i)$};
+        \node[ab,minimum width=30mm] (z) at (0,31) {standardize, $D = \mathrm{diag}(\hat\sigma_i)$};
         \node[ab,minimum width=30mm] (c) at (0,22) {correlation $S = U\,\mathrm{diag}(\lambda)\,U^\top$};
         \node[ao,minimum width=30mm] (d) at (0,13) {shrink eigenvalues $\lambda_k \to d_k$};
         \node[ab,minimum width=30mm] (b) at (0,4) {rebuild, unit diagonal $\hat C$};
@@ -20,7 +20,7 @@
     \end{column}
     \begin{column}{0.62\textwidth}
       \fontsize{7.8}{9.4}\selectfont
-      \begin{equation}\hat\Sigma^{\mathrm{LW}} = (1-\delta)\,S_R + \delta\,\frac{\mathrm{tr}(S_R)}{N}\,I,\qquad \delta \text{ minimises } \mathbb E\,\lVert\hat\Sigma - \Sigma\rVert_F^2\label{eq:lw}\end{equation}
+      \begin{equation}\hat\Sigma^{\mathrm{LW}} = (1-\delta)\,S_R + \delta\,\frac{\mathrm{tr}(S_R)}{N}\,I,\qquad \delta \text{ minimizes } \mathbb E\,\lVert\hat\Sigma - \Sigma\rVert_F^2\label{eq:lw}\end{equation}
       \vspace{-3mm}
       \begin{equation}\boxed{d_k = \frac{\lambda_k}{\big(\pi c\lambda_k f(\lambda_k)\big)^2 + \big(1 - c - \pi c \lambda_k\,\mathcal H f(\lambda_k)\big)^2}}\label{eq:nls}\end{equation}
       \vspace{-3mm}
@@ -28,7 +28,7 @@
         \item \hl{Baseline}: 52 non-overlapping weekly total returns, $0.8\,S_R + 0.2\,\mathrm{diag}(S_R)$, no estimate of how much to shrink.
         \item \hl{Ledoit--Wolf} \citel{lw2004}{(2004)}: $S_R$ the sample covariance of daily returns, one intensity $\delta$ estimated from the data.
         \item \hl{NLS} \citel{lw2020}{(Ledoit and Wolf 2020)}: each eigenvalue gets its own shrinkage. $c = N/251$, $f$ a kernel density of the sample spectrum with bandwidth $n^{-1/3}\lambda_j$, $\mathcal H f$ its Hilbert transform. Small eigenvalues are pushed up, large ones down.
-        \item Eigenvalues are cleaned, eigenvectors $U$ are kept. The ideal value is the oracle $d_k^\ast = u_k^\top C_{t+1:t+63}\,u_k$, the realised variance along $u_k$.
+        \item Eigenvalues are cleaned, eigenvectors $U$ are kept. The ideal value is the oracle $d_k^\ast = u_k^\top C_{t+1:t+63}\,u_k$, the realized variance along $u_k$.
         \riskcommon
       \end{itemize}
     \end{column}
@@ -136,8 +136,8 @@
       \begin{itemize}\setlength{\itemsep}{0.6mm}
         \item \hl{Matrix VAE}: the input is the \hl{whole correlation matrix}, one token per stock, so it handles any universe size and order. It reconstructs the next 63 days' correlation, a denoised version of its input.
         \item Prediction uses the posterior mean of $z$. Retrained yearly, 1500 AdamW steps, batches of 32 matrices, 2 seeds.
-        \item \hl{End-to-end GMV}: the Det network of \hyperlink{cov-spec}{A26}, started at NLS ($\hat r = 0$), trained on the \hl{realised variance} of the closed-form minimum-variance portfolio over the next 21 days. 200 steps, 3 seeds.
-        \item It optimises the use of $\hat\Sigma$ rather than its accuracy, hence the lowest UGMV vol (12.18\%) and the worst bias (1.65).
+        \item \hl{End-to-end GMV}: the Det network of \hyperlink{cov-spec}{A26}, started at NLS ($\hat r = 0$), trained on the \hl{realized variance} of the closed-form minimum-variance portfolio over the next 21 days. 200 steps, 3 seeds.
+        \item It optimizes the use of $\hat\Sigma$ rather than its accuracy, hence the lowest UGMV vol (12.18\%) and the worst bias (1.65).
       \end{itemize}
     \end{column}
   \end{columns}
