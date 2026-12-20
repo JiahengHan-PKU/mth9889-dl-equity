@@ -74,6 +74,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--train-years", type=int, default=5, help="dev refit window in years (50 = expanding)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
@@ -84,7 +85,7 @@ def main():
     cols = cols_by_year(JIAHENG_DIR / "results" / "factors" / "sets.json", args.set, p.names)
     tune_folds = [Fold(f.year, f.train, f.test, val=f.test)
                   for f in annual_folds(p.dates, "2003-01-01", "2005-12-31", train_years=4)]
-    dev_folds = annual_folds(p.dates, DEV[0], DEV[1], train_years=5)
+    dev_folds = annual_folds(p.dates, DEV[0], DEV[1], train_years=args.train_years)
     test = np.concatenate([f.test for f in dev_folds])
     need_adj = args.stage == "B"
     pool = make_pool(args.workers, need_adj=need_adj)
@@ -100,6 +101,10 @@ def main():
             nc, tc, study = tune(pool, name, space(cand), nc0, base_t, tune_folds, cols, n_trials=args.trials,
                                  timeout=args.timeout, n_parallel=4)
             best_val = study.best_value
+        elif args.stage == "W":
+            # stage W: the frozen base, only the refit window changes (no retuning)
+            nc, tc, best_val = base_n, base_t, float("nan")
+            study = type("S", (), {"trials": []})()
         else:
             # stages B and D: change one switch of the frozen base; only the epoch count is re-chosen
             if cand == "gat":
@@ -119,7 +124,7 @@ def main():
         json.dump({"net": asdict(nc), "train": asdict(tc), "tune_value": best_val, "n_params": n_par,
                    "trials": len(study.trials)}, open(OUT / f"{name}.json", "w"), indent=1)
         append_registry({"time": pd.Timestamp.now().isoformat(timespec="seconds"), "id": name, "phase": args.stage,
-                         "module": {"A": "encoder", "B": "relation", "D": "head/loss"}.get(args.stage, ""),
+                         "module": {"A": "encoder", "B": "relation", "D": "head/loss", "W": "window"}.get(args.stage, ""),
                          "candidate": cand, "feature_set": args.set, "n_params": n_par, "tune_ic": best_val,
                          "dev_ic": ic.mean(), "epochs": tc.epochs, "minutes": (time.time() - t0) / 60})
         log.info("%s: tune IC %.4f, epochs %d, params %d, dev IC %.4f (%.1f min)", name, best_val, tc.epochs,

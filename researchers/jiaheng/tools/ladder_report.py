@@ -6,6 +6,7 @@ from typing import Dict, List
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 
 from eqdl.paths import JIAHENG_DIR
 from eqdl.plotting.style import PALETTE
@@ -98,6 +99,9 @@ def plot_equity(lad: Dict[int, dict], rungs: List[int], objective: str, market: 
     m = market.reindex(r.index).fillna(0.0)
     ax.plot((1 + m).cumprod(), color="k", lw=1.0, ls="--", label="Market (Mkt-RF + RF)")
     ax.set_yscale("log")
+    ax.yaxis.set_major_locator(mticker.FixedLocator([0.6, 0.8, 1, 1.5, 2, 3, 4, 6, 8]))
+    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_formatter(mticker.NullFormatter())
     ax.set_ylabel("Growth of $1 (log scale)")
     ax.set_xlabel("Date")
     ax.set_title(f"Cumulative net return, {OBJ_LABEL[objective]} objective")

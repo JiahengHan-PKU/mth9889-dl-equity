@@ -36,3 +36,4 @@ runs/
 
 # --- Local environment artefacts ---
 env/setup.log
+researchers/jiaheng/results/dl/scores_*.npy
