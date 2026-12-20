@@ -118,26 +118,40 @@ def fit_cvae(X, Y, M, steps, seeds, device, batch=256, lr=1e-3):
     return predict, float(np.mean(kls))
 
 
+def cvae_one(X, Y, M, Xb, Mb, steps, seed):
+    """One seed of the conditional VAE on CPU (one thread); returns the correction on ``Xb`` and the last KL."""
+    torch.set_num_threads(1)
+    predict, kl = fit_cvae(X, Y, M, steps, (seed,), "cpu")
+    return predict(Xb, Mb), kl
+
+
 def vae_spec_corrections(ret, grid, inputs, device, steps, seeds):
+    """Yearly retrains as in run_risk_study.py; every (year, seed) fit runs in its own CPU process."""
+    from joblib import Parallel, delayed
     with open(RS.JIAHENG_DIR / "results" / "risk" / "cache" / "spec_samples.pkl", "rb") as fh:
         samples = pickle.load(fh)
     assert max(s.target_end for s in samples) <= RS.DEV_END
     starts = pd.Series(grid, index=grid).groupby(grid.year).first().tolist()
-    preds, rows = {}, []
+    t0 = time.time()
+    years = []
     for i, t_re in enumerate(starts):
-        t0 = time.time()
         t_end = starts[i + 1] if i + 1 < len(starts) else grid[-1] + pd.Timedelta(days=1)
         train = [s for s in samples if s.target_end < t_re]
-        X, Y, M = RK.stack(train)
         block = [d for d in grid if t_re <= d < t_end]
         Xb, _, Mb = RK.stack([RK.SpecSample(RK.spectrum_feats(inputs[d].lam, inputs[d].d_nls, RS.WINDOW),
                                             np.zeros(len(inputs[d].lam), np.float32), d) for d in block])
-        predict, kl = fit_cvae(X, Y, M, steps, seeds, device)
-        r = predict(Xb, Mb)
+        years.append((t_re, len(train), block, RK.stack(train), Xb, Mb))
+    jobs = [(k, s) for k in range(len(years)) for s in seeds]
+    out = Parallel(n_jobs=min(20, len(jobs)), batch_size=1)(
+        delayed(cvae_one)(*years[k][3], years[k][4], years[k][5], steps, s) for k, s in jobs)
+    preds, rows = {}, []
+    for k, (t_re, n_train, block, _, _, _) in enumerate(years):
+        res = [o for (kk, _), o in zip(jobs, out) if kk == k]
+        r = np.mean([o[0] for o in res], 0)
         for j, d in enumerate(block):
             preds[d] = r[j, :len(inputs[d].lam)].astype(np.float64)
-        rows.append({"retrain": t_re.date(), "train_spectra": len(train), "kl_last": kl, "fit_s": time.time() - t0})
-        log.info("vae_spec retrain %s: %d spectra, KL %.3f, %.0fs", t_re.date(), len(train), kl, time.time() - t0)
+        rows.append({"retrain": t_re.date(), "train_spectra": n_train, "kl_last": float(np.mean([o[1] for o in res]))})
+    log.info("vae_spec: %d yearly fits x %d seeds in %.0fs (CPU)", len(years), len(seeds), time.time() - t0)
     return preds, pd.DataFrame(rows)
 
 
@@ -187,6 +201,11 @@ def vae_factor_cov(R, Z, Z_now, K=5, steps=400, seed=0, device="cuda", min_obs=6
     return (B @ Sf @ B.T + np.diag(s2)) * s0 ** 2
 
 
+def factor_cpu(R, Z, Z_now, steps, seed):
+    torch.set_num_threads(1)
+    return vae_factor_cov(R, Z, Z_now, steps=steps, seed=seed, device="cpu")
+
+
 # ----------------------------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -219,23 +238,31 @@ def main():
     inputs = {d: c["inp"] for d, c in zip(grid, cls)}
     new = {"vae_factor": {}, "vae_spec": {}}
 
-    # VAE factor model, one fit per date
+    # VAE factor model, one fit per date (saved at once; reused if present)
     t1 = time.time()
+    fpath = out / "cov" / "vae_factor.npz"
     chars = RS.ipca_characteristics(ds, ret)
     sec_codes, sec_names = pd.factorize(pd.Series(sectors).reindex(ret.columns).fillna("Unknown"))
     col = {c: j for j, c in enumerate(ret.columns)}
-    for k, d in enumerate(grid):
-        inp = inputs[d]
-        j = np.array([col[c] for c in inp.cols])
-        p = pos_of[d]
-        days = np.arange(p - len(inp.R) + 1, p + 1)
-        Z = np.stack([RK.instruments(chars[:, q - 1][:, j].T, sec_codes[j], len(sec_names)) for q in days])
-        Z_now = RK.instruments(chars[:, p][:, j].T, sec_codes[j], len(sec_names))
-        new["vae_factor"][d] = (list(inp.cols), HOLD * vae_factor_cov(inp.R, Z, Z_now, steps=60 if args.smoke
-                                                                       else 400, seed=k, device=device))
-        if k % 50 == 0:
-            log.info("vae_factor %d/%d dates, %.0fs", k, len(grid), time.time() - t1)
+    if fpath.exists():
+        c = RS.load_covs(fpath)
+        new["vae_factor"] = {d: (list(c[d].columns), c[d].to_numpy()) for d in grid}
+    def factor_jobs():
+        for k, d in enumerate(grid):
+            inp = inputs[d]
+            j = np.array([col[c] for c in inp.cols])
+            p = pos_of[d]
+            days = np.arange(p - len(inp.R) + 1, p + 1)
+            Z = np.stack([RK.instruments(chars[:, q - 1][:, j].T, sec_codes[j], len(sec_names)) for q in days])
+            Z_now = RK.instruments(chars[:, p][:, j].T, sec_codes[j], len(sec_names))
+            yield inp.R, Z, Z_now, (60 if args.smoke else 400), k
+    if not fpath.exists():
+        covs_f = Parallel(n_jobs=18, batch_size=1)(delayed(factor_cpu)(*a) for a in factor_jobs())
+        new["vae_factor"] = {d: (list(inputs[d].cols), HOLD * S) for d, S in zip(grid, covs_f)}
+        log.info("vae_factor %d dates in %.0fs (CPU, 18 processes)", len(grid), time.time() - t1)
 
+    if not fpath.exists():
+        RS.save_covs(new["vae_factor"], grid, fpath)
     # conditional VAE spectral denoiser, yearly retrains
     preds, fit_log = vae_spec_corrections(ret, grid, inputs, device, 30 if args.smoke else args.steps,
                                           (0,) if args.smoke else (0, 1, 2))

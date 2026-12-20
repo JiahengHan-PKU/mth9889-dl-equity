@@ -34,7 +34,22 @@ def _task(ncfg: dict, tcfg: dict, cols, train_days, pred_days, val_days, seed):
     _DATA.set_columns(np.asarray(cols))
     nc = NetConfig(**ncfg)
     nc.n_features = len(cols)
-    return fit_predict(_DATA, nc, TrainConfig(**tcfg), train_days, pred_days, val_days, seed)
+    if not tcfg.get("target_file"):
+        return fit_predict(_DATA, nc, TrainConfig(**tcfg), train_days, pred_days, val_days, seed)
+    import torch
+    y_old = _DATA.y_z
+    _DATA.y_z = torch.as_tensor(np.load(tcfg["target_file"]), device=y_old.device)
+    try:
+        return fit_predict(_DATA, nc, TrainConfig(**tcfg), train_days, pred_days, val_days, seed)
+    finally:
+        _DATA.y_z = y_old
+
+
+def _fold_tcfg(tcfg, year: int) -> dict:
+    t = asdict(tcfg)
+    if t.get("target_file"):
+        t["target_file"] = t["target_file"].format(year=year)
+    return t
 
 
 def make_pool(workers: int = 12, need_adj: bool = False) -> ProcessPoolExecutor:
@@ -57,7 +72,7 @@ def walk_forward_dl(pool, panel, ncfg, tcfg, folds, cols_by_year: Dict[int, np.n
     jobs = {}
     for k, f in enumerate(folds):
         for s in seeds:
-            jobs[(k, s)] = pool.submit(_task, asdict(ncfg), asdict(tcfg), cols_by_year[f.year], f.train,
+            jobs[(k, s)] = pool.submit(_task, asdict(ncfg), _fold_tcfg(tcfg, f.year), cols_by_year[f.year], f.train,
                                             f.test, None, s)
     out = np.full((T, N), np.nan, dtype=np.float32)
     n_par = None
@@ -76,7 +91,7 @@ def evaluate_trial(pool, ncfg, tcfg, tune_folds, cols_by_year, seeds=(0, 1)):
     jobs = []
     for f in tune_folds:
         for s in seeds:
-            jobs.append(pool.submit(_task, asdict(ncfg), asdict(tcfg), cols_by_year[f.year], f.train, None,
+            jobs.append(pool.submit(_task, asdict(ncfg), _fold_tcfg(tcfg, f.year), cols_by_year[f.year], f.train, None,
                                     f.val, s))
     curves = [np.nanmean(j.result()["val_ic"], axis=1) for j in jobs]        # [epochs] each
     curve = np.mean(curves, 0)

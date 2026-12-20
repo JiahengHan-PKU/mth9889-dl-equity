@@ -86,6 +86,8 @@ def main():
     ap.add_argument("--train-years", type=int, default=5, help="dev refit window in years (50 = expanding)")
     ap.add_argument("--refit-months", type=int, default=12)
     ap.add_argument("--extra", default="", help="extra feature groups added to every year's set, e.g. interact,cluster")
+    ap.add_argument("--target-file", default="", help="training-label override with '{year}', e.g. boost/resid_dev_{year}.npy")
+    ap.add_argument("--bootstrap", action="store_true", help="bagging: moving-block bootstrap of the training days per seed")
     args = ap.parse_args()
     if args.extra:
         os.environ["EQDL_EXTRA"] = args.extra                 # read by build_alpha_panel, also in the workers
@@ -112,6 +114,10 @@ def main():
     if args.base:
         b = json.load(open(OUT / f"{args.base}.json"))
         base_n, base_t = NetConfig(**b["net"]), TrainConfig(**b["train"])
+    if args.target_file:
+        base_t = replace(base_t, target_file=str(OUT / args.target_file))
+    if args.bootstrap:
+        base_t = replace(base_t, bootstrap=True)
     for cand in args.candidates:
         t0 = time.time()
         name = f"{args.stage}_{cand}_{args.set}{args.tag}"
@@ -124,7 +130,7 @@ def main():
             # stage T: out-of-sample scores of the frozen base on the tuning years (for blend weights)
             nc, tc, best_val = base_n, base_t, float("nan")
             study = type("S", (), {"trials": []})()
-            name = f"T_{args.base}"
+            name = f"T_{args.base}{args.tag}"
         elif args.stage == "P":
             # stage P: placebo, the frozen base trained on labels permuted within each day (candidate = seed)
             nc, tc, best_val = base_n, replace(base_t, placebo_seed=int(cand)), float("nan")
@@ -139,6 +145,8 @@ def main():
             fn = frozen_space
             if cand in ("gat", "csattn", "gcn"):
                 nc, tc = replace(base_n, relation=cand), replace(base_t, epochs=10)
+            elif cand == "fattn":
+                nc, tc = replace(base_n, feat_attn=True), replace(base_t, epochs=10)
             elif cand in ("adv", "aug"):
                 nc, tc = base_n, replace(base_t, epochs=10)
                 fn = adv_space if cand == "adv" else aug_space

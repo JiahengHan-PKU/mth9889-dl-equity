@@ -11,6 +11,7 @@ by Hao's factor family) and ``figures/overnight/fig_feature_importance``.
 
     python feature_importance.py
 """
+import argparse
 import json
 from dataclasses import asdict, replace
 
@@ -32,12 +33,18 @@ SEEDS = range(5)
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models", nargs="*", default=None, help="label=base_json pairs (default: the adopted MLPs)")
+    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--tag", default="", help="suffix of the output files; no figure when set")
+    args = ap.parse_args()
+    models = dict(m.split("=") for m in args.models) if args.models else MODELS
     p = build_alpha_panel()
     cols = cols_by_year(RES / "factors" / "sets.json", "S2", p.names)
     folds = annual_folds(p.dates, DEV[0], DEV[1], train_years=8)
-    pool = make_pool(16)
+    pool = make_pool(args.workers)
     rows = []
-    for label, base in MODELS.items():
+    for label, base in models.items():
         b = json.load(open(RES / "dl" / f"{base}.json"))
         nc, tc = NetConfig(**b["net"]), replace(TrainConfig(**b["train"]), importance=True)
         jobs = [(f, s, pool.submit(_task, asdict(nc), asdict(tc), cols[f.year], f.train, f.test, None, s))
@@ -47,28 +54,32 @@ def main():
             for k, c in enumerate(cols[f.year]):
                 rows.append({"model": label, "year": f.year, "seed": s, "feature": p.names[c],
                              "family": p.source[c], "days": len(f.test), "ic_base": imp["ic_base"],
-                             "ic_drop": imp["ic_base"] - imp["ic_perm"][k], "grad": imp["grad"][k]})
+                             "ic_drop": imp["ic_base"] - imp["ic_perm"][k], "grad": imp["grad"][k],
+                             "attn": np.nan if imp.get("attn") is None else imp["attn"][k] / imp["attn"].sum()})
         print(label, "done", flush=True)
     pool.shutdown()
     df = pd.DataFrame(rows)
-    df.to_parquet(RES / "diagnostics" / "feature_importance_raw.parquet")
+    df.to_parquet(RES / "diagnostics" / f"feature_importance_raw{args.tag}.parquet")
     per_year = df.groupby(["model", "feature", "family", "year"]).agg(ic_drop=("ic_drop", "mean"),
-                                                                       grad=("grad", "mean"), days=("days", "first"))
+                                                                       grad=("grad", "mean"), attn=("attn", "mean"),
+                                                                       days=("days", "first"))
     per_year = per_year.reset_index()
     agg = per_year.groupby(["model", "feature", "family"]).apply(
         lambda g: pd.Series({"ic_drop": np.average(g.ic_drop, weights=g.days),
                              "ic_drop_total": (g.ic_drop * g.days).sum() / sum(len(f.test) for f in folds),
-                             "grad": np.average(g.grad, weights=g.days), "years_used": len(g)}),
+                             "grad": np.average(g.grad, weights=g.days),
+                             "attn": np.average(g.attn, weights=g.days), "years_used": len(g)}),
         include_groups=False).reset_index()
     agg = agg.sort_values(["model", "ic_drop_total"], ascending=[True, False])
-    agg.to_csv(RES / "diagnostics" / "feature_importance.csv", index=False)
+    agg.to_csv(RES / "diagnostics" / f"feature_importance{args.tag}.csv", index=False)
     fam = agg.groupby(["model", "family"])[["ic_drop_total"]].sum().reset_index().sort_values(
         ["model", "ic_drop_total"], ascending=[True, False])
-    fam.to_csv(RES / "diagnostics" / "feature_importance_family.csv", index=False)
-    for m in MODELS:
+    fam.to_csv(RES / "diagnostics" / f"feature_importance_family{args.tag}.csv", index=False)
+    for m in models:
         print(agg[agg.model == m].head(15).round(4).to_string(index=False))
         print(fam[fam.model == m].head(10).round(4).to_string(index=False))
-    plot(agg, fam)
+    if not args.tag:
+        plot(agg, fam)
 
 
 def plot(agg, fam):

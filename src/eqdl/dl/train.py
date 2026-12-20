@@ -27,6 +27,8 @@ class TrainConfig:
     adv_eps: float = 0.0             # FGSM: also train on x + eps * sign(grad_x loss) (Goodfellow et al. 2015)
     noise_std: float = 0.0           # augmentation: Gaussian jitter on features and sequence channels
     placebo_seed: int = -1           # >= 0: labels permuted within each training day (fixed across epochs)
+    target_file: str = ""            # training label override ([T, N] npy, '{year}' filled per fold): boosting
+    bootstrap: bool = False          # bagging: train on a moving-block bootstrap of the training days (21-day blocks)
     importance: bool = False         # also return permutation importance and mean |gradient| on the prediction days
 
 
@@ -59,7 +61,30 @@ def mse_loss(s, y, m):
     return (((s - y) ** 2) * mf).sum() / mf.sum().clamp(min=1)
 
 
-LOSSES = {"ic": ic_loss, "wpcc": wpcc_loss, "mse": mse_loss}
+def _top_decile(y, m):
+    """1 for stocks in the top decile of the day's label among valid stocks, else 0 (10% positives)."""
+    yv = torch.where(m, y, torch.full_like(y, -1e9))
+    k = (m.sum(-1, keepdim=True).float() * 0.1).ceil().clamp(min=1).long()
+    thr = yv.sort(-1, descending=True).values.gather(-1, k - 1)
+    return ((yv >= thr) & m).float()
+
+
+def _bce(s, y, m, pos_weight=1.0, gamma=0.0):
+    """Directional classification of the top decile with the score as logit: plain BCE, class-weighted BCE
+    (pos_weight = 9 balances the 1:9 classes) or focal loss (Lin et al. 2017, gamma = 2)."""
+    t, mf = _top_decile(y, m), m.float()
+    p = torch.sigmoid(s)
+    ce = -(pos_weight * t * torch.log(p.clamp(min=1e-6)) + (1 - t) * torch.log((1 - p).clamp(min=1e-6)))
+    if gamma > 0:
+        pt = torch.where(t > 0, p, 1 - p)
+        ce = ce * (1 - pt) ** gamma
+    return (ce * mf).sum() / mf.sum().clamp(min=1)
+
+
+LOSSES = {"ic": ic_loss, "wpcc": wpcc_loss, "mse": mse_loss,
+          "cls": lambda s, y, m: _bce(s, y, m),
+          "clsw": lambda s, y, m: _bce(s, y, m, pos_weight=9.0),
+          "focal": lambda s, y, m: _bce(s, y, m, gamma=2.0)}
 
 
 def _scores(model, data: DayData, days: torch.Tensor, seq_len: int, chunk: int = 64) -> torch.Tensor:
@@ -95,6 +120,9 @@ def _importance(model, data: DayData, days: torch.Tensor, seed: int) -> Dict[str
     x, seq, m, _, _, _, adj = data.batch(days, 0)
     with torch.no_grad():
         base = _rank_ic_days(model(x, seq, m, adj)["score"].float(), data, days).nanmean().item()
+        attn = getattr(model.feat, "last_attn", None) if hasattr(model, "feat") else None
+        if attn is not None:
+            attn = ((attn.float() * m[..., None]).sum((0, 1)) / m.sum()).cpu().numpy()
     g = torch.Generator(device=x.device)
     g.manual_seed(seed)
     perm = torch.where(m, torch.rand(m.shape, device=x.device, generator=g), torch.full(m.shape, 2.0,
@@ -106,10 +134,10 @@ def _importance(model, data: DayData, days: torch.Tensor, seed: int) -> Dict[str
             xp[..., j] = torch.gather(x[..., j], 1, perm)
             ic[j] = _rank_ic_days(model(xp, seq, m, adj)["score"].float(), data, days).nanmean().item()
     xg = x.clone().requires_grad_(True)
-    s = model(xg, seq, m, adj)["score"]
+    s = model.head(model.embed(xg, seq, m)).squeeze(-1)      # raw score before CSNorm (CSNorm sums to zero)
     gx, = torch.autograd.grad((s * m).sum(), xg)
     grad = (gx.abs() * m[..., None]).sum((0, 1)) / m.sum()
-    return {"ic_base": base, "ic_perm": ic, "grad": grad.detach().cpu().numpy()}
+    return {"ic_base": base, "ic_perm": ic, "grad": grad.detach().cpu().numpy(), "attn": attn}
 
 
 def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: np.ndarray,
@@ -132,6 +160,11 @@ def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: n
     # keep only days with a usable cross-section (early days of an expanding window have no universe yet)
     n_lab = (data.has_y[tr[:, None], data.idx[tr]] & data.valid[tr]).sum(1)
     tr = tr[n_lab >= 20]
+    if tcfg.bootstrap:
+        rng = np.random.default_rng(10_000 + seed)
+        L = 21
+        starts = rng.integers(0, max(1, len(tr) - L + 1), size=int(np.ceil(len(tr) / L)))
+        tr = tr[torch.as_tensor(np.concatenate([np.arange(a, a + L) for a in starts])[:len(tr)], device=dev)]
     steps = max(1, len(tr) // tcfg.batch_days)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=tcfg.lr, total_steps=steps * tcfg.epochs,
                                                 pct_start=0.1)

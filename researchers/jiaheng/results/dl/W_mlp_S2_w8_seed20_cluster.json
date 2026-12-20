@@ -1,0 +1,35 @@
+{
+ "net": {
+  "encoder": "mlp",
+  "n_features": 21,
+  "seq_channels": 3,
+  "seq_len": 30,
+  "hidden": 32,
+  "layers": 2,
+  "dropout": 0.2617269771563912,
+  "heads": 4,
+  "use_features": true,
+  "relation": "none",
+  "aux_vol": false,
+  "ode_steps": 4,
+  "fvae": false,
+  "fvae_factors": 8,
+  "fvae_portfolios": 32
+ },
+ "train": {
+  "lr": 0.002365353223367779,
+  "weight_decay": 0.006014421555316503,
+  "epochs": 4,
+  "batch_days": 32,
+  "loss": "ic",
+  "aux_weight": 0.0,
+  "grad_clip": 1.0,
+  "adv_eps": 0.0,
+  "noise_std": 0.0,
+  "placebo_seed": -1,
+  "importance": false
+ },
+ "tune_value": NaN,
+ "n_params": 2337,
+ "trials": 0
+}

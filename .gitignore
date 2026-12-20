@@ -48,3 +48,7 @@ researchers/jiaheng/results/signals/
 researchers/jiaheng/results/pnl/*.pkl
 researchers/jiaheng/results/pnl/*.parquet
 researchers/jiaheng/results/monetisation/*.parquet
+researchers/jiaheng/results/tcost/inputs.npz
+researchers/jiaheng/results/dl/boost/*.npy
+researchers/jiaheng/results/risk/budget600/gmv_weights.parquet
+researchers/jiaheng/results/monetisation/daily/

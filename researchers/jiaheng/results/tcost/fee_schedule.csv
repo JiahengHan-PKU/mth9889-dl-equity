@@ -1,0 +1,28 @@
+fee,effective_date,rate,unit,max_per_trade,source_url
+SEC_Section31,2002-04-01,30.10,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2002/03/06/02-5324/order-making-fiscal-2002-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2003-03-22,25.20,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2003/03/06/03-5282/order-making-fiscal-2003-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2003-04-01,46.80,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2003/03/06/03-5282/order-making-fiscal-2003-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2004-02-22,39.00,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2004/03/04/04-4802/order-making-fiscal-2004-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2004-04-01,23.40,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2004/03/04/04-4802/order-making-fiscal-2004-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2005-01-07,32.90,USD per USD 1 million of covered sales,,https://www.sec.gov/news/press/2004-167.htm
+SEC_Section31,2005-04-01,41.80,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2005/03/04/05-4214/order-making-fiscal-2005-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2005-12-22,30.70,USD per USD 1 million of covered sales,,https://www.sec.gov/news/press/2005-163.htm
+SEC_Section31,2007-03-17,15.30,USD per USD 1 million of covered sales,,https://www.sec.gov/news/press/2007/2007-27.htm
+SEC_Section31,2008-01-25,11.00,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2008/03/06/E8-4335/order-making-fiscal-2008-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2008-04-01,5.60,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2008/03/06/E8-4335/order-making-fiscal-2008-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and-c-of
+SEC_Section31,2009-04-10,25.70,USD per USD 1 million of covered sales,,https://www.sec.gov/news/press/2009/2009-56.htm
+SEC_Section31,2010-01-15,12.70,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2010/03/04/2010-4530/order-making-fiscal-year-2010-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and
+SEC_Section31,2010-04-01,16.90,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2010/03/04/2010-4530/order-making-fiscal-year-2010-mid-year-adjustment-to-the-fee-rates-applicable-under-sections-31b-and
+SEC_Section31,2011-01-21,19.20,USD per USD 1 million of covered sales,,https://www.sec.gov/news/press/2010/2010-255.htm
+SEC_Section31,2012-02-21,18.00,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2012/01/25/2012-1522/order-making-fiscal-year-2012-annual-adjustments-to-transaction-fee-rates
+SEC_Section31,2012-04-01,22.40,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2012/03/07/2012-5453/order-making-fiscal-year-2012-mid-year-adjustments-to-transaction-fee-rates
+SEC_Section31,2013-05-25,17.40,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2013/05/01/2013-10194/order-making-fiscal-year-2013-annual-adjustments-to-transaction-fee-rates
+SEC_Section31,2014-03-18,22.10,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2014/02/19/2014-03575/order-making-fiscal-year-2014-annual-adjustments-to-transaction-fee-rates
+SEC_Section31,2015-02-14,18.40,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2015/01/21/2015-00858/order-making-fiscal-year-2015-annual-adjustments-to-transaction-fee-rates
+SEC_Section31,2016-02-16,21.80,USD per USD 1 million of covered sales,,https://www.federalregister.gov/documents/2016/01/12/2016-00406/order-making-fiscal-year-2016-annual-adjustments-to-transaction-fee-rates
+FINRA_TAF,2002-10-01,0.00005,USD per share sold,5.00,https://www.finra.org/rules-guidance/notices/02-75
+FINRA_TAF,2003-09-01,0.0001,USD per share sold,10.00,https://www.finra.org/rules-guidance/notices/03-43
+FINRA_TAF,2004-11-01,0.000075,USD per share sold,3.75,https://www.finra.org/rules-guidance/notices/04-84
+FINRA_TAF,2011-07-01,0.000090,USD per share sold,4.50,https://www.finra.org/rules-guidance/notices/11-27
+FINRA_TAF,2012-03-01,0.000095,USD per share sold,4.75,https://www.finra.org/rules-guidance/notices/12-06
+FINRA_TAF,2012-07-01,0.000119,USD per share sold,5.95,https://www.finra.org/rules-guidance/notices/12-31

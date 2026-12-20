@@ -20,7 +20,7 @@ from eqdl.data import build_dataset
 from eqdl.paths import JIAHENG_DIR
 
 RES = JIAHENG_DIR / "results"
-NAMES = ["dl_ens_w8", "v2_ridge_rfridge_w8", "rfridge_w8", "ridge_w8", "mlp_w8", "cnn_tf_w8", "lgbm_w8",
+NAMES = ["dl_bag_w8", "dl_ens_w8", "v2_ridge_rfridge_w8", "rfridge_w8", "ridge_w8", "mlp_w8", "cnn_tf_w8", "lgbm_w8",
          "h1_rfridge", "h3_rfridge", "h5_rfridge", "h10_rfridge", "h20_rfridge"]
 HALF_LIVES = [0, 1, 2, 3, 5, 10]
 HOLDS = [1, 3, 5, 10, 20]

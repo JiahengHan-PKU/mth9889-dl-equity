@@ -20,7 +20,9 @@ RES = JIAHENG_DIR / "results"
 SIG = RES / "signals"
 # name -> list of (score id, weight); the blend weights were chosen on the tuning years 2003-2005
 SIGNALS = {
-    # adopted deep alpha (Dec 20): small MLP and MLP-1024, 20 seeds each, equal weights chosen on the tuning years
+    # adopted deep alpha (Dec 20, 10:35): small MLP bagged over 20 moving-block bootstraps of the training days
+    "dl_bag_w8": [("W_mlp_S2_w8_bag20", 1.0)],
+    # previous deep alpha (Dec 20): small MLP and MLP-1024, 20 seeds each, equal weights chosen on the tuning years
     "dl_ens_w8": [("W_mlp_S2_w8_seed20", 0.5), ("W_mlp_S2_w8_h1024_seed20", 0.5)],
     "v2_ridge_rfridge_w8": [("bench_ridge_S2_w8", 0.25), ("bench_rfridge_S2_w8", 0.75)],
     "ridge_w8": [("bench_ridge_S2_w8", 1.0)],
@@ -29,8 +31,9 @@ SIGNALS = {
     "cnn_tf_w8": [("W_cnn_tf_S2_w8", 1.0)],
     "lgbm_w8": [("bench_lgbm_S2_w8", 1.0)],
 }
-LABELS = {"dl_ens_w8": "Deep ensemble (adopted)", "mlp_w8": "MLP", "cnn_tf_w8": "CNN+TF",
+LABELS = {"dl_bag_w8": "Bagged MLP (adopted)", "dl_ens_w8": "Deep ensemble", "mlp_w8": "MLP", "cnn_tf_w8": "CNN+TF",
           "v2_ridge_rfridge_w8": "Ridge + RF ridge (reference)"}
+LABELS.pop("mlp_w8")
 RENORM = {"dl_ens_w8"}                     # blends re-standardised within the day after weighting
 
 

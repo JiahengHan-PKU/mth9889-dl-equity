@@ -47,6 +47,7 @@ class NetConfig:
     fvae: bool = False                    # FactorVAE head (Duan et al. 2022) instead of the linear score head
     fvae_factors: int = 8
     fvae_portfolios: int = 32
+    feat_attn: bool = False               # feature branch as an FT-Transformer layer (one token per feature)
 
 
 class FeatureMLP(nn.Module):
@@ -60,6 +61,33 @@ class FeatureMLP(nn.Module):
 
     def forward(self, x):
         return self.net(x)
+
+
+class FeatureAttention(nn.Module):
+    """Feature tokens (Gorishniy et al. 2021, FT-Transformer): token_j = x_j w_j + b_j, a CLS token, one pre-LN
+    attention block over the tokens, the CLS output mapped to ``hidden``. The CLS-to-feature attention of the last
+    forward pass (averaged over heads) is kept in ``last_attn`` [..., F] for importance analysis."""
+    def __init__(self, f_in: int, hidden: int, dropout: float, d: int = 16, heads: int = 2):
+        super().__init__()
+        self.w = nn.Parameter(torch.randn(f_in, d) / math.sqrt(d))
+        self.b = nn.Parameter(torch.zeros(f_in, d))
+        self.cls = nn.Parameter(torch.zeros(1, 1, d))
+        self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.att = nn.MultiheadAttention(d, heads, dropout=dropout, batch_first=True)
+        self.ff = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Dropout(dropout), nn.Linear(2 * d, d))
+        self.out = nn.Sequential(nn.Linear(d, hidden), nn.GELU(), nn.Dropout(dropout))
+        self.last_attn = None
+
+    def forward(self, x):                              # x [B, N, F]
+        B, N, Fn = x.shape
+        t = x.reshape(B * N, Fn, 1) * self.w + self.b
+        t = torch.cat([self.cls.expand(B * N, -1, -1), t], 1)
+        h = self.ln1(t)
+        a, w = self.att(h, h, h, need_weights=True, average_attn_weights=True)
+        t = t + a
+        t = t + self.ff(self.ln2(t))
+        self.last_attn = w[:, 0, 1:].detach().view(B, N, Fn)
+        return self.out(t[:, 0]).view(B, N, -1)
 
 
 class CausalConv(nn.Module):
@@ -254,7 +282,8 @@ class AlphaNet(nn.Module):
         H, enc = cfg.hidden, cfg.encoder
         d = 0
         if enc == "mlp" or cfg.use_features:
-            self.feat = FeatureMLP(cfg.n_features, H, max(cfg.layers, 1), cfg.dropout)
+            self.feat = (FeatureAttention(cfg.n_features, H, cfg.dropout) if cfg.feat_attn else
+                         FeatureMLP(cfg.n_features, H, max(cfg.layers, 1), cfg.dropout))
             d += H
         if enc != "mlp":
             C = cfg.seq_channels

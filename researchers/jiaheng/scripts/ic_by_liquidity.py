@@ -17,7 +17,7 @@ from eqdl.paths import JIAHENG_DIR
 from eqdl.stats import bootstrap_test
 
 RES = JIAHENG_DIR / "results"
-NAMES = {"dl_ens_w8": "Deep ensemble", "v2_ridge_rfridge_w8": "v2", "rfridge_w8": "RF ridge", "ridge_w8": "Ridge", "mlp_w8": "MLP",
+NAMES = {"dl_bag_w8": "Bagged MLP", "dl_ens_w8": "Deep ensemble", "v2_ridge_rfridge_w8": "v2", "rfridge_w8": "RF ridge", "ridge_w8": "Ridge", "mlp_w8": "MLP",
          "cnn_tf_w8": "CNN+TF", "lgbm_w8": "LightGBM"}
 
 
