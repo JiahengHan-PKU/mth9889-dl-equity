@@ -235,7 +235,7 @@ variance (p < 0.001) but none beats NLS (E2E closest, -3.2%, p = 0.08). Every es
 
 ## Open issues
 
-- S2 has only 3 factors in 2015. A minimum set size or carrying the previous year's set forward would be safer.
+- S2 has only 3 factors in 2015. Tested at 05:40: the union of each year's set with the previous year's (set `S2u2`, 47 factors in 2015) is not better, ridge 0.0252 against 0.0270 (two-sided p = 0.54), random-feature ridge 0.0278 against 0.0303 (p = 0.34), and in 2015 itself the union does worse (-0.012 and -0.017 against 0.002 and 0.004). The weak 2014-15 IC is common to both sets, not a consequence of the small set. S2 is kept.
 - Tuning folds use 4-year windows while the adopted window is 8 years, so the deep hyperparameters were not retuned
   for the longer window.
 - The ladder R0 reproduction on 2018-2020 is quoted from the run log, its result files were not kept.
