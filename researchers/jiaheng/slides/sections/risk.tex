@@ -9,7 +9,7 @@
       \begin{cbox}{Classical shrinkage}{25mm}
         \fontsize{7.8}{9.4}\selectfont
         \encq{\hat\Sigma = \delta F + (1-\delta)S,\qquad \hat\Sigma = U\,\mathrm{diag}(\tilde\lambda)\,U^\top}
-        \rrow{Instructor}{$0.8S + 0.2\,\mathrm{diag}(S)$, weekly returns}
+        \rrow{Baseline}{$0.8S + 0.2\,\mathrm{diag}(S)$, weekly returns}
         \rrow{LW}{linear, \citel{lw2004}{Ledoit and Wolf 2004}}
         \rrow{NLS}{\hl{nonlinear}, \citel{lw2020}{Ledoit and Wolf 2020}}
       \end{cbox}
@@ -45,13 +45,13 @@
 
 \begin{frame}[label=risk-res]{\chap{7}{Covariance results}}
   \vspace{-1mm}
-  \tabcap{Covariance estimators, 2006 to 2015.}{Realised volatility of the minimum-variance book, capped long only (GMV) and unconstrained (UGMV), two-sided paired $p$ against the instructor, realised over predicted variance (bias, 1 is unbiased), and net Sharpe of the chapter 8 long-short book with this covariance. Best in orange.}\vspace{1mm}
+  \tabcap{Covariance estimators, 2006 to 2015.}{Realised volatility of the minimum-variance book, capped long only (GMV) and unconstrained (UGMV), two-sided paired $p$ against the baseline, realised over predicted variance (bias, 1 is unbiased), and net Sharpe of the chapter 8 long-short book with this covariance. Best in orange.}\vspace{1mm}
   {\centering\fontsize{7.3}{8.6}\selectfont\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{0.92}
   \begin{tabular}{@{}llrrrrrr@{}}
     \toprule
     Family & Estimator & GMV vol & $p$ & UGMV vol & $p$ & Bias & Net Sharpe \\
     \midrule
-    Classical & Instructor & 18.19\% & & 14.14\% & & 2.44 & \\
+    Classical & Baseline & 18.19\% & & 14.14\% & & 2.44 & \\
      & Sample & 17.73\% & 0.008 & 14.22\% & 0.86 & 1.13 & 1.01 \\
      & Ledoit--Wolf & 17.73\% & 0.008 & 12.91\% & 0.042 & 1.18 & 1.00 \\
      & Nonlinear shrinkage & 17.72\% & 0.003 & 12.38\% & 0.016 & 1.13 & 1.01 \\
@@ -72,7 +72,7 @@
   \vspace{2mm}
   {\fontsize{8.4}{10.2}\selectfont
   \begin{itemize}\setlength{\itemsep}{0.6mm}
-    \item The instructor \hl{underpredicts risk 2.4 times}. All estimators beat it on GMV, but \hl{no deep one beats NLS} ($p \ge 0.11$).
+    \item The baseline \hl{underpredicts risk 2.4 times}. All estimators beat it on GMV, but \hl{no deep one beats NLS} ($p \ge 0.11$).
     \item In the long-short book all give a net Sharpe of 0.95 to 1.05, so the \hl{choice hardly matters} and the book keeps its FF5 factor model.
   \end{itemize}}
 \end{frame}
