@@ -31,13 +31,21 @@ def cols_by_year(set_name, names):
 
 
 def rf_ridge(Xtr, ytr, Xte, width, lam, seed=0):
-    """Random-feature ridge (Kelly, Malamud and Zhou): ridge on ``width`` random Fourier features of the inputs."""
+    """Random-feature ridge (Kelly, Malamud and Zhou): ridge on ``width`` random Fourier features of the inputs.
+    The Gram matrix is accumulated in float32 on the GPU and solved in float64."""
     g = torch.Generator(device="cuda").manual_seed(seed)
     W = torch.randn(Xtr.shape[1], width // 2, device="cuda", generator=g) / np.sqrt(Xtr.shape[1])
     def phi(X):
         Z = torch.as_tensor(X, device="cuda", dtype=torch.float32) @ W
-        return torch.cat([torch.cos(Z), torch.sin(Z)], 1).cpu().numpy()
-    return ridge_fit_predict(phi(Xtr), ytr, phi(Xte), lam)
+        return torch.cat([torch.cos(Z), torch.sin(Z)], 1)
+    A = phi(Xtr)
+    mu = A.mean(0)
+    A -= mu
+    b = torch.as_tensor(ytr, device="cuda", dtype=torch.float32)
+    G = (A.T @ A).double() + lam * len(A) * torch.eye(width, device="cuda", dtype=torch.float64)
+    w = torch.linalg.solve(G, (A.T @ (b - b.mean())).double()).float()
+    del A
+    return ((phi(Xte) - mu) @ w).cpu().numpy()
 
 
 def lgb_fit(Xtr, ytr, Xte, leaves, rounds, seed=0):
