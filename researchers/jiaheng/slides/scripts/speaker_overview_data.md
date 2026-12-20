@@ -18,7 +18,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 
 > Our goal is a **market-neutral** strategy on the 100 largest US stocks, and we judge it by one number: its Sharpe ratio **net of all trading costs**. That means the bid-ask spread, regulatory fees, commission, the cost of borrowing stock to short it, and market impact.
 >
-> Deep learning enters in three places, the three boxes. First, the **alpha model**, which forecasts returns: we tried MLPs, recurrent networks, Transformers, graph networks and neural ODEs, and ensembles of them. Second, the **covariance matrix**, which measures risk: we compared deep factor, diffusion and VAE estimators with classical shrinkage. Third, **trading**: a cost-aware optimiser that trades one day after the signal.
+> Deep learning enters in three places, as shown in the three boxes on the slide. First, the **alpha model**, which forecasts returns: we tried MLPs, recurrent networks, Transformers, graph networks and neural ODEs, and ensembles of them. Second, the **covariance matrix**, which measures risk: we compared deep factor, diffusion and VAE estimators with classical shrinkage. Third, **trading**: a cost-aware optimiser that trades one day after the signal.
 >
 > Finally, everything is tested twice: in sample, where we make our choices, and on a **pure out-of-sample** holdout that we ran only once at the very end.
 
