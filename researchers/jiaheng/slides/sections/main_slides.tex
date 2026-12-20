@@ -202,6 +202,27 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}[label=repaired]{\chap{3}{The baseline before and after the corrections}}
+  \vspace{-3mm}\centering
+  \includegraphics[width=140mm]{figures/fig_repair.pdf}\par\vspace{0.5mm}
+  \parbox{140mm}{\raggedright\figcap{Baseline before and after the corrections, 2006 to 2015.}{(a) One-year rolling mean of the rank IC between the model score and the next-period FF5 residual return, weekly for the baseline and daily after the corrections. (b) Net growth of one dollar for the long-only max Sharpe book. Brackets are 95\% stationary block bootstrap intervals.}}
+  \vspace{3mm}
+  \begin{columns}[T,totalwidth=142mm]
+    \begin{column}{142mm}
+      \fontsize{9.2}{11}\selectfont
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \item After the corrections the forecast is \hl{predictive}: IC 0.014 with $p = 0.003$, against $-0.003$ before.
+          \begin{itemize}
+            \item It does not beat the market yet, but a stronger forecast can now turn into profit.
+          \end{itemize}
+        \item The baseline's higher growth comes from its hindsight universe and market beta, not from skill.
+        \item Features, deep alpha models and the optimiser are now \hl{A/B tested} inside this framework.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\toapp{ladder}{Ladder}}
+\end{frame}
+
 % Layout 2: one-line claim, two figures side by side
 \begin{frame}[label=alpha]{\todo{Q-style title, e.g. Which deep encoder forecasts best?}}
   \vspace{-2mm}
