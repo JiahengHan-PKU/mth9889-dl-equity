@@ -36,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="*", default=None, help="label=base_json pairs (default: the adopted MLPs)")
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--seeds", type=int, default=len(SEEDS), help="number of seeds per fold")
     ap.add_argument("--tag", default="", help="suffix of the output files; no figure when set")
     args = ap.parse_args()
     models = dict(m.split("=") for m in args.models) if args.models else MODELS
@@ -48,7 +49,7 @@ def main():
         b = json.load(open(RES / "dl" / f"{base}.json"))
         nc, tc = NetConfig(**b["net"]), replace(TrainConfig(**b["train"]), importance=True)
         jobs = [(f, s, pool.submit(_task, asdict(nc), asdict(tc), cols[f.year], f.train, f.test, None, s))
-                for f in folds for s in SEEDS]
+                for f in folds for s in range(args.seeds)]
         for f, s, j in jobs:
             imp = j.result()["importance"]
             for k, c in enumerate(cols[f.year]):

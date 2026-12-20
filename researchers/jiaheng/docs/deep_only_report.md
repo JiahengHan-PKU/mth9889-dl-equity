@@ -212,6 +212,21 @@ to 0.47). The development result (net Sharpe 1.00) therefore does not carry over
 factors decays over 2016-2020, which the shrinking factor selection already announced at the end of the
 development period.
 
+## Overfitting risks and mitigation
+
+The main risk is selection on the development period. Dozens of alpha variants, ten covariance estimators and
+a grid of book designs were compared on 2006-2015, so the best development numbers are biased upward. We limited this
+in five ways. Hyperparameters of the networks and of the optimiser (κ, smoothing half-life) were tuned on 2003-2005
+only and never retuned. Every adoption needed a one-sided paired block-bootstrap test against the incumbent, and ties
+went to the simpler model, which is why the det covariance and the small bagged MLP were kept over larger models.
+Label-permutation placebos (101 runs for the bagged MLP, 201 for ridge) give a null IC near zero with a maximum of
+0.015, far below the real 0.028, so the networks do not fit noise in the label. Bagging twenty small networks of
+2,273 parameters each, with dropout and an epoch count fixed on 2003-2005, reduces the variance that made single encoders trail random
+features. The holdout was touched once, after the design was frozen, and the only choice made there (the fallback
+when S2 is empty) was fixed before results were read. The holdout shows that these controls bound selection bias but
+not regime change: the IC fell from 0.028 to 0.011 and the long-short book lost money, consistent with the decay of
+published predictors documented by McLean and Pontiff (2016).
+
 ## Reference: simple models
 
 Ridge (0.0270) and random-feature ridge (0.0303) on the same factors and window remain strong references. The
