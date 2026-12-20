@@ -193,8 +193,9 @@ captures, so it gets zero weight on top of v2.
 *Figure `fig_sim_capacity`. Simulated test rank IC against the number of training years (log scale) for ridge,
 random-feature ridge (4096 features) and two-layer MLPs of width 64 and 512, when the true score is (a) linear,
 (b) half linear and half nonlinear, (c) purely nonlinear. 100 stocks a day, 40 features, oracle IC about 0.047
-(dotted). Mean of five repetitions with standard errors, each scored on 10 fresh years. The vertical line marks the
-8-year window used on the real data.*
+(grey dotted). MLP curves are single networks, except the black dotted curve in (b), the average of 5 seeds of
+the width-512 MLP. Mean of five repetitions with standard errors, each scored on 10 fresh years. The vertical line
+marks the 8-year window used on the real data.*
 
 *Figure `fig_sim_snr`. Simulated test IC as a percentage of the oracle IC against training years, half nonlinear
 truth, at oracle IC 0.05 (a, five repetitions), 0.10 (b) and 0.20 (c, three repetitions each). Error bars are

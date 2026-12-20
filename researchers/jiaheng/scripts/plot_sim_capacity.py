@@ -27,6 +27,13 @@ def main():
             mk, ls = STYLE[m]
             ax.errorbar(mu.index, mu * 100, yerr=se * 100, marker=mk, ms=3, lw=1, ls=ls, capsize=1.5,
                         color=CYCLE[k], label=lab)
+        f5 = sorted((JIAHENG_DIR / "results" / "diagnostics").glob("sim_seeds5_rep*.csv"))
+        if rho == 0.5 and f5:
+            e = pd.concat(pd.read_csv(f) for f in f5)
+            g = e[e.model == "mlp_512"].groupby("years").test_ic
+            mu, se = g.mean(), g.std() / np.sqrt(g.count())
+            ax.errorbar(mu.index, mu * 100, yerr=se * 100, marker="v", ms=3, lw=1, ls=":", capsize=1.5,
+                        color="k", label="MLP, width 512, 5 seeds")
         ax.axvline(8, color="0.7", lw=0.6)
         ax.set_xscale("log", base=2)
         ax.set_xticks(sorted(s.years.unique()))
@@ -35,8 +42,8 @@ def main():
         ax.set_xlabel("Training years")
         ax.set_title(titles.get(rho, f"rho = {rho}"))
     axs[0].set_ylabel(r"Test rank IC ($\times 10^{-2}$)")
-    h, l = axs[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=5, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.1))
+    h, l = axs[1].get_legend_handles_labels() if len(axs) > 1 else axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=6, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.1))
     save_figure(fig, JIAHENG_DIR / "figures" / "overnight" / "fig_sim_capacity")
 
 
