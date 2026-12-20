@@ -7,7 +7,7 @@ regressed out, both scaled to unit variance. The label is y = s + noise, with th
 (s itself) has a daily Pearson IC of ``--oracle-ic`` (default 0.05, a little above the best real model).
 Models: ridge, random-feature ridge (4096 features) and MLPs of width 64 and 512, each trained on
 2 to 64 years of daily cross-sections (252 days), penalty or early stopping chosen on the last 20% of the
-training days, then scored by mean daily rank IC on 10 fresh years. Output: ``results/diagnostics/sim_capacity.csv``.
+training days, then scored by mean daily rank IC on 10 fresh years. Output: ``results/diagnostics/sim_capacity_rep{r}.csv`` (one file per repetition, run in parallel).
 
     python sim_capacity.py
 """
@@ -133,13 +133,14 @@ def main():
     ap.add_argument("--oracle-ic", type=float, default=0.05)
     ap.add_argument("--years", type=int, nargs="+", default=[2, 4, 8, 16, 32, 64])
     ap.add_argument("--rhos", type=float, nargs="+", default=[0.0, 0.5, 1.0])
-    ap.add_argument("--reps", type=int, default=5)
+    ap.add_argument("--reps", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    ap.add_argument("--out", default="sim_capacity.csv")
     args = ap.parse_args()
-    out = JIAHENG_DIR / "results" / "diagnostics" / "sim_capacity.csv"
+    out = JIAHENG_DIR / "results" / "diagnostics" / args.out
     # Pearson corr of s and s + e is 1 / sqrt(1 + sd^2); rank IC is close to Pearson for Gaussian data
     noise_sd = float(np.sqrt(1 / args.oracle_ic ** 2 - 1))
     rows = []
-    for rep, rho, years in itertools.product(range(args.reps), args.rhos, args.years):
+    for rep, rho, years in itertools.product(args.reps, args.rhos, args.years):
         t0 = time.time()
         t = teacher(1000 + rep)
         g = torch.Generator(device=DEV).manual_seed(rep * 7919 + int(rho * 100) * 31 + years)

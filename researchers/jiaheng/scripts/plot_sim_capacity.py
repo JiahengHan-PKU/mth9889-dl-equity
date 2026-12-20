@@ -11,7 +11,7 @@ STYLE = {"ridge": ("s", "-"), "rf_ridge": ("D", "-"), "mlp_64": ("o", "--"), "ml
 
 
 def main():
-    d = pd.read_csv(JIAHENG_DIR / "results" / "diagnostics" / "sim_capacity.csv")
+    d = pd.concat(pd.read_csv(f) for f in sorted((JIAHENG_DIR / "results" / "diagnostics").glob("sim_capacity_rep*.csv")))
     rhos = sorted(d.rho.unique())
     set_style()
     fig, axs = plt.subplots(1, len(rhos), figsize=(7.4, 2.7), sharey=True)

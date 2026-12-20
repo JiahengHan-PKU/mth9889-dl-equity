@@ -214,6 +214,13 @@ the trading. At 10 bps the 5-day label stays best (0.55). At 20 bps the 10-day l
 long-short book (0.19 against 0.08 for the 5-day label), a difference far inside the noise. Slower trading of the
 5-day signal is therefore a better lever than a slower label.
 
+Two facts about where the alpha sits (`scripts/ic_by_liquidity.py`, `results/diagnostics/ic_by_liquidity.csv`)
+help the cost model. Within terciles of trailing 20-day dollar volume, v2 has IC 0.026 in the least liquid third,
+0.031 in the middle and 0.035 in the most liquid third (all p <= 0.001), so the alpha is not a small-name effect and
+is largest where trading is cheapest. Demeaning the signal within sectors every day keeps most of it (0.028 against
+0.031), so a sector-neutral book loses little. The same pattern holds for ridge and the deep models, and the deep
+models are below the linear ones in every tercile.
+
 *Figure `fig_turnover`. Net Sharpe ratio of the v2 long-short quintile book, 2006-2015. (a) Without smoothing,
 against the holding period of each tranche, for four cost levels per unit of turnover. (b) Every combination of
 holding period (1 to 20 days) and EMA half-life (0 to 10 days) at 10 and 20 bps, against annual turnover. Circles
