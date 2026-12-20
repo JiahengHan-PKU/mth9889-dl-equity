@@ -47,3 +47,4 @@ researchers/jiaheng/results/risk/smoke/
 researchers/jiaheng/results/signals/
 researchers/jiaheng/results/pnl/*.pkl
 researchers/jiaheng/results/pnl/*.parquet
+researchers/jiaheng/results/monetisation/*.parquet

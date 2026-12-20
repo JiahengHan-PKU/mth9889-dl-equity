@@ -186,6 +186,21 @@ horizon study say the information lasts about 5 days, so slower trading (wider b
 the target, or a turnover penalty) should cut cost faster than it cuts alpha. An active or beta-neutral objective
 with a turnover penalty is the natural next rung.
 
+A first exploratory grid (`scripts/turnover_study.py`, `results/monetisation/turnover_grid.csv`) varies the
+holding period of each tranche (1 to 20 days) and an EMA smoothing of the signal (half-life 0 to 10 days), and
+keeps gross return and turnover so that net Sharpe can be read at 0, 5, 10 and 20 bps. For the v2 long-short book
+the gross Sharpe is 1.26 at 5-day holding and 1.56 at 1-day holding, so the signal is strong before costs and
+costs take most of it. At 10 bps the current 5-day book (0.50) is already close to the best cell (0.55, half-life
+1 day), so smoothing adds little. At 20 bps every fast book loses money and only slow books stay near zero
+(0.26 at turnover 22 per year). The right speed therefore depends on the cost assumption, which should be fixed
+before the monetisation tests. The grid is in-sample on the development period, so any cell chosen from it needs
+its own test.
+
+*Figure `fig_turnover`. Net Sharpe ratio of the v2 long-short quintile book, 2006-2015. (a) Without smoothing,
+against the holding period of each tranche, for four cost levels per unit of turnover. (b) Every combination of
+holding period (1 to 20 days) and EMA half-life (0 to 10 days) at 10 and 20 bps, against annual turnover. Circles
+mark the current book. One point (1-day holding, no smoothing, 20 bps, Sharpe -3.0) lies below the plotted range.*
+
 ## Risk-model study (for the portfolio stage)
 
 502 rebalances every 5 days, PIT top-100, holding t+2 to t+6. Long-only GMV with 2% name and 25% sector caps:
