@@ -142,6 +142,10 @@ captures, so it gets zero weight on top of v2.
 - IC term structure: large negative IC with past residual returns (a reversal signal), positive IC from day t+1
   declining to zero by t+7. Delay profile declines smoothly (v2: 0.0307, 0.0268, 0.0233, 0.0205, 0.0191, 0.0155 for
   0 to 5 extra days), no cliff after day 0 (first-step test p = 0.10 to 0.25). `figures/overnight/fig_timing_checks`.
+- Placebo: the adopted ridge (S2, 8 years) refitted 200 times with labels shuffled across stocks within each training
+  day, scored against the true labels. Placebo IC mean 0.0002, sd 0.0049, maximum 0.0151, against 0.0270 for the real
+  labels (p = 1/201, the smallest value 200 draws can give). `scripts/placebo_ridge.py`, `figures/overnight/fig_placebo`.
+  First-step tests are now saved in `results/diagnostics/first_step_tests.csv`.
 - Unit tests: `tests/test_dl.py` (embargo, causal sequence input, determinism, permutation equivariance, FactorVAE
   prediction does not read labels).
 
