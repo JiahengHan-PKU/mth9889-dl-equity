@@ -25,9 +25,22 @@
   {\fontsize{8}{9.8}\selectfont
   \begin{itemize}\setlength{\itemsep}{0.5mm}
     \item Width is the size of each hidden layer, depth the number of layers, $L$ the input sequence length in days.
-    \item MLP widths up to 2048 and depth 4 were a capacity check after the search, see \hyperlink{capacity}{the next page}.
+    \item MLP widths up to 2048 and depth 4 were a capacity check after the search, see \hyperlink{capacity}{\ref*{no:capacity}}.
   \end{itemize}}
-  \links{\toapp{capacity}{MLP capacity}\quad\back{alpha}{Deep encoders}}
+  \links{\toapp{training}{Training}\enspace\toapp{capacity}{MLP capacity}\quad\back{alpha}{Deep encoders}}
+\end{frame}
+
+\begin{frame}[label=training]\apptitle{training}{How the encoders are trained and tuned}
+  \vspace{-1mm}\centering
+  \includegraphics[width=112mm]{figures/fig_training.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Training and tuning on 2003 to 2005.}{(a)~Tuning IC of the 24 Optuna trials of the MLP, the mean validation IC of 2003 to 2005, each year fitted on the 4 before it. (b)~The same trials against the learning rate, colored by width, best circled. (c)~Validation IC by epoch of each frozen configuration, marker at the frozen epoch. The search was rerun to save every trial and is not exactly reproducible, its best MLP scores 0.0510 against 0.0514 frozen.}\par}
+  \vspace{1mm}
+  {\fontsize{8}{9.8}\selectfont\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.5mm}
+    \item Each network maximizes the daily cross-sectional correlation with the 5-day target, loss \eqref{eq:icloss}, with AdamW and 32 days per batch. The epoch count is the peak of the validation curve, a form of early stopping.
+    \item Five of the seven encoders peak at \hl{epoch 4} and then overfit, LSTM and Transformer at epoch 7. The best trials lie within about 0.001 IC of each other, so the frozen choice is not a lucky draw.
+  \end{itemize}\par}
+  \links{\back{encoders}{Search space}}
 \end{frame}
 
 \begin{frame}[label=capacity]\apptitle{capacity}{MLP capacity}

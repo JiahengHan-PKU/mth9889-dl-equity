@@ -136,7 +136,7 @@
       \begin{itemize}\setlength{\itemsep}{0.6mm}
         \item \hl{Matrix VAE}: the input is the \hl{whole correlation matrix}, one token per stock, so it handles any universe size and order. It reconstructs the next 63 days' correlation, a denoised version of its input.
         \item Prediction uses the posterior mean of $z$. Retrained yearly, 1500 AdamW steps, batches of 32 matrices, 2 seeds.
-        \item \hl{End-to-end GMV}: the Det network of \hyperlink{cov-spec}{A26}, started at NLS ($\hat r = 0$), trained on the \hl{realized variance} of the closed-form minimum-variance portfolio over the next 21 days. 200 steps, 3 seeds.
+        \item \hl{End-to-end GMV}: the Det network of \hyperlink{cov-spec}{\ref*{no:cov-spec}}, started at NLS ($\hat r = 0$), trained on the \hl{realized variance} of the closed-form minimum-variance portfolio over the next 21 days. 200 steps, 3 seeds.
         \item It optimizes the use of $\hat\Sigma$ rather than its accuracy, hence the lowest UGMV vol (12.18\%) and the worst bias (1.65).
       \end{itemize}
     \end{column}
