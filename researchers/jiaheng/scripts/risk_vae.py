@@ -120,7 +120,7 @@ def fit_cvae(X, Y, M, steps, seeds, device, batch=256, lr=1e-3):
 
 def cvae_one(X, Y, M, Xb, Mb, steps, seed):
     """One seed of the conditional VAE on CPU (one thread); returns the correction on ``Xb`` and the last KL."""
-    torch.set_num_threads(1)
+    torch.set_num_threads(2)
     predict, kl = fit_cvae(X, Y, M, steps, (seed,), "cpu")
     return predict(Xb, Mb), kl
 
@@ -212,6 +212,7 @@ def main():
     ap.add_argument("--tag", default="budget600", help="read the other estimators from results/risk/<tag>/cov")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--steps", type=int, default=1500)
+    ap.add_argument("--seeds", type=int, default=3, help="Dec 20: 1 seed and 600 steps to meet the deadline")
     args = ap.parse_args()
     out = RS.JIAHENG_DIR / "results" / "risk" / ("vae_smoke" if args.smoke else "vae")
     (out / "cov").mkdir(parents=True, exist_ok=True)
@@ -265,7 +266,7 @@ def main():
         RS.save_covs(new["vae_factor"], grid, fpath)
     # conditional VAE spectral denoiser, yearly retrains
     preds, fit_log = vae_spec_corrections(ret, grid, inputs, device, 30 if args.smoke else args.steps,
-                                          (0,) if args.smoke else (0, 1, 2))
+                                          (0,) if args.smoke else tuple(range(args.seeds)))
     fit_log.to_csv(out / "vae_spec_fit_log.csv", index=False)
     for d in grid:
         inp = inputs[d]

@@ -137,7 +137,7 @@ unconstrained) on 2006-2015, with paired block-bootstrap tests (`results/risk/va
 | Conditional VAE on the spectrum | deep | VAESPEC_TBD | | | |
 
 Every deep estimator beats the instructor's covariance on the capped book, and none beats nonlinear shrinkage
-(p from 0.11 to 0.50). Among the deep estimators the differences are not significant, so the simplest, Det, is the
+(p from 0.11 to 0.72). Among the deep estimators the differences are not significant, so the simplest, Det, is the
 deep risk model. Inside the long-short optimiser the choice hardly matters: with the five FF5 exposures neutralised
 and the volatility cap rarely binding, net Sharpe ratios range from 0.95 (IPCA) to 1.05 (E2E) for every estimator
 (`results/monetisation/opt_cov_ff5.csv`), all within one bootstrap standard error of the FF5 factor model.
@@ -151,7 +151,7 @@ commission, 50 bp a year borrow on the short side) and square-root impact Y·σ�
 as sensitivity). The main capital is $10M.
 
 Horizon. The marginal IC of the bag is 0.011 on the first day after the trade, 0.009 on the second, and
-insignificant after day five (`fig_horizon_ic`). Rolling rank books held as L daily tranches confirm it: gross Sharpe
+not significant at 5% from the third day on (`fig_horizon_ic`). Rolling rank books held as L daily tranches confirm it: gross Sharpe
 falls from 1.9 (L = 1) to 0.95 (L = 15), while costs fall faster, so the net Sharpe is flat at 0.6 to 0.7 for
 L ≥ 3 (`fig_ls_grid`).
 
@@ -173,7 +173,7 @@ highest transfer coefficient (0.45), and both heuristic books without the optimi
 
 Same optimiser, period, costs and execution for both signals (`results/monetisation/final_metrics.csv`). The deep
 signal raises the net Sharpe by 0.97 in the long-short book (one-sided paired bootstrap p = 0.002) and by 0.19 in
-the long-only control (p = 0.001). Capacity: the long-short net Sharpe is 1.11 at $1M, 1.00 at $10M, 0.71 at $50M
+the long-only control (p < 0.001). Capacity: the long-short net Sharpe is 1.11 at $1M, 1.00 at $10M, 0.71 at $50M
 and 0.55 at $100M (Y = 1), with impact the largest cost from $10M on (`fig_books`).
 
 ## Reference: simple models
