@@ -64,9 +64,11 @@ def build_alpha_panel(use_cache: bool = True, device: str = "cuda") -> AlphaPane
     """Build (or load) the daily feature tensor of the 21 baseline features and Hao's 284 factors."""
     f = CACHE / "panel.npz"
     if use_cache and f.exists():
+        from eqdl.features.extra import load_extra
         z = np.load(f, allow_pickle=True)
-        return AlphaPanel(pd.DatetimeIndex(z["dates"]), pd.Index(z["tickers"]), list(z["names"]), list(z["source"]),
-                          np.load(CACHE / "X.npy", mmap_mode="r"), z["mask"], z["y"], z["y_z"], z["resid"])
+        return load_extra(AlphaPanel(pd.DatetimeIndex(z["dates"]), pd.Index(z["tickers"]), list(z["names"]),
+                                     list(z["source"]), np.load(CACHE / "X.npy", mmap_mode="r"), z["mask"], z["y"],
+                                     z["y_z"], z["resid"]))
     ds = build_dataset()
     U = ds.universe
     tickers = U.columns[U.any()]

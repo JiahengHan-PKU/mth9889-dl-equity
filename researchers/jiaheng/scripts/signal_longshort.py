@@ -17,7 +17,7 @@ from eqdl.paths import JIAHENG_DIR
 from eqdl.stats import bootstrap_test, paired_bootstrap_test
 
 RES = JIAHENG_DIR / "results"
-NAMES = ["v2_ridge_rfridge_w8", "rfridge_w8", "ridge_w8", "lgbm_w8", "mlp_w8", "cnn_tf_w8"]
+NAMES = ["dl_ens_w8", "v2_ridge_rfridge_w8", "rfridge_w8", "ridge_w8", "lgbm_w8", "mlp_w8", "cnn_tf_w8"]
 COST = 10 / 1e4
 
 

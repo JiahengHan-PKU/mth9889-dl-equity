@@ -41,7 +41,7 @@ class NetConfig:
     dropout: float = 0.1
     heads: int = 4
     use_features: bool = True             # sequence encoders: also feed today's features through an MLP branch
-    relation: str = "none"                # none, gat (graph), csattn (attention over all stocks of the day)
+    relation: str = "none"                # none, gat (graph), gcn (graph convolution), csattn (all stocks of the day)
     aux_vol: bool = False                 # extra head predicting 5-day realised volatility
     ode_steps: int = 4
     fvae: bool = False                    # FactorVAE head (Duan et al. 2022) instead of the linear score head
@@ -178,6 +178,27 @@ class GatedGAT(nn.Module):
         return h + torch.tanh(self.gate) * msg
 
 
+class GatedGCN(nn.Module):
+    """One graph-convolution layer (Kipf and Welling 2017): symmetric-normalised adjacency with self loops times a
+    linear map of the embeddings, added through a gate initialised at zero, with DropEdge during training."""
+    def __init__(self, hidden, dropout, drop_edge=0.2):
+        super().__init__()
+        self.lin = nn.Linear(hidden, hidden)
+        self.gate = nn.Parameter(torch.zeros(1))
+        self.drop_edge = drop_edge
+        self.drop = nn.Dropout(dropout)
+
+    def forward(self, h, adj):                         # h [B, N, H], adj [B, N, N] bool
+        a = adj
+        if self.training and self.drop_edge > 0:
+            a = a & (torch.rand_like(a, dtype=torch.float) > self.drop_edge)
+        a = a.float() + torch.eye(a.shape[-1], device=a.device)[None]
+        d = a.sum(-1).rsqrt()
+        a = d[:, :, None] * a * d[:, None, :]
+        msg = F.gelu(a @ self.lin(h))
+        return h + torch.tanh(self.gate) * self.drop(msg)
+
+
 class FactorVAEHead(nn.Module):
     """FactorVAE (Duan, Wang, Zhou, Li, Zhang and Wang 2022) on top of the stock embeddings.
 
@@ -256,6 +277,8 @@ class AlphaNet(nn.Module):
             d += H
         self.fuse = nn.Sequential(nn.Linear(d, H), nn.GELU(), nn.Dropout(cfg.dropout))
         self.rel = GatedGAT(H, cfg.heads, cfg.dropout) if cfg.relation in ("gat", "csattn") else None
+        if cfg.relation == "gcn":
+            self.rel = GatedGCN(H, cfg.dropout)
         self.head = nn.Linear(H, 1)
         self.fvae = FactorVAEHead(H, cfg.fvae_factors, cfg.fvae_portfolios) if cfg.fvae else None
         self.vol_head = nn.Linear(H, 1) if cfg.aux_vol else None

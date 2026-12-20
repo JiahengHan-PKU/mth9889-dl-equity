@@ -20,6 +20,8 @@ RES = JIAHENG_DIR / "results"
 SIG = RES / "signals"
 # name -> list of (score id, weight); the blend weights were chosen on the tuning years 2003-2005
 SIGNALS = {
+    # adopted deep alpha (Dec 20): small MLP and MLP-1024, 20 seeds each, equal weights chosen on the tuning years
+    "dl_ens_w8": [("W_mlp_S2_w8_seed20", 0.5), ("W_mlp_S2_w8_h1024_seed20", 0.5)],
     "v2_ridge_rfridge_w8": [("bench_ridge_S2_w8", 0.25), ("bench_rfridge_S2_w8", 0.75)],
     "ridge_w8": [("bench_ridge_S2_w8", 1.0)],
     "rfridge_w8": [("bench_rfridge_S2_w8", 1.0)],
@@ -27,7 +29,9 @@ SIGNALS = {
     "cnn_tf_w8": [("W_cnn_tf_S2_w8", 1.0)],
     "lgbm_w8": [("bench_lgbm_S2_w8", 1.0)],
 }
-LABELS = {"v2_ridge_rfridge_w8": "Ridge + RF ridge (v2)", "ridge_w8": "Ridge", "mlp_w8": "MLP", "cnn_tf_w8": "CNN+TF"}
+LABELS = {"dl_ens_w8": "Deep ensemble (adopted)", "mlp_w8": "MLP", "cnn_tf_w8": "CNN+TF",
+          "v2_ridge_rfridge_w8": "Ridge + RF ridge (reference)"}
+RENORM = {"dl_ens_w8"}                     # blends re-standardised within the day after weighting
 
 
 def cs_z(s, mask):
@@ -44,6 +48,8 @@ def main():
     frames = {}
     for name, parts in SIGNALS.items():
         z = sum(w * cs_z(np.load(RES / "dl" / f"scores_{i}.npy"), p.mask) for i, w in parts)
+        if name in RENORM:
+            z = cs_z(z, p.mask)
         if days is None:
             days = np.flatnonzero(np.isfinite(z).any(1))
         df = pd.DataFrame(z[days], index=p.dates[days], columns=p.tickers).astype("float32")

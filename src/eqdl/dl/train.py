@@ -24,6 +24,10 @@ class TrainConfig:
     loss: str = "ic"                 # ic, mse, wpcc
     aux_weight: float = 0.0          # weight of the volatility head loss
     grad_clip: float = 1.0
+    adv_eps: float = 0.0             # FGSM: also train on x + eps * sign(grad_x loss) (Goodfellow et al. 2015)
+    noise_std: float = 0.0           # augmentation: Gaussian jitter on features and sequence channels
+    placebo_seed: int = -1           # >= 0: labels permuted within each training day (fixed across epochs)
+    importance: bool = False         # also return permutation importance and mean |gradient| on the prediction days
 
 
 def ic_loss(s, y, m):
@@ -77,6 +81,37 @@ def _rank_ic_days(s, data: DayData, days) -> torch.Tensor:
     return rank_ic(s, y, m)
 
 
+def _permute_within_day(y, hy, keys):
+    """Permute the labels of each day among its valid stocks, using fixed random keys [B, N]."""
+    src = torch.where(hy, keys, torch.full_like(keys, 2.0)).argsort(-1)
+    dst = torch.argsort((~hy).to(torch.int8), dim=-1, stable=True)
+    return torch.zeros_like(y).scatter(1, dst, y.gather(1, src))
+
+
+def _importance(model, data: DayData, days: torch.Tensor, seed: int) -> Dict[str, np.ndarray]:
+    """Mean daily rank IC on ``days`` with each feature permuted across the day's stocks (MLP only), the intact IC,
+    and the mean absolute gradient of the score with respect to each feature."""
+    model.eval()
+    x, seq, m, _, _, _, adj = data.batch(days, 0)
+    with torch.no_grad():
+        base = _rank_ic_days(model(x, seq, m, adj)["score"].float(), data, days).nanmean().item()
+    g = torch.Generator(device=x.device)
+    g.manual_seed(seed)
+    perm = torch.where(m, torch.rand(m.shape, device=x.device, generator=g), torch.full(m.shape, 2.0,
+                                                                                        device=x.device)).argsort(-1)
+    ic = np.zeros(x.shape[-1])
+    with torch.no_grad():
+        for j in range(x.shape[-1]):
+            xp = x.clone()
+            xp[..., j] = torch.gather(x[..., j], 1, perm)
+            ic[j] = _rank_ic_days(model(xp, seq, m, adj)["score"].float(), data, days).nanmean().item()
+    xg = x.clone().requires_grad_(True)
+    s = model(xg, seq, m, adj)["score"]
+    gx, = torch.autograd.grad((s * m).sum(), xg)
+    grad = (gx.abs() * m[..., None]).sum((0, 1)) / m.sum()
+    return {"ic_base": base, "ic_perm": ic, "grad": grad.detach().cpu().numpy()}
+
+
 def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: np.ndarray,
                 pred_days: Optional[np.ndarray] = None, val_days: Optional[np.ndarray] = None,
                 seed: int = 0) -> Dict:
@@ -104,12 +139,29 @@ def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: n
     g.manual_seed(seed)
     val_curve = []
     vd = torch.as_tensor(val_days, device=dev) if val_days is not None else None
+    keys = None
+    if tcfg.placebo_seed >= 0:
+        gk = torch.Generator(device=dev)
+        gk.manual_seed(tcfg.placebo_seed)
+        keys = torch.rand(data.X.shape[0], data.idx.shape[1], device=dev, generator=gk)
     for ep in range(tcfg.epochs):
         model.train()
         perm = tr[torch.randperm(len(tr), device=dev, generator=g)]
         for b in range(steps):
             d = perm[b * tcfg.batch_days:(b + 1) * tcfg.batch_days]
             x, seq, m, y, hy, v, adj = data.batch(d, seq_len)
+            if keys is not None:
+                y = _permute_within_day(y, hy, keys[d])
+            if tcfg.noise_std > 0:
+                x = x + tcfg.noise_std * torch.randn_like(x)
+                if seq is not None:
+                    seq = seq + tcfg.noise_std * torch.randn_like(seq)
+            if tcfg.adv_eps > 0:
+                xa = x.detach().requires_grad_(True)
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    la = loss_fn(model(xa, seq, m, adj)["score"].float(), y, hy)
+                gx, = torch.autograd.grad(la, xa)
+                x_adv = (x + tcfg.adv_eps * gx.sign()).detach()
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 if ncfg.fvae:
                     out = model(x, seq, m, adj, y=y, hy=hy)
@@ -117,6 +169,8 @@ def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: n
                 else:
                     out = model(x, seq, m, adj)
                     loss = loss_fn(out["score"].float(), y, hy)
+                    if tcfg.adv_eps > 0:
+                        loss = 0.5 * loss + 0.5 * loss_fn(model(x_adv, seq, m, adj)["score"].float(), y, hy)
                 if tcfg.aux_weight > 0 and "vol" in out:
                     loss = loss + tcfg.aux_weight * mse_loss(out["vol"].float(), v, hy & (v != 0))
             opt.zero_grad(set_to_none=True)
@@ -130,4 +184,6 @@ def fit_predict(data: DayData, ncfg: NetConfig, tcfg: TrainConfig, train_days: n
     if pred_days is not None:
         pdays = torch.as_tensor(pred_days, device=dev)
         res["scores"] = _scores(model, data, pdays, seq_len).cpu().numpy()
+        if tcfg.importance:
+            res["importance"] = _importance(model, data, pdays, seed)
     return res

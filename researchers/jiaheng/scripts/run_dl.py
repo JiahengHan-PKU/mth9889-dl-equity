@@ -13,6 +13,7 @@ Usage:
 import argparse
 import json
 import logging
+import os
 import time
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -51,6 +52,14 @@ def frozen_space(trial):
     return {}, {}
 
 
+def adv_space(trial):
+    return {}, {"adv_eps": trial.suggest_categorical("adv_eps", [0.02, 0.05, 0.1])}
+
+
+def aug_space(trial):
+    return {}, {"noise_std": trial.suggest_categorical("noise_std", [0.05, 0.1, 0.2])}
+
+
 def cols_by_year(sets_path: Path, set_name: str, names):
     sets = json.load(open(sets_path))[set_name]
     idx = {n: i for i, n in enumerate(names)}
@@ -76,7 +85,10 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--train-years", type=int, default=5, help="dev refit window in years (50 = expanding)")
     ap.add_argument("--refit-months", type=int, default=12)
+    ap.add_argument("--extra", default="", help="extra feature groups added to every year's set, e.g. interact,cluster")
     args = ap.parse_args()
+    if args.extra:
+        os.environ["EQDL_EXTRA"] = args.extra                 # read by build_alpha_panel, also in the workers
     OUT.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
                         handlers=[logging.FileHandler(JIAHENG_DIR / "logs" / f"dl_{args.stage}{args.tag}.log"),
@@ -84,6 +96,9 @@ def main():
     log = logging.getLogger("dl")
     p = build_alpha_panel()
     cols = cols_by_year(JIAHENG_DIR / "results" / "factors" / "sets.json", args.set, p.names)
+    if args.extra:
+        ex = np.array([i for i, s in enumerate(p.source) if s == "extra"])
+        cols = {y: np.concatenate([c, ex]) for y, c in cols.items()}
     tune_folds = [Fold(f.year, f.train, f.test, val=f.test)
                   for f in annual_folds(p.dates, "2003-01-01", "2005-12-31", train_years=4)]
     dev_folds = annual_folds(p.dates, DEV[0], DEV[1], train_years=args.train_years)
@@ -110,14 +125,23 @@ def main():
             nc, tc, best_val = base_n, base_t, float("nan")
             study = type("S", (), {"trials": []})()
             name = f"T_{args.base}"
+        elif args.stage == "P":
+            # stage P: placebo, the frozen base trained on labels permuted within each day (candidate = seed)
+            nc, tc, best_val = base_n, replace(base_t, placebo_seed=int(cand)), float("nan")
+            study = type("S", (), {"trials": []})()
+            name = f"P_{args.base}{args.tag}_{cand}"
         elif args.stage == "W":
             # stage W: the frozen base, only the refit window changes (no retuning)
             nc, tc, best_val = base_n, base_t, float("nan")
             study = type("S", (), {"trials": []})()
         else:
             # stages B and D: change one switch of the frozen base; only the epoch count is re-chosen
-            if cand in ("gat", "csattn"):
+            fn = frozen_space
+            if cand in ("gat", "csattn", "gcn"):
                 nc, tc = replace(base_n, relation=cand), replace(base_t, epochs=10)
+            elif cand in ("adv", "aug"):
+                nc, tc = base_n, replace(base_t, epochs=10)
+                fn = adv_space if cand == "adv" else aug_space
             elif cand == "fvae":
                 nc, tc = replace(base_n, fvae=True), replace(base_t, epochs=12)
             elif cand == "aux_vol":
@@ -126,12 +150,18 @@ def main():
                 nc, tc = base_n, replace(base_t, epochs=10, loss=cand[5:])
             else:
                 raise ValueError(cand)
-            nc, tc, study = tune(pool, name, frozen_space, nc, tc, tune_folds, cols, n_trials=1, n_parallel=1)
+            n_tr = 3 if fn is not frozen_space else 1
+            nc, tc, study = tune(pool, name, fn, nc, tc, tune_folds, cols, n_trials=n_tr, n_parallel=n_tr)
             best_val = study.best_value
         folds = tune_folds if args.stage == "T" else dev_folds
         days = np.concatenate([f.test for f in folds])
         scores, n_par = walk_forward_dl(pool, p, nc, tc, folds, cols, seeds=tuple(range(args.seeds)))
         ic = ic_series(scores, p.y, p.mask, p.dates, days)
+        if args.stage == "P":
+            (OUT / "placebo").mkdir(exist_ok=True)
+            ic.to_frame("ic").to_parquet(OUT / "placebo" / f"ic_{name}.parquet")
+            log.info("%s: placebo dev IC %.4f (%.1f min)", name, ic.mean(), (time.time() - t0) / 60)
+            continue
         np.save(OUT / f"scores_{name}.npy", scores)
         ic.to_frame("ic").to_parquet(OUT / f"ic_{name}.parquet")
         json.dump({"net": asdict(nc), "train": asdict(tc), "tune_value": best_val, "n_params": n_par,
