@@ -2,7 +2,7 @@
 % \famtab{caption title}{caption text}{rows}
 \newcommand{\famtab}[3]{%
   \tabcap{#1}{#2}\vspace{1mm}
-  {\centering\fontsize{7.6}{9.4}\selectfont\setlength{\tabcolsep}{4pt}
+  {\centering\fontsize{7.4}{8.9}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.95}
   \begin{tabularx}{\textwidth}{@{}l X l@{}}
     \toprule
     Feature & Definition & Windows \\
@@ -10,10 +10,11 @@
     #3
     \bottomrule
   \end{tabularx}\par}}
-\newcommand{\famsrc}[2]{\vspace{1.5mm}{\fontsize{7.8}{9.6}\selectfont
-  \begin{itemize}\setlength{\itemsep}{0.6mm}
-    \item #1
-    \item #2
+\newcommand{\famsym}[1]{\vspace{0.4mm}{\fontsize{7.1}{8.5}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.3mm}#1\end{itemize}}}
+\newcommand{\famsrc}[2]{\vspace{1.2mm}{\fontsize{7.4}{8.9}\selectfont
+  \begin{itemize}
+    \item #1 #2
   \end{itemize}}}
 
 \begin{frame}[label=f-mom]\apptitle{f-mom}{Momentum and reversal features}
@@ -28,6 +29,9 @@
     season\_hs & mean return in the same calendar month of past years & 1 to 10 years \\
   }
   \famsrc{Sources: \citel{jt1993}{Jegadeesh and Titman (1993)}, \citel{dt1985}{De Bondt and Thaler (1985)}, \citel{nm2012}{Novy-Marx (2012)}, \citel{hs2008}{Heston and Sadka (2008)}, \citel{bhm2011}{Blitz, Huij and Martens (2011)}.}{Windows are the standard ones of these papers, 21 trading days to a month, no tuning on our data.}
+  \famsym{\item $R_i(a,b) = \prod_s (1 + r_{i,s}) - 1$ over the trading days from the start of month $t-a$ to the end of month $t-b$, with $r_{i,s}$ the total return.
+      \item $u_{i,d} = V_{i,d}/\overline V_i$ is the volume of day $d$ over its 252-day mean $\overline V_i$.
+      \item $e_{i,s} = r_{i,s} - r^f_s - \hat\beta_{i}^{\top} f_s$ is the FF5 residual with betas from a rolling regression.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -43,6 +47,9 @@
     downside\_beta & $\mathrm{Cov}(r_i, m \mid m < \bar m)/\mathrm{Var}(m \mid m < \bar m)$ & 245 days \\
   }
   \famsrc{Sources: \citel{ahxz2006}{Ang, Hodrick, Xing and Zhang (2006)}, \citel{hs2000}{Harvey and Siddique (2000)}, \citel{acx2006}{Ang, Chen and Xing (2006)}, \citel{bpq2022}{Bollerslev, Patton and Quaedvlieg (2022)}.}{Exact from daily returns and FF factors, windows follow the papers.}
+  \famsym{\item $\mathrm{std}$ is the sample standard deviation over the last $n$ days, $\bar m$ the window mean of $m_t$.
+      \item $q_{10}(x)$ is the empirical 10\% quantile of $x$ in the window, $r^- = \min(r, 0)$ and $r^+ = \max(r, 0)$.
+      \item Residuals $\epsilon_{i,t}$ come from an OLS regression of $r_{i,t}$ on $m_t$ (CAPM) or on the three FF factors in the same window.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -58,6 +65,9 @@
     tow\_nr\_1m & share of days with $r^{co} > 0$ and $r^{oc} < 0$ & 21 days \\
   }
   \famsrc{Sources: \citel{gh2004}{George and Hwang (2004)}, \citel{bcw2011}{Bali, Cakici and Whitelaw (2011)}, the KBAR features of Qlib Alpha158, \citel{yang2020}{Yang et al.\ (2020)}, \citel{lps2019}{Lou, Polk and Skouras (2019)}.}{Exact from $O$, $H$, $L$, $C$, except the VWAP terms.}
+  \famsym{\item $\max_n x$ and $\min_n x$ are the largest and smallest value of $x$ over the last $n$ days.
+      \item $\mathrm{MA}_5(C)_t = \frac15\sum_{k=0}^{4} C_{t-k}$, and $O_5$ is the open of day $t-4$.
+      \item $r^{co}_t = O_t/C_{t-1} - 1$ is the overnight return, $r^{oc}_t = C_t/O_t - 1$ the intraday return.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -73,6 +83,9 @@
     mfi\_14 & money flow index & 14 days \\
   }
   \famsrc{Sources: \citel{amihud2002}{Amihud (2002)}, \citel{dnr1998}{Datar, Naik and Radcliffe (1998)}, \citel{csa2001}{Chordia, Subrahmanyam and Anshuman (2001)}, \citel{granville1963}{Granville (1963)}, Qlib Alpha158 of \citel{yang2020}{Yang et al.\ (2020)}.}{Turnover terms use the relative-volume proxy, volume levels are divided by mean volume.}
+  \famsym{\item $\mathrm{mean}$ is the average over the last $n$ days, $\mathrm{Corr}(x, y)$ the Pearson correlation over the same days.
+      \item $\Delta C_{i,t} = C_{i,t} - C_{i,t-1}$, so $\mathrm{sign}(\Delta C)$ marks up and down days.
+      \item MFI $= 100 - 100/(1 + F^+/F^-)$, with $F^{\pm}$ the 14-day sums of $\mathrm{TYP}\cdot V$ on days when $\mathrm{TYP} = (H+L+C)/3$ rises or falls.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -88,6 +101,10 @@
     hurst\_rs\_60 & rescaled-range Hurst statistic & 60 days \\
   }
   \famsrc{Sources: \citel{wilder1978}{Wilder (1978)}, \citel{lambert1980}{Lambert (1980)}, \citel{achelis2000}{Achelis (2000)}, \citel{ehlers2001}{Ehlers (2001)}, \citel{hurst1951}{Hurst (1951)}.}{Exact from $O$, $H$, $L$, $C$, $V$, parameters are the textbook defaults.}
+  \famsym{\item $\mathrm{MA}_n(x)_t = \frac1n\sum_{k=0}^{n-1} x_{t-k}$, $\mathrm{EMA}_n(x)_t = \alpha x_t + (1-\alpha)\,\mathrm{EMA}_n(x)_{t-1}$ with $\alpha = 2/(n+1)$.
+      \item $\mathrm{SMA}(x, n, m)_t = \big(m\,x_t + (n-m)\,\mathrm{SMA}_{t-1}\big)/n$, with $m = 1$ by default, and $\Delta C^+ = \max(\Delta C, 0)$.
+      \item $\mathrm{RSV}_9 = 100\,(C - \min_9 L)/(\max_9 H - \min_9 L)$, $\mathrm{TYP} = (H+L+C)/3$, $\mathrm{AVEDEV}_n$ is the mean absolute deviation from $\mathrm{MA}_n$.
+      \item ADX is $\mathrm{MA}_6$ of $100\,|{+}\mathrm{DI} - {-}\mathrm{DI}|/({+}\mathrm{DI} + {-}\mathrm{DI})$, where $\pm\mathrm{DI}$ are 14-day sums of directional moves over the true range.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -102,6 +119,8 @@
     gp\_alpha6 & $\sum_{5}(H + L)/C$ & 5 days \\
   }
   \famsrc{Source: \citel{kakushadze2016}{Kakushadze (2016)}. Windows follow the original formulas.}{VWAP is the typical price, ADV the mean share volume, industry neutralisation uses the sector.}
+  \famsym{\item $\mathrm{rank}(x)$ is the percentile of $x_{i,t}$ across the stocks of day $t$, $\mathrm{Corr}_n$ the Pearson correlation over the last $n$ days.
+      \item $\Delta x_t = x_t - x_{t-1}$, $\sum_5$ is the sum over the last five days, $\mathrm{VWAP} \approx (H+L+C)/3$.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
@@ -116,6 +135,8 @@
     net\_spill\_20 & mean return of the network neighbours & 20 days \\
   }
   \famsrc{Sources: \citel{mg1999}{Moskowitz and Grinblatt (1999)}, \citel{hou2007}{Hou (2007)}, \citel{pw2006}{Pirinsky and Wang (2006)}, \citel{pu2023}{Pu et al.\ (2023)}.}{Sector, industry and state are taken from the 2020 snapshot, an approximation for earlier years.}
+  \famsym{\item $\rho_{ij}$ is the Pearson correlation of the daily returns of stocks $i$ and $j$ over the stated window.
+      \item Degree is the number of links of a stock, eigenvector centrality its entry in the leading eigenvector of the link matrix, scaled to a maximum of one.}
   \links{\back{features}{Feature families}}
 \end{frame}
 
