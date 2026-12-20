@@ -2,28 +2,30 @@
 % Rules: STYLE.md. One highlight style (\hl), bullets are phrases (no period) or sentences (period),
 % numbered equations, key equations boxed, every figure and table with a full caption, appendix via \toapp.
 
-\begin{frame}[label=outline]{Outline}\fontsize{10}{11.8}\selectfont
+\begin{frame}[label=outline]{Outline}\fontsize{10}{11.6}\selectfont
   \outpart{1}{overview}{Overview}
-  \vspace{1.6mm}
+  \vspace{1.2mm}
   \outpart{2}{data}{Data sources and processing}
-  \vspace{1.6mm}
+  \vspace{1.2mm}
   \outpart{3}{baseline}{The baseline and its improvements}
-  \vspace{1.6mm}
-  \outpart{4}{features}{Features and feature selection}
-  \vspace{1.6mm}
-  \outpart{5}{alpha}{Deep alpha models}
-  \vspace{0.6mm}
-  \outq{5.1}{alpha}{Encoders, ensembles and the adopted model}\vspace{0.3mm}
-  \outq{5.2}{checks}{Placebo tests and feature importance}
-  \vspace{1.6mm}
-  \outpart{6}{risk}{Risk models and portfolio construction}
-  \vspace{1.6mm}
-  \outpart{7}{execution}{Execution and results}
-  \vspace{0.6mm}
-  \outq{7.1}{execution}{Trading costs and holding horizon}\vspace{0.3mm}
-  \outq{7.2}{results}{Performance in sample and out of sample}
-  \vspace{1.6mm}
-  \outpart{8}{concl}{Conclusion and discussion}
+  \vspace{1.2mm}
+  \outpart{4}{protocol}{Research framework}
+  \vspace{1.2mm}
+  \outpart{5}{features}{Features and feature selection}
+  \vspace{1.2mm}
+  \outpart{6}{alpha}{Deep alpha models}
+  \vspace{0.5mm}
+  \outq{6.1}{alpha}{Encoders, ensembles and the adopted model}\vspace{0.3mm}
+  \outq{6.2}{checks}{Placebo tests and feature importance}
+  \vspace{1.2mm}
+  \outpart{7}{risk}{Risk models and portfolio construction}
+  \vspace{1.2mm}
+  \outpart{8}{execution}{Execution and results}
+  \vspace{0.5mm}
+  \outq{8.1}{execution}{Trading costs and holding horizon}\vspace{0.3mm}
+  \outq{8.2}{results}{Performance in sample and out of sample}
+  \vspace{1.2mm}
+  \outpart{9}{concl}{Conclusion and discussion}
 \end{frame}
 
 \begin{frame}[label=overview]{\chap{1}{Overview}}
@@ -84,7 +86,7 @@
     \end{column}
     \begin{column}{0.51\textwidth}
       \includegraphics[width=\linewidth]{figures/fig_split.pdf}\par\vspace{0.5mm}
-      \figcap{Data split for each part of the pipeline.}{Each row is one part of the pipeline. Light blue marks the years used to tune hyperparameters, dark blue the years on which the design is chosen, orange the holdout. 1998 to 2002 only supplies history for the first training windows. Models are refitted yearly on a rolling window, so the 2010 forecast uses 2002 to 2009 only.}
+      \figcap{Data split for each part of the pipeline.}{Each row is one part of the pipeline. Light blue marks the years used to tune hyperparameters, dark blue the years on which the design is chosen, orange the holdout. 1998 to 2002 only supplies history for the first training windows. Models are refitted yearly on a rolling window, so the 2010 forecast uses 2002 to 2009 only.}\label{fig:split}
     \end{column}
   \end{columns}
 \end{frame}
@@ -205,7 +207,7 @@
 \begin{frame}[label=repaired]{\chap{3}{The baseline before and after the corrections}}
   \vspace{-3mm}\centering
   \includegraphics[width=140mm]{figures/fig_repair.pdf}\par\vspace{0.5mm}
-  \parbox{140mm}{\raggedright\figcap{Baseline before and after the corrections, 2006 to 2015.}{(a) One-year rolling mean of the rank IC between the model score and the next-period FF5 residual return, weekly for the baseline and daily after the corrections. (b) Net growth of one dollar for the long-only max Sharpe book. Brackets are 95\% stationary block bootstrap intervals.}}
+  \parbox{140mm}{\raggedright\figcap{Baseline before and after the corrections, 2006 to 2015.}{(a) One-year rolling mean of the rank IC between the model score and the next-period FF5 residual return, weekly for the baseline and daily after the corrections. (b) Mean IC with its 95\% stationary block bootstrap interval and one-sided $p$-value. (c) Net growth of one dollar for the long-only max Sharpe book.}}
   \vspace{3mm}
   \begin{columns}[T,totalwidth=142mm]
     \begin{column}{142mm}
@@ -222,6 +224,9 @@
   \end{columns}
   \links{\toapp{ladder}{Ladder}}
 \end{frame}
+
+\input{sections/protocol}
+\input{sections/features}
 
 % Layout 2: one-line claim, two figures side by side
 \begin{frame}[label=alpha]{\todo{Q-style title, e.g. Which deep encoder forecasts best?}}

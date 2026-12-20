@@ -1,0 +1,177 @@
+% Appendix frames for chapter 5: one frame per feature family, then the S3 rule.
+% \famtab{caption title}{caption text}{rows}
+\newcommand{\famtab}[3]{%
+  \tabcap{#1}{#2}\vspace{1mm}
+  {\centering\fontsize{7.6}{9.4}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}l X l@{}}
+    \toprule
+    Feature & Definition & Windows \\
+    \midrule
+    #3
+    \bottomrule
+  \end{tabularx}\par}}
+\newcommand{\famsrc}[2]{\vspace{1.5mm}{\fontsize{7.8}{9.6}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.6mm}
+    \item #1
+    \item #2
+  \end{itemize}}}
+
+\begin{frame}[label=f-mom]\apptitle{f-mom}{Momentum and reversal features}
+  \vspace{-3mm}
+  \famtab{Momentum and reversal, 18 features.}{Representative members. $R_{i}(a,b)$ is the total return from month $t-a$ to month $t-b$, $e_{i,t}$ the FF5 residual return, $u_{i,d}$ the relative volume on day $d$.}{
+    mom\_12\_1 & $R_i(12,1)$, past year skipping the last month & 12 months \\
+    mom\_lag\_12\_7 & $R_i(12,7)$, lagged momentum & 6 months \\
+    rev\_lt\_60\_13 & $R_i(60,13)$, long-term reversal & 4 years \\
+    ret\_5d, ret\_20d & cumulative return of the last 5 or 20 days & 5, 20 days \\
+    wmom\_1m & $\sum_d u_{i,d}\, r_{i,d} \,/ \sum_d u_{i,d}$, volume-weighted return & 1, 3 months \\
+    resid\_mom\_12\_1 & $\sum_{s=t-252}^{t-21} e_{i,s}$ divided by its standard deviation & 12 months \\
+    season\_hs & mean return in the same calendar month of past years & 1 to 10 years \\
+  }
+  \famsrc{Sources: Jegadeesh and Titman (1993), De Bondt and Thaler (1985), Novy-Marx (2012), Heston and Sadka (2008), Blitz, Huij and Martens (2011).}{Windows are the standard ones of these papers, 21 trading days to a month, no tuning on our data.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=f-vol]\apptitle{f-vol}{Volatility, tail and beta features}
+  \vspace{-3mm}
+  \famtab{Volatility, tails and beta, 30 features.}{Representative members. $m_t$ is the market return $\mathrm{Mkt\text{-}RF}_t + r^f_t$, $\epsilon_{i,t}$ the CAPM or FF3 residual, $r^{\pm}$ and $m^{\pm}$ the positive and negative parts.}{
+    std\_1m & standard deviation of daily returns & 21, 63 days \\
+    ivol\_ff3\_1m & standard deviation of FF3 residuals & 21, 63 days \\
+    hl\_1m & $\max_{21} H_{i} \,/ \min_{21} L_{i}$, high-low range & 21, 63 days \\
+    coskew\_1y & $\mathbb{E}[\epsilon_i (m-\bar m)^2] \,/\, \big(\sqrt{\mathbb{E}[\epsilon_i^2]}\,\mathbb{E}[(m-\bar m)^2]\big)$ & 252 days \\
+    sbeta\_n\_60 & $\mathrm{Cov}(r_i^-, m^-)/\mathrm{Var}(m)$, one of four semibetas & 60, 120 days \\
+    tail\_dn\_1y & $\Pr\big(r_i < q_{10}(r_i) \mid m < q_{10}(m)\big)$ & 252 days \\
+    downside\_beta & $\mathrm{Cov}(r_i, m \mid m < \bar m)/\mathrm{Var}(m \mid m < \bar m)$ & 245 days \\
+  }
+  \famsrc{Sources: Ang, Hodrick, Xing and Zhang (2006), Harvey and Siddique (2000), Ang, Chen and Xing (2006), Bollerslev, Patton and Quaedvlieg (2022).}{Exact from daily returns and FF factors, windows follow the papers.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=f-candle]\apptitle{f-candle}{Price position and candlestick features}
+  \vspace{-3mm}
+  \famtab{Price position and candlesticks, 33 features.}{Representative members. $O_5$, $H_5$, $L_5$ are the open, high and low of the last five days, $\mathrm{VWAP}\approx(H+L+C)/3$, $r^{co}$ and $r^{oc}$ the overnight and intraday returns.}{
+    high52 & $C_{i,t}/\max_{252} C_{i}$, distance to the 52-week high & 252 days \\
+    max\_1m & largest daily return & 21 days \\
+    cl\_1m & mean of $\log(C/L)$, recovery from the low & 21 days \\
+    vc\_1m & mean of $\log(\mathrm{VWAP}/C)$ & 21 days \\
+    ksft\_5d & $(2C - H_5 - L_5)/O_5$, close inside the 5-day bar & 5 days \\
+    will\_lo\_mean & mean lower Williams shadow $(C-L)$ over $\mathrm{MA}_5(C)$ & 20 days \\
+    tow\_nr\_1m & share of days with $r^{co} > 0$ and $r^{oc} < 0$ & 21 days \\
+  }
+  \famsrc{Sources: George and Hwang (2004), Bali, Cakici and Whitelaw (2011), the KBAR features of Qlib Alpha158 (Yang et al., 2020), Lou, Polk and Skouras (2019).}{Exact from $O$, $H$, $L$, $C$, except the VWAP terms.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=f-liq]\apptitle{f-liq}{Volume and liquidity features}
+  \vspace{-3mm}
+  \famtab{Volume and liquidity, 33 features.}{Representative members. Dollar volume is $C_{i,t}V_{i,t}$, turnover is approximated by $\tau_{i,t} = V_{i,t}/\overline V_{i}$ with $\overline V_{i}$ the 252-day mean volume.}{
+    illiq\_20 & $\mathrm{mean}\big(|r_{i,t}| / C_{i,t}V_{i,t}\big)$, Amihud illiquidity & 20, 60, 252 days \\
+    log\_amt\_20 & $\log$ of mean dollar volume, a size proxy & 20 days \\
+    turn\_1m & mean of $\tau_{i,t}$ & 5, 21, 63 days \\
+    turn\_bias\_1m & 1-month over 24-month mean turnover, minus one & 1, 3 months \\
+    pv\_corr\_10 & $\mathrm{Corr}(C_{i}, \tau_{i})$, price-volume correlation & 10 days \\
+    obv\_ratio\_20 & $\sum V_{i}\,\mathrm{sign}(\Delta C_{i}) / \sum V_{i}$, normalised OBV & 20 days \\
+    mfi\_14 & money flow index & 14 days \\
+  }
+  \famsrc{Sources: Amihud (2002), Datar, Naik and Radcliffe (1998), Chordia, Subrahmanyam and Anshuman (2001), Granville (1963), Qlib Alpha158.}{Turnover terms use the relative-volume proxy, volume levels are divided by mean volume.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=f-tech]\apptitle{f-tech}{Technical indicator features}
+  \vspace{-3mm}
+  \famtab{Technical indicators, 50 features.}{Representative members with standard default parameters. Price-level indicators are divided by $C_{i,t}$ so that stocks are comparable.}{
+    bias\_12 & $100\,(C - \mathrm{MA}_{12}C)/\mathrm{MA}_{12}C$ & 6, 12, 24 days \\
+    macd\_dif & $(\mathrm{EMA}_{12}C - \mathrm{EMA}_{26}C)/C$ & 12, 26 days \\
+    rsi\_14d & relative strength index $100\,\mathrm{SMA}(\Delta C^+)/\mathrm{SMA}(|\Delta C|)$ & 6, 14 days \\
+    kdj\_k & $K = \mathrm{SMA}(\mathrm{RSV}_9, 3)$, stochastic oscillator & 9 days \\
+    adx\_14 & average directional index & 14 days \\
+    cci\_14 & $(\mathrm{TYP} - \mathrm{MA}_{14}\mathrm{TYP})/(0.015\,\mathrm{AVEDEV}_{14}\mathrm{TYP})$ & 14 days \\
+    hurst\_rs\_60 & rescaled-range Hurst statistic & 60 days \\
+  }
+  \famsrc{Sources: Wilder (1978), Lambert (1980), Achelis (2000), Ehlers (2001), Hurst (1951).}{Exact from $O$, $H$, $L$, $C$, $V$, parameters are the textbook defaults.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=f-alpha]\apptitle{f-alpha}{Formulaic alpha features}
+  \vspace{-3mm}
+  \famtab{Formulaic alphas, 106 features.}{The 101 alphas of Kakushadze (2016), 100 of them computable, and six formulas in the style of genetic-programming search. $\mathrm{rank}$ is the cross-sectional percentile, $\mathrm{Corr}_n$ a rolling correlation over $n$ days.}{
+    alpha101 & $(C - O)/(H - L + 0.001)$ & 1 day \\
+    alpha054 & $-(L - C)\,O^5 / \big((L - H)\,C^5\big)$ & 1 day \\
+    alpha042 & $\mathrm{rank}(\mathrm{VWAP} - C)/\mathrm{rank}(\mathrm{VWAP} + C)$ & 1 day \\
+    alpha012 & $\mathrm{sign}(\Delta V)\cdot(-\Delta C)$ & 1 day \\
+    gp\_alpha1 & $\mathrm{Corr}_{10}(\mathrm{VWAP}/H,\ H)$ & 10 days \\
+    gp\_alpha6 & $\sum_{5}(H + L)/C$ & 5 days \\
+  }
+  \famsrc{Sources: Kakushadze (2016), 101 formulaic alphas, \emph{Wilmott}. Windows follow the original formulas.}{VWAP is the typical price, ADV the mean share volume, industry neutralisation uses the sector.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=f-rel]\apptitle{f-rel}{Relation and network features}
+  \vspace{-3mm}
+  \famtab{Relations and networks, 14 features.}{Representative members. Peers are other stocks of the same sector or industry, or of the same US state but a different sector. The network links the 10\% of pairs with the largest $|\rho|$ of daily returns from month $t-12$ to $t-1$.}{
+    sec\_mom\_1m & mean return of the sector peers & 21, 63 days \\
+    ind\_mom\_1m & mean return of the industry peers & 21 days \\
+    inducorr & mean return correlation with the sector peers & 21 days \\
+    geogcorr & mean return correlation with same-state peers & 21 days \\
+    net\_eigcent & eigenvector centrality in the correlation network & 12 months \\
+    net\_spill\_20 & mean return of the network neighbours & 20 days \\
+  }
+  \famsrc{Sources: Moskowitz and Grinblatt (1999), Hou (2007), Pirinsky and Wang (2006), Pu et al.\ (2023).}{Sector, industry and state are taken from the 2020 snapshot, an approximation for earlier years.}
+  \links{\back{features}{Feature families}}
+\end{frame}
+
+\begin{frame}[label=s3]\apptitle{s3}{Selection rule S3 in detail}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{cbox}{Algorithm, run in every refit year}{62mm}
+        \fontsize{7.6}{9.6}\selectfont
+        \textbf{Input}: S2 features $j = 1,\dots,k$ with daily ICs $\mathrm{IC}_{j,t}$ on the 5-year window\\[1mm]
+        1.\ Align signs, $\mathrm{IC}_{j,t} \leftarrow s_j\,\mathrm{IC}_{j,t}$\\
+        2.\ For each pair $(j,l)$, block bootstrap $\overline{\mathrm{IC}}_j - \overline{\mathrm{IC}}_l$ and get $p_{jl}$\\
+        3.\ Wins $w_j = \#\{l : p_{jl} < 0.05\}$\\
+        4.\ Sort by $w_j$, ties by $\overline{\mathrm{IC}}_j$, the \hl{leaderboard}\\
+        5.\ Split the window into fit days and the last 250 days for validation, with a 6-day embargo\\
+        6.\ $\mathcal{C} \leftarrow \emptyset$, $\mathrm{IC}^{\mathrm{cur}}_t \leftarrow 0$\\
+        7.\ \textbf{for} $j$ in leaderboard order \textbf{do}\\
+        \hspace*{3mm} fit ridge on $\mathcal{C}\cup\{j\}$, validation ICs $\mathrm{IC}^{\mathrm{new}}_t$\\
+        \hspace*{3mm} $d_t = \mathrm{IC}^{\mathrm{new}}_t - \mathrm{IC}^{\mathrm{cur}}_t$, one-sided $p$ of $\bar d > 0$\\
+        \hspace*{3mm} \textbf{if} $p < 0.05$: $\mathcal{C} \leftarrow \mathcal{C}\cup\{j\}$, $\mathrm{IC}^{\mathrm{cur}}_t \leftarrow \mathrm{IC}^{\mathrm{new}}_t$\\
+        8.\ \textbf{return} $\mathcal{C}$
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1mm,y=1mm,
+          sbox/.style={draw=navy!35,line width=0.4pt,fill=white,rounded corners=1.2mm,inner sep=1mm,align=center,font=\fontsize{7}{8.4}\selectfont,text width=30mm},
+          parr/.style={-{Stealth[length=1.6mm,width=1.6mm]},navy,line width=0.9pt}]
+        % pairwise win matrix
+        \node[font=\fontsize{7.4}{8.6}\selectfont\bfseries,text=navy] at (12,2) {Pairwise tests};
+        \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+          \pgfmathtruncatemacro{\w}{(\i<\j)*(mod(\i*7+\j*3,4)>0)}
+          \ifnum\i=\j \fill[navy!10] (\j*4.4+1,-\i*4.4) rectangle ++(4.2,-4.2);
+          \else\ifnum\w=1 \fill[accent!70] (\j*4.4+1,-\i*4.4) rectangle ++(4.2,-4.2);
+          \else \fill[navy!25] (\j*4.4+1,-\i*4.4) rectangle ++(4.2,-4.2);\fi\fi}}
+        \node[font=\fontsize{6.4}{7.4}\selectfont,text width=24mm,align=center] at (12,-25.5) {orange: row beats column, $p_{jl}<0.05$};
+        % leaderboard
+        \node[font=\fontsize{7.4}{8.6}\selectfont\bfseries,text=navy] at (46,2) {Leaderboard};
+        \foreach \n/\w [count=\c] in {$x_4$/4,$x_1$/3,$x_5$/2,$x_2$/1,$x_3$/0}{
+          \node[anchor=west,font=\fontsize{6.6}{7.6}\selectfont] at (34,-\c*4.4+2.2) {\c.\ \n};
+          \fill[accent!70] (51,-\c*4.4+0.8) rectangle ++(\w*1.8,2.8);}
+        \draw[parr] (24.6,-11) -- (32.4,-11);
+        % greedy loop
+        \node[sbox,text width=36mm] (A) at (30,-33) {Take the next feature on the leaderboard};
+        \node[sbox,text width=36mm] (B) at (30,-42.5) {Refit ridge with it, IC on the validation days};
+        \node[sbox,text width=36mm] (C) at (30,-52) {IC gain $\bar d > 0$ with $p < 0.05$?};
+        \node[sbox,fill=accent!10,draw=accent,text width=16mm] (keep) at (14,-62.5) {\hl{keep}};
+        \node[sbox,text width=16mm] (drop) at (46,-62.5) {drop};
+        \draw[parr] (51.5,-23.5) -- (51.5,-27) -| (A.north);
+        \draw[parr] (A) -- (B); \draw[parr] (B) -- (C);
+        \draw[parr] (C.south) ++(-4,0) -- node[left,font=\fontsize{6.6}{7}\selectfont]{yes} (keep.north);
+        \draw[parr] (C.south) ++(4,0) -- node[right,font=\fontsize{6.6}{7}\selectfont]{no} (drop.north);
+        \draw[parr] (keep.west) -- ++(-4,0) |- (A.west);
+        \draw[parr] (drop.east) -- ++(4,0) |- (A.east);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \links{\back{selection}{Selection rules}}
+\end{frame}

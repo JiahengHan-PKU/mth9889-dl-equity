@@ -36,7 +36,7 @@ About 2 to 2.5 minutes. Read the script as written. Words in **bold** are the on
 
 ### Slide 7. The baseline before and after the corrections (45 seconds)
 
-> What did the corrections change? On the left is the forecast quality, the rank IC, as a one-year rolling average. Before the corrections it is around zero, minus 0.003. After the corrections it is **positive and significant**, 0.014 with a p-value of 0.003.
+> What did the corrections change? On the left is the forecast quality, the rank IC, as a one-year rolling average, navy before the corrections and orange after. The middle panel makes the difference clear. It shows the average IC with its 95% bootstrap interval. Before the corrections the interval crosses zero, the mean is minus 0.003 with a p-value of 0.69, so there is no forecast. After the corrections the whole interval lies above zero. The IC is **positive and significant**, 0.014 with a p-value of 0.003.
 >
 > On the right is the long-only book. Notice that the uncorrected baseline actually grows more. That is not skill: its universe was chosen with hindsight, and a long-only book mostly follows the market. After the corrections the strategy **does not beat the market yet**, but it now has a real forecast, so a stronger forecast can turn into profit.
 >
@@ -97,7 +97,7 @@ Give this section and the repository to your agent and ask it to explain each po
 - Wrong units, the expected return is about 340 times the target of target return: Table 2 (Part 6). Infeasible target-return weeks (329 of 520): Table 3.
 - Turnover understated by a factor of 1.6 to 2: Table 5 (Part 7).
 - Ladder table (appendix A1): `researchers/jiaheng/results/ladder/dev/rung_stats.csv`, paired tests between rungs in `step_tests.csv`, both produced by `researchers/jiaheng/tools/ladder_report.py`. Notebook Tables 6 and 7 and Figure 5 (Part 8).
-- Slide 7 figure: `researchers/jiaheng/slides/figures/fig_repair.py`. It reads R0 and R9 from `results/ladder/dev/R0.pkl` and `R9.pkl` (max Sharpe objective) and the market from the Fama-French file.
+- Slide 7 figure: `researchers/jiaheng/slides/figures/fig_repair.py`, three panels. (a) rolling IC from `results/ladder/dev/R0.pkl` and `R9.pkl`, (b) mean IC, 95% interval and one-sided p from `results/ladder/dev/rung_stats.csv`, (c) growth of $1 of the max Sharpe book plus the market from the Fama-French file.
 - Reproduction of the original notebook on November 2018 to November 2020: `run_ladder.py --period repro`, described in Part 8 of the notebook.
 
 ### Why this matters for the rest of the talk
