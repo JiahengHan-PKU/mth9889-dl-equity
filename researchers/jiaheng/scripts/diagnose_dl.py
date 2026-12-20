@@ -63,7 +63,7 @@ def fig_learning_curve():
                                            "W_mlp_S2_w50_h1024"],
                        "CNN+TF": ["W_cnn_tf_S2_w3", "A_cnn_tf_S2", "W_cnn_tf_S2_w8", "W_cnn_tf_S2_w50"],
                        "GRU": ["W_gru_S2_w3", "A_gru_S2", "W_gru_S2_w8", "W_gru_S2_w50"],
-                       "RF ridge": [None, "bench_rfridge_S2", "bench_rfridge_S2_w8", None],
+                       "RF ridge": [None, "bench_rfridge_S2", "bench_rfridge_S2_w8", "bench_rfridge_S2_w50"],
                        }.items():
         for w, i in zip((3, 5, 8, 15), ids):
             s = ic(i) if i else None
