@@ -1,60 +1,184 @@
-# MTH 9889 Final Project: Deep-Learning-Enhanced Systematic Equity Strategy
+# Deep Learning for a Systematic Equity Strategy
 
-Team: Jiaheng Han, Hao Wang (Baruch MFE, Data Science III: Deep Learning).
+Jiaheng Han, Hao Wang, Tian Tian, Yuzhuo Zhou
 
-The assignment (`course/final_project_assignment.md`) asks us to enhance the baseline systematic equity strategy
-(`course/systematic_equity_strategy.ipynb`) with deep learning, either in the alpha model, in the covariance model,
-or in both, on a top-100 S&P 500 universe from 2000 to 2020.
+Baruch College MFE, MTH 9889 Data Science III: Deep Learning, final project, December 2026
 
-## Repository layout
+[Slides (PDF)](slides/main.pdf) · [Strategy notebook](notebooks/systematic_equity_strategy.ipynb) · [Alpha research notebook](notebooks/alpha_research.ipynb) · [Research record](archive/)
+
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA%20%7C%20MPS-orange) ![Tests](https://img.shields.io/badge/tests-pytest-green)
+
+## TL;DR
+
+We repair a baseline systematic equity strategy on the 100 most liquid US stocks, then ask where deep learning helps: in the alpha model, in the covariance model, or in neither. A bag of 20 small MLPs on daily price and volume features doubles the information coefficient of the repaired baseline (IC 0.0282 against 0.0137, $p = 0.008$), and a cost-aware, FF5-neutral optimizer turns it into a net Sharpe ratio of 1.00 over 2006 to 2015. Larger and sequence networks do not beat ridge, and no deep covariance estimator beats nonlinear shrinkage. On a one-shot holdout (2016 to 2020) the edge fades to a net Sharpe of $-0.73$, which we trace to the decay of daily price and volume signals.
+
+## Overview
+
+<p align="center"><img src="docs/assets/fig_split.png" width="620"></p>
+
+Every design choice is made on data before 2016 and then frozen. Hyperparameters are tuned on 2003 to 2005, every module (features, alpha model, covariance, optimizer) is selected on an annual walk-forward over 2006 to 2015 with paired block-bootstrap tests, and 2016 to 2020 is run once at the end. Models are refitted every January on a trailing 8-year window.
+
+The pipeline has four stages.
+
+1. Baseline repair. Ten defects of the course baseline (target already known at $t$, a covariance that always falls back, expected returns in the wrong units, incomplete costs, no execution lag) are fixed one at a time in a ladder of rungs R0 to R9. Rung R9 is the reference v0.
+2. Alpha. 305 candidate features (284 factors from Hao Wang's library plus the 21 baseline features) are screened each year by univariate significance with Benjamini–Hochberg control (set S2). Seven deep encoders (MLP, LSTM, GRU, TCN, Neural ODE, Transformer, CNN-Transformer), relational modules, heads, losses and ensembles are compared against ridge. The target is the 5-day FF5 residual return from the close of $t+1$ to the close of $t+6$.
+3. Risk. Classical (sample, Ledoit–Wolf, nonlinear shrinkage), factor (IPCA, VAE), deep spectrum denoisers (deterministic, diffusion, conditional VAE), a matrix VAE and an end-to-end GMV estimator are compared on minimum-variance portfolios.
+4. Portfolio. A cost-aware optimizer maximizes $\alpha^\top w$ minus spread, fees and square-root impact, subject to dollar, FF5 and sector neutrality, a 10% volatility cap and a 5% ADV participation limit, at $10M AUM with trades at the close of $t+1$.
+
+## Main results
+
+Development period 2006 to 2015, net of all costs. 95% stationary block-bootstrap intervals in brackets.
+
+| Book | Signal | CAGR | Vol | Net Sharpe | Max DD | Turnover/yr | Cost/yr |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Long-short, FF5 neutral | **Bagged MLP** | **6.8%** | 6.7% | **1.00** [0.40, 1.54] | −10.8% | 42 | 2.9% |
+| Long-short, FF5 neutral | Baseline v0 | 0.0% | 6.0% | 0.04 | −12.3% | 39 | 3.3% |
+| Long-only | **Bagged MLP** | **14.5%** | 26.9% | **0.60** | −51.7% | | |
+| Long-only | Baseline v0 | 8.6% | | 0.41 | | | |
+| Long-only | Market | 7.3% | | 0.39 | −54.7% | | |
+
+<p align="center"><img src="docs/assets/fig_dev.png" width="780"></p>
+
+Covariance estimators, realized volatility of the capped long-only (GMV) and unconstrained (UGMV) minimum-variance portfolios, bias = realized over predicted variance, and the net Sharpe of the long-short book with each estimator.
+
+| Family | Estimator | GMV vol | UGMV vol | Bias | Net Sharpe |
+|---|---|---:|---:|---:|---:|
+| Classical | Baseline | 18.19% | 14.14% | 2.44 | |
+| | Ledoit–Wolf | 17.73% | 12.91% | 1.18 | 1.00 |
+| | Nonlinear shrinkage | 17.72% | 12.38% | 1.13 | 1.01 |
+| Factor | IPCA | 17.63% | 14.44% | 1.06 | 0.95 |
+| | VAE factor | 17.52% | 14.03% | 1.22 | 0.98 |
+| Deep spectrum | Det | 17.65% | 12.38% | 1.10 | 1.04 |
+| | Diffusion | 17.65% | 12.39% | 1.16 | 1.04 |
+| | Conditional VAE | 17.65% | 12.33% | 1.17 | 1.05 |
+| Matrix, decision | Matrix VAE | 17.78% | 12.59% | 1.25 | 0.99 |
+| | End-to-end GMV | 17.71% | 12.18% | 1.65 | 1.05 |
+| Book default | FF5 factor model | | | | 1.00 |
+
+Holdout 2016 to 2020, run once with the frozen design.
+
+| Signal | IC | Long-short CAGR | Net Sharpe | Max DD | Long-only Sharpe |
+|---|---:|---:|---:|---:|---:|
+| Bagged MLP | 0.0113 ($p = 0.052$) | −4.4% | −0.73 [−1.55, 0.08] | −28.7% | 0.92 |
+| All features (S1) | 0.0160 ($p = 0.011$) | | −0.36 | | |
+| Baseline v0 | 0.0042 | | −0.76 | | |
+| Market | | | | | 0.92 |
+
+<p align="center"><img src="docs/assets/fig_holdout.png" width="780"></p>
+
+Key findings.
+
+- Small networks win. The 2-layer MLP of width 32 (2.3k parameters) is almost linear, and wider or sequence networks add nonlinear signal but lose as much linear signal. Bagging 20 bootstrap networks is the best ensemble.
+- Hedging matters as much as the signal. Neutralizing all five FF5 betas raises the net Sharpe from 0.65 (market and sector neutral) to 1.00 ($p = 0.03$).
+- The covariance choice hardly matters once the book is hedged. Every estimator gives a net Sharpe between 0.95 and 1.05, so the book keeps the FF5 factor model of its own hedges.
+- The edge decays gradually. The median $|t|$ of the 305 features falls from 2.8 in 2003 to 1.5 in 2013, and Benjamini–Hochberg selects 3 features in 2015 and none in four of the five holdout years (slides, appendix A15).
+
+## Repository structure
 
 ```
 mth9889-dl-equity/
-├── course/                 Instructor material, read-only: assignment and the original baseline notebook
-├── data/
-│   ├── raw/                Raw inputs (parquet tracked as .zip; unzip with scripts/get_data.sh)
-│   ├── interim/            Intermediate artefacts (git-ignored)
-│   └── processed/          Model-ready panels / tensors (git-ignored)
-├── src/eqdl/               Shared, installable library (`pip install -e .`); stable code promoted from researchers/
-├── researchers/
-│   ├── hao/                Hao Wang's workspace (his original project, kept verbatim)
-│   └── jiaheng/            Jiaheng Han's workspace (notebooks, tools, scripts, configs, logs, results, figures)
-├── report/                 Joint final deliverables (merged notebook, report, figures)
-├── tests/                  Tests for src/eqdl
-├── env/                    Environment spec (requirements.txt) and per-platform lock files
-├── scripts/                setup_env.sh, get_data.sh, check_env.py
+├── notebooks/        Final notebooks: the repaired baseline and the full alpha, risk and portfolio study
+├── slides/           Presentation: LaTeX sources, figure scripts (figures/), speaker scripts, main.pdf
+├── scripts/          Experiment entry points and tmux launchers (*.sh)
+├── tools/            Helpers imported by the notebooks
+├── docs/             Research reports and README assets
+├── src/eqdl/         Installable library: data layer, features, models, optimizer, backtest, statistics, leakage tests
+├── tests/            pytest suite for src/eqdl
+├── data/             Raw inputs (parquet tracked as .zip), interim and processed panels (git-ignored)
+├── course/           Course material, read-only: assignment and the original baseline notebook
+├── archive/          Research record of the project, kept as it was
+│   ├── hao/          Hao Wang's original pipeline (factor library, AlphaNet, risk models, report)
+│   └── jiaheng/      Jiaheng Han's workspace, including results/ (every table and score file) and logs/
+├── env/              Environment spec and per-platform lock files
 └── pyproject.toml
 ```
 
-### Working model: independent but connected research
+The final code lives at the top level. Scripts and notebooks read and write their results under `archive/jiaheng/results/`, so the record and the final version share one copy of the outputs (`eqdl.paths.JIAHENG_DIR`).
 
-Each researcher owns one directory under `researchers/` and is the only one who edits it, so the two lines of
-work never conflict in git. Results flow between the two in three ways:
-
-1. **Read the other's results.** Cached scores, logs and tables are committed under each workspace
-   (e.g. `researchers/hao/cache/results/`), so anyone can load them directly.
-2. **Import the other's code without copying it.** `eqdl.paths.use_hao_modules()` puts Hao's directory on
-   `sys.path`, so his modules import exactly as in his own notebook:
-
-   ```python
-   from eqdl.paths import use_hao_modules, HAO_RESULTS
-   use_hao_modules()
-   import models as hao_models                    # AlphaNet, WPCC loss, seed-batched trainer
-   import risk as hao_risk                        # NLS, diffusion / deterministic eigenvalue denoisers, IPCA
-   scores = pd.read_parquet(HAO_RESULTS / "DL_full_scores.parquet")
-   ```
-3. **Promote shared code.** When a function is stable and both of us need it, move it into `src/eqdl/`
-   (with a test in `tests/`) through a pull request; both workspaces then import it from `eqdl`.
-
-Branching: one branch per researcher topic (`jiaheng/<topic>`, `hao/<topic>`), merged into `main` by pull request.
-
-## Setup
+## Installation
 
 ```bash
 git clone <repo-url> && cd mth9889-dl-equity
 bash scripts/get_data.sh        # unzip the raw parquet
-bash scripts/setup_env.sh       # conda env MTH9889: macOS (MPS) or Linux (CUDA, e.g. DGX Spark)
+bash scripts/setup_env.sh       # conda env MTH9889: macOS (MPS) or Linux (CUDA)
 conda activate MTH9889
+python scripts/check_env.py     # key imports and the available accelerator
+pytest -q tests                 # library tests, including the look-ahead truncation tests
 ```
 
-`setup_env.sh` writes a lock file `env/lock-<OS>-<arch>.txt` with the exact versions installed on that machine.
+`setup_env.sh` installs `env/requirements.txt` and `pip install -e .`, then writes `env/lock-<OS>-<arch>.txt` with the exact versions. The experiments were run on an NVIDIA DGX Spark (GB10 GPU, 20 ARM cores, 121 GB unified memory).
+
+## Data
+
+Daily prices and volumes of a 2020 S&P 500 ticker snapshot from 1998 to 2020 and the daily Fama–French five factors, provided by the course (`data/raw/`). The universe is the point-in-time top 100 stocks by trailing dollar volume. `adj_close` is split-adjusted only, so total returns add dividends explicitly. The snapshot has survivorship bias, which we note as a limitation.
+
+## Reproducing the results
+
+Run from the repository root with the `MTH9889` environment. Long jobs have a tmux launcher in `scripts/`.
+
+```bash
+# 1. Baseline repair ladder (rungs R0 to R9) and its statistics
+python scripts/run_ladder.py --period dev
+python scripts/analyze_ladder.py
+
+# 2. Factor pool, look-ahead check and yearly feature selection (S0 to S4)
+python scripts/build_factor_pool.py
+python scripts/check_factor_pool_lookahead.py
+python scripts/run_factor_selection.py
+python scripts/feature_significance.py          # per-year significance of all features (appendix A15)
+
+# 3. Deep alpha models: tune on 2003-2005, freeze, walk forward over 2006-2015
+python scripts/run_dl.py --stage A --set S2 --candidates mlp lstm gru tcn cnn_tf tf gru_ode
+python scripts/run_benchmarks.py --set S2 --models ridge rfridge lgbm
+bash scripts/queue_bag.sh                       # adopted model: 20 bagged MLPs, 8-year window
+python scripts/tune_trace.py --candidates mlp lstm gru tcn cnn_tf tf gru_ode
+python scripts/frozen_curve.py --candidates mlp lstm gru tcn cnn_tf tf gru_ode
+bash scripts/queue_placebo_bag.sh               # label-permutation placebos
+
+# 4. Covariance study
+bash scripts/run_risk_study.sh
+
+# 5. Costs and the optimizer
+python scripts/tcost_inputs.py
+python scripts/opt_ls.py --tune                 # kappa x half-life grid on 2003-2005
+python scripts/opt_ls.py --hl 0 --kappa 2 --neutral ff5 --configs compare
+python scripts/monetisation_table.py
+
+# 6. Holdout 2016-2020, run once after every choice above is frozen
+python scripts/holdout_prep.py
+bash scripts/queue_holdout.sh
+python scripts/opt_ls.py --holdout --hl 0 --kappa 2 --neutral ff5 --configs compare
+```
+
+Figures and slides are rebuilt from the saved results.
+
+```bash
+cd slides/figures && for f in fig_*.py; do python "$f"; done && cd ..
+./build.sh                                      # writes slides/main.pdf
+```
+
+Every figure script reads the tables listed in its docstring, so a single figure can be regenerated without rerunning the experiments.
+
+## Evaluation
+
+Signals are scored by the mean daily rank IC with the 5-day FF5 residual return, and books by net CAGR, volatility, Sharpe and Sortino ratios, maximum drawdown, turnover and costs. Every comparison is paired on common days and tested with a stationary block bootstrap (Politis–White block length). Leakage is guarded by truncation tests at the data, feature and model layers (`src/eqdl/leakage`), by an embargo between every training label and the first decision it informs, and by label-permutation placebos ($p = 1/101$).
+
+## Notebooks
+
+- `notebooks/systematic_equity_strategy.ipynb` follows the structure of the course baseline and documents the repairs: data and universe, FF5 betas and the target, features, model, risk model, optimizer, backtest engine and timing, the ladder, look-ahead checks, and the step from the repaired baseline to the deep pipeline.
+- `notebooks/alpha_research.ipynb` covers the factor pool and feature selection, the deep alpha models and their diagnostics, the adoption of the bagged MLP, the portfolio stage and the holdout.
+
+## Citation
+
+```bibtex
+@misc{han2026dlequity,
+  title  = {Deep Learning for a Systematic Equity Strategy},
+  author = {Han, Jiaheng and Wang, Hao and Tian, Tian and Zhou, Yuzhuo},
+  year   = {2026},
+  note   = {Baruch College MFE, MTH 9889 final project}
+}
+```
+
+## Acknowledgements
+
+The baseline strategy and the data come from the MTH 9889 course material in `course/`. The factor library, the spectrum denoisers and the first deep pipeline are Hao Wang's (`archive/hao/`). The full reference list is in the appendix of the slides.

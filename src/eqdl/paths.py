@@ -6,9 +6,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_RAW = ROOT / "data" / "raw"
 DATA_INTERIM = ROOT / "data" / "interim"
 DATA_PROCESSED = ROOT / "data" / "processed"
-HAO_DIR = ROOT / "researchers" / "hao"
+HAO_DIR = ROOT / "archive" / "hao"
 HAO_RESULTS = HAO_DIR / "cache" / "results"
-JIAHENG_DIR = ROOT / "researchers" / "jiaheng"
+JIAHENG_DIR = ROOT / "archive" / "jiaheng"
 
 
 def use_hao_modules() -> Path:
@@ -18,7 +18,7 @@ def use_hao_modules() -> Path:
     so his directory itself must be on the path rather than being imported as a package.
 
     Returns:
-        The path that was added, i.e. ``researchers/hao``.
+        The path that was added, i.e. ``archive/hao``.
 
     Example:
         >>> from eqdl.paths import use_hao_modules, HAO_RESULTS

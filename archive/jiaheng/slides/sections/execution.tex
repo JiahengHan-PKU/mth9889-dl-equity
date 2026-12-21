@@ -1,0 +1,120 @@
+% Chapter 8: portfolio construction and results (matches scripts/opt_ls.py, ls_grid.py, monetisation_table.py)
+\newcommand{\optdef}[1]{\par\vspace{0.8mm}{\fontsize{7.3}{8.8}\selectfont\raggedright #1\par}}
+\newcommand{\boxeq}[2]{\par\vspace{0.3mm}\noindent\makebox[\linewidth]{\hspace{1mm}\hfill$\displaystyle #1$\hfill\refstepcounter{equation}\label{#2}\makebox[6mm][r]{(\theequation)}}\par}
+\begin{frame}[label=execution]{\chap{8}{From signal to positions: the optimizer}}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.555\textwidth}
+      \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Objective: expected return minus trading costs}{20mm}
+        \boxeq{\max_{w}\ \alpha^\top w - \kappa\sum_i\Big[c_i\,\lvert\Delta w_i\rvert + k_i\,\lvert\Delta w_i\rvert^{3/2}\Big]}{eq:opt}
+        \optdef{$w$ weights, $\Delta w = w - w_{t-1}$ the trade, $c_i$ spread and fees, $k_i$ impact, $\kappa = 2$.}
+      \end{cbox}
+      \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Constraints: hedges and risk limits}{20.5mm}
+        \boxeq{\mathbf 1^\top w = 0,\quad B^\top w = 0,\quad G^\top w = 0,\quad \lVert w\rVert_1 \le 2}{eq:cons}
+        \boxeq{\lvert w_i\rvert \le 3\%,\ \lvert\Delta w_i\rvert\,\mathrm{AUM} \le 5\%\,\mathrm{ADV}_i,\ \sqrt{252\,w^\top\Sigma w} \le 10\%}{eq:cons2}
+        \optdef{$B$ FF5 betas, $G$ sector dummies, so the book is \hl{dollar, factor and sector neutral}.}
+      \end{cbox}
+      \begin{cbox}[fontupper=\fontsize{7.6}{9.2}\selectfont,top=0.8mm,bottom=0.6mm,fonttitle=\fontsize{8}{9}\selectfont\bfseries,toptitle=0mm,bottomtitle=0mm,natural height,bottom=1mm,before skip=0mm,after skip=1mm]{Expected return from the score}{16.5mm}
+        \boxeq{\alpha_i = \mathrm{IC}\cdot\sigma_i\cdot\sqrt 5\cdot z_{i,t}}{eq:grinold}
+        \optdef{$z_{i,t}$ daily z-score, $\sigma_i$ volatility, IC $= 0.028$ \citel{gk2000}{(Grinold, Kahn 2000)}.}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.425\textwidth}
+      \centering
+      \includegraphics[width=45mm]{figures/fig_neutral.pdf}\par\vspace{0.5mm}
+      {\raggedright\figcap{Hedging choices, 2006 to 2015.}{(a) Net Sharpe of the bagged MLP books, 95\% bootstrap intervals. (b) OLS loadings of daily net returns on FF5. Hedging all five betas lifts the net Sharpe from 0.65 to 1.00 ($p = 0.03$).}}
+    \end{column}
+  \end{columns}
+  \links{\toapp{opt-tune}{Tuning and mappings}}
+\end{frame}
+
+\begin{frame}[label=tcost]{\chap{8}{Trading costs}}
+  \vspace{-4mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.555\textwidth}
+      \fontsize{7.6}{9.1}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.6mm}
+        \item The \hl{half-spread} grows with volatility above a half-tick floor, $a$ set so that the 2015 mean is 1.4 bp.
+          \vspace{0.3mm}\begin{equation}C^{\mathrm{spr}}_i = s_i\,\lvert\Delta w_i\rvert,\qquad s_i = \max\big(\$0.005/P_i,\ a\,\sigma_i\big)\label{eq:spread}\end{equation}\vspace{-2.8mm}
+        \item \hl{Fees} on sales follow the dated \citel{sec31}{SEC Section 31} and \citel{taf}{FINRA TAF} schedules, plus a 0.5 bp commission and a 50 bp borrow fee on shorts \citel{davolio2002}{(D'Avolio 2002)}.
+          \vspace{0.3mm}\begin{equation}C^{\mathrm{fee}}_i = \Big(f^{\mathrm{SEC}}_t + \frac{f^{\mathrm{TAF}}_t}{P_i}\Big)\lvert\Delta w_i^-\rvert + 0.5\,\mathrm{bp}\,\lvert\Delta w_i\rvert + \frac{50\,\mathrm{bp}}{252}\,\lvert w_i^-\rvert\label{eq:fees}\end{equation}\vspace{-2.8mm}
+        \item \hl{Impact} follows the square-root law \citel{athl2005}{(Almgren et al.\ 2005}, \citel{toth2011}{T\'oth et al.\ 2011)} with $Y = 1$, and 0.5 or 1.5 as stress cases.
+          \vspace{0.3mm}\begin{equation}\boxed{C^{\mathrm{imp}}_i = Y\,\sigma_i\,\lvert\Delta w_i\rvert\sqrt{\lvert\Delta w_i\rvert\,\mathrm{AUM}/\mathrm{ADV}_i}}\label{eq:impact}\end{equation}\vspace{-2.8mm}
+          \begin{itemize}
+            \item $\sigma_i$ the 60-day volatility, ADV the 20-day dollar volume, $P_i$ the price.
+            \item $\Delta w_i^-$ the sales, $w_i^-$ the shorts, all costs in fractions of AUM.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.425\textwidth}
+      \centering
+      \includegraphics[width=50mm]{figures/fig_costs.pdf}\par\vspace{0.5mm}
+      {\raggedright\figcap{Costs of the long-short book, 2006 to 2015.}{(a) Annual gross return, costs and net return at \$10M with $Y = 1$, turnover 42 times a year. (b) Net Sharpe against AUM, 95\% bootstrap band for $Y = 1$.}}
+    \end{column}
+  \end{columns}
+  \links{\toapp{spread}{Half-spread}}
+\end{frame}
+
+\begin{frame}[label=horizon]{\chap{8}{How long does the alpha last?}}
+  \vspace{-3mm}
+  \centering
+  \includegraphics[width=114mm]{figures/fig_horizon.pdf}\par\vspace{1mm}
+  {\raggedright\figcap{Horizon of the signal, 2006 to 2015.}{(a) Rank IC of the bagged MLP with the residual return of each single day $h$ after the trade ($h = 1$ is day $t+2$), 95\% intervals, orange if $p < 0.05$. (b) Ridge and random-feature ridge trained on $H$-day labels, IC with the 5-day label. (c) Dollar, beta and sector neutral rank books held as $L$ daily tranches at \$10M, 95\% band for net.}}
+  \vspace{0.8mm}
+  {\small\begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item The signal pays on the \hl{first two days} (IC 0.011 and 0.009, $p < 0.01$), later days are not significant.
+    \item Training on 1 to 5-day labels gives the same 5-day IC. 10 and 20-day labels lose up to a third.
+    \item A fixed holding period trades alpha against costs. Daily rebalancing loses money net, longer books are flat at 0.6 to 0.7. The optimizer trades only when the alpha pays for the cost and earns \hl{1.00}.
+  \end{itemize}}
+  \links{\toapp{ls-grid}{Rolling books}}
+\end{frame}
+
+\begin{frame}[label=results]{\chap{8}{Development period: the deep signal pays}}
+  \vspace{-1.5mm}
+  \centering
+  \includegraphics[width=108mm]{figures/fig_dev.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Growth of \$1 net of costs, 2006 to 2015.}{Same optimizer, costs and execution for both signals, AUM \$10M. Long-short is FF5 and sector neutral at 10\% volatility, long-only is fully invested with 5\% tracking error to equal weight.}}
+  \vspace{1mm}
+  {\centering\fontsize{7.6}{9}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{@{}llrrcrrrr@{}}
+    \toprule
+    Book & Signal & CAGR & Vol & Net Sharpe [95\%] & MaxDD & Turnover & Cost/yr & $p$ vs v0 \\
+    \midrule
+    Long-short & Bagged MLP & \hl{6.8\%} & 6.7\% & \hl{1.00} [0.40, 1.54] & \hl{$-$10.8\%} & 42 & 2.9\% & \hl{0.002} \\
+     & Baseline v0 & 0.0\% & 6.0\% & 0.04 [$-$0.51, 0.59] & $-$12.3\% & 39 & 3.3\% & \\
+    \midrule
+    Long-only & Bagged MLP & \hl{14.5\%} & 26.9\% & \hl{0.60} [0.10, 1.24] & $-$51.7\% & 37 & 2.4\% & \hl{0.001} \\
+     & Baseline v0 & 8.6\% & 26.0\% & 0.41 [$-$0.10, 1.07] & $-$57.6\% & 26 & 2.1\% & \\
+     & Market & 7.3\% & 20.9\% & 0.39 & $-$54.7\% & & & \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{1mm}
+  {\small\begin{itemize}
+    \item The same optimizer turns v0 into nothing and the deep signal into a \hl{net Sharpe of 1.00} ($p = 0.002$).
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}[label=holdout]{\chap{8}{Holdout 2016 to 2020: the edge fades}}
+  \vspace{-1.5mm}
+  \centering
+  \includegraphics[width=104mm]{figures/fig_holdout.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Frozen design run once on 2016 to 2020.}{(a) Mean daily rank IC by year, 95\% block bootstrap intervals for the bag. (b, c) Growth of \$1 net of costs. When S2 selects nothing the bag uses all features.}}
+  \vspace{1mm}
+  {\centering\fontsize{7.6}{9}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{@{}llrcrcr@{}}
+    \toprule
+    Book & Signal & IC & $p$ (IC $>0$) & CAGR & Net Sharpe [95\%] & MaxDD \\
+    \midrule
+    Long-short & Bagged MLP & 0.0113 & 0.052 & $-$4.4\% & $-$0.73 [$-$1.55, 0.08] & $-$28.7\% \\
+     & Bagged MLP, all features & \hl{0.0160} & \hl{0.011} & $-$2.2\% & $-$0.36 [$-$1.19, 0.46] & $-$20.8\% \\
+     & Baseline v0 & 0.0042 & 0.24 & $-$4.1\% & $-$0.76 [$-$1.65, 0.11] & $-$20.9\% \\
+    \midrule
+    Long-only & Bagged MLP & & & 20.8\% & 0.92 [0.15, 1.99] & $-$35.0\% \\
+     & Market & & & 18.7\% & 0.92 & $-$34.3\% \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{1mm}
+  {\small\begin{itemize}\setlength{\itemsep}{0.3mm}
+    \item The IC falls from 0.048 in 2016 to \hl{about zero from 2018}, gross Sharpe $-0.30$. The decay showed in 2014 and 2015 already \citel{mp2016}{(McLean and Pontiff 2016)}.
+  \end{itemize}}
+\end{frame}

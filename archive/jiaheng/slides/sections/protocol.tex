@@ -1,0 +1,113 @@
+% Chapter 4: research framework
+\begin{frame}[label=protocol]{\chap{4}{Improving the pipeline one module at a time}}
+  \vspace{-4mm}
+  {\small Each candidate replaces \hl{one module} of the corrected baseline while everything else stays fixed.\par}
+  \vspace{2mm}\centering
+  \begin{tikzpicture}[x=1mm,y=1mm,
+      card/.style={draw=accent!70,line width=0.4pt,fill=accent!5,rounded corners=0.8mm,text width=29mm,minimum height=5.2mm,execute at begin node={\hyphenpenalty=10000},inner sep=0.6mm,align=center,font=\fontsize{6.9}{7.6}\selectfont},
+      chip/.style={draw=accent!70,line width=0.4pt,fill=accent!5,rounded corners=0.8mm,minimum height=4.6mm,inner sep=0.6mm,align=center,font=\fontsize{6.9}{7.6}\selectfont},
+      inc/.style={draw=none,fill=navy,text=white,rounded corners=1mm,text width=29mm,minimum height=10mm,inner sep=0.8mm,align=center,font=\fontsize{7.2}{8.4}\selectfont},
+      parr/.style={-{Stealth[length=1.8mm,width=1.8mm]},navy,line width=1pt},
+      sarr/.style={-{Stealth[length=1.6mm,width=1.6mm]},accent,line width=0.9pt},
+      nd/.style={circle,draw=navy,fill=white,line width=0.35pt,inner sep=0pt,minimum size=1.5mm},
+      hd/.style={font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy}]
+    \def\ca{16.75}\def\cb{52.75}\def\cc{88.75}\def\cd{124.75}
+    \foreach \x in {\ca,\cb,\cc,\cd}{\fill[accent!4,rounded corners=1.5mm] (\x-17.25,0) rectangle (\x+17.25,-38);}
+    \node[hd] at (\ca,-2.6) {Features};
+    \node[hd] at (\cb,-2.6) {Alpha model};
+    \node[hd] at (\cc,-2.6) {Covariance};
+    \node[hd] at (\cd,-2.6) {Portfolio and execution};
+    % features
+    \node[card,anchor=north,minimum height=6.6mm] at (\ca,-6) {All 305 features of the pool};
+    \node[card,anchor=north,minimum height=6.6mm] at (\ca,-13.75) {Systematic selection, redone every year};
+    \node[card,anchor=north,minimum height=6.6mm] at (\ca,-21.5) {Interactions with the market regime};
+    \node[card,anchor=north,minimum height=6.6mm] at (\ca,-29.25) {Clustering in the correlation network};
+    % alpha: mini MLP card
+    \node[card,anchor=north,minimum height=10mm] (mlp) at (\cb,-6) {};
+    \foreach \i in {1,...,4}{\node[nd] (a\i) at (\cb-11,-11+1.8*2.5-1.8*\i) {};}
+    \foreach \i in {1,...,5}{\node[nd] (b\i) at (\cb-5.5,-11+1.8*3-1.8*\i) {};}
+    \foreach \i in {1,...,3}{\node[nd] (c\i) at (\cb,-11+1.8*2-1.8*\i) {};}
+    \node[nd,fill=accent,draw=accent] (o) at (\cb+5.5,-11) {};
+    \foreach \i in {1,...,4}{\foreach \j in {1,...,5}{\draw[navy!40,line width=0.25pt] (a\i) -- (b\j);}}
+    \foreach \i in {1,...,5}{\foreach \j in {1,...,3}{\draw[navy!40,line width=0.25pt] (b\i) -- (c\j);}}
+    \foreach \j in {1,...,3}{\draw[navy!40,line width=0.25pt] (c\j) -- (o);}
+    \foreach \i in {1,...,4}{\node[nd] at (a\i) {};}
+    \foreach \i in {1,...,5}{\node[nd] at (b\i) {};}
+    \foreach \i in {1,...,3}{\node[nd] at (c\i) {};}
+    \node[font=\fontsize{6.9}{7.6}\selectfont,anchor=west,align=left] at (\cb+7.3,-11) {MLP\\[-0.3mm]$\hat y_{i,t}$};
+    \node[chip,anchor=north west] at (\cb-15.25,-17.2) {GRU};
+    \node[chip,anchor=north] at (\cb,-17.2) {LSTM};
+    \node[chip,anchor=north east] at (\cb+15.25,-17.2) {TCN};
+    \node[chip,anchor=north west] at (\cb-15.25,-22.2) {Transformer};
+    \node[chip,anchor=north east] at (\cb+15.25,-22.2) {Neural ODE};
+    \node[chip,anchor=north west] at (\cb-15.25,-27.2) {GNN};
+    \node[chip,anchor=north east] at (\cb+15.25,-27.2) {FactorVAE head};
+    \node[card,anchor=north] at (\cb,-32.2) {Bagging and boosting};
+    % covariance
+    \node[card,anchor=north] at (\cc,-6) {\citel{lw2020}{Nonlinear shrinkage}};
+    \node[card,anchor=north] at (\cc,-12.3) {Deep factor model (IPCA)};
+    \node[card,anchor=north] at (\cc,-18.6) {Diffusion denoiser};
+    \node[card,anchor=north] at (\cc,-24.9) {VAE latent factors};
+    \node[card,anchor=north] at (\cc,-31.2) {End-to-end estimator};
+    % portfolio
+    \node[card,anchor=north,minimum height=6.6mm] at (\cd,-6) {Long--short rank book};
+    \node[card,anchor=north,minimum height=6.6mm] at (\cd,-13.75) {Cost-aware optimizer};
+    \node[card,anchor=north,minimum height=6.6mm] at (\cd,-21.5) {Factor neutrality};
+    \node[card,anchor=north,minimum height=6.6mm] at (\cd,-29.25) {Holding horizon $L$};
+    % swap arrows
+    \foreach \x in {\ca,\cb,\cc,\cd}{\draw[sarr] (\x,-38.5) -- node[right=0.4mm,font=\fontsize{6.6}{7}\selectfont\itshape,text=accent]{swap in} (\x,-42.2);}
+    % incumbent pipeline
+    \node[inc,anchor=north] (i1) at (\ca,-43) {21 baseline features};
+    \node[inc,anchor=north] (i2) at (\cb,-43) {ElasticNet, random forest and XGBoost};
+    \node[inc,anchor=north] (i3) at (\cc,-43) {Ledoit--Wolf on returns};
+    \node[inc,anchor=north] (i4) at (\cd,-43) {Long-only max Sharpe, next-close trade};
+    \draw[parr] (i1) -- (i2); \draw[parr] (i2) -- (i3); \draw[parr] (i3) -- (i4);
+    % metric brackets
+    \draw[navy,line width=0.6pt,decorate,decoration={brace,mirror,amplitude=1.6mm}] (0,-54.6) -- (69.5,-54.6);
+    \node[font=\fontsize{8}{9.4}\selectfont,text=navy] at (34.75,-59.4) {Judged by the daily \hl{rank IC}};
+    \draw[navy,line width=0.6pt,decorate,decoration={brace,mirror,amplitude=1.6mm}] (72,-54.6) -- (141.5,-54.6);
+    \node[font=\fontsize{8}{9.4}\selectfont,text=navy] at (106.75,-59.4) {Judged by the daily \hl{net PnL}};
+  \end{tikzpicture}\par
+  \vspace{1mm}
+  {\small A candidate replaces the incumbent v0 only if it wins the \hyperlink{abtest}{\hl{A/B test}}.\par}
+\end{frame}
+
+\begin{frame}[label=abtest]{\chap{4}{The A/B test behind every change}}
+  \vspace{-4mm}
+  {\small Every test uses the \hl{development years 2006 to 2015}, walk-forward and out of sample, see Figure~\ref{fig:split}.\par}
+  \vspace{1mm}\centering
+  \begin{tikzpicture}[x=1mm,y=1mm,
+      sbox/.style={draw=navy!35,line width=0.4pt,fill=white,rounded corners=1.2mm,inner sep=1mm,align=center,font=\fontsize{7.2}{8.6}\selectfont},
+      parr/.style={-{Stealth[length=1.8mm,width=1.8mm]},navy,line width=1pt},
+      hd/.style={font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy,anchor=north}]
+    \fill[navy!6,rounded corners=1.5mm] (0,0) rectangle (25,-34);
+    \fill[navy!6,rounded corners=1.5mm] (29,0) rectangle (79,-34);
+    \fill[navy!6,rounded corners=1.5mm] (83,0) rectangle (142,-34);
+    \node[hd] at (12.5,-1.6) {Two pipelines};
+    \node[hd] at (54,-1.6) {Daily difference};
+    \node[hd] at (112.5,-1.6) {Day-block bootstrap};
+    \node[sbox,fill=navy,text=white,draw=none,text width=19mm] (A) at (12.5,-12) {A, incumbent\\ daily IC or PnL};
+    \node[sbox,fill=accent,text=white,draw=none,text width=19mm] (B) at (12.5,-25) {B, candidate\\ daily IC or PnL};
+    \node[font=\fontsize{7.2}{8.6}\selectfont,anchor=north] at (54,-5.8) {Cumulative sum of $d_t = B_t - A_t$};
+    \node[inner sep=0pt,anchor=north] at (54,-10.3) {\includegraphics[width=42mm]{figures/fig_ab_diff.pdf}};
+    \node[font=\fontsize{7.2}{8.6}\selectfont,anchor=north] at (112.5,-5.8) {Resample blocks of days, recompute $\bar d^{\,*}$};
+    \node[inner sep=0pt,anchor=north] at (112.5,-10.3) {\includegraphics[width=42mm]{figures/fig_ab_boot.pdf}};
+    \draw[parr] (25.4,-18.5) -- (28.6,-18.5);
+    \draw[parr] (79.4,-18.5) -- (82.6,-18.5);
+    % decision
+    \draw[parr] (112.5,-34.4) -- (112.5,-37.6);
+    \node[sbox,anchor=north,text width=56mm,font=\fontsize{7.6}{9}\selectfont] (p) at (112.5,-38) {One-sided $p$ for $H_0\colon\mathbb{E}[d_t]\le 0$\\ tested with the mean $\bar d = \tfrac{1}{n}\sum_t d_t$};
+    \node[sbox,anchor=north east,fill=accent!10,draw=accent,text width=27mm] (acc) at (142,-49) {$p < 0.05$\\ \hl{accept B} as the new incumbent};
+    \node[sbox,anchor=north west,text width=27mm] (rej) at (83,-49) {$p \ge 0.05$\\ reject B and keep A};
+    \draw[parr] ($(p.south)+(8,0)$) -- ($(acc.north)+(0,0.2)$);
+    \draw[parr] ($(p.south)+(-8,0)$) -- ($(rej.north)+(0,0.2)$);
+    \node[anchor=north west,text width=78mm,align=left,font=\fontsize{7.6}{9.2}\selectfont,inner sep=0pt] at (0,-37) {%
+      \begin{itemize}\setlength{\itemsep}{0.8mm}
+        \item Whole \hl{blocks of consecutive days} are resampled, so the serial dependence of $d_t$ is kept.
+        \item The \hyperlink{ref:pw2004}{\hl{Politis--White}} rule sets the block length, so autocorrelation does not \hl{understate} the SE or the $p$-value.
+        \item If several candidates beat A but not each other, we keep the \hl{simpler}, \hl{more interpretable} one with \hl{fewer parameters}.
+      \end{itemize}};
+  \end{tikzpicture}
+  \links{\toapp{boot}{Day-block bootstrap}\enspace\toapp{blocklen}{Block length}\enspace\toapp{framework}{Pseudocode}}
+\end{frame}
+

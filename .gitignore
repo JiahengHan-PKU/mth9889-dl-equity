@@ -36,19 +36,19 @@ runs/
 
 # --- Local environment artefacts ---
 env/setup.log
-researchers/jiaheng/results/dl/scores_*.npy
+archive/jiaheng/results/dl/scores_*.npy
 
 # --- Risk study: covariance matrices and caches (large, rebuild with run_risk_study.py) ---
-researchers/jiaheng/results/risk/cov/
-researchers/jiaheng/results/risk/*/cov/
-researchers/jiaheng/results/risk/cache/
-researchers/jiaheng/results/risk/*/cache/
-researchers/jiaheng/results/risk/smoke/
-researchers/jiaheng/results/signals/
-researchers/jiaheng/results/pnl/*.pkl
-researchers/jiaheng/results/pnl/*.parquet
-researchers/jiaheng/results/monetisation/*.parquet
-researchers/jiaheng/results/tcost/inputs.npz
-researchers/jiaheng/results/dl/boost/*.npy
-researchers/jiaheng/results/risk/budget600/gmv_weights.parquet
-researchers/jiaheng/results/monetisation/daily/
+archive/jiaheng/results/risk/cov/
+archive/jiaheng/results/risk/*/cov/
+archive/jiaheng/results/risk/cache/
+archive/jiaheng/results/risk/*/cache/
+archive/jiaheng/results/risk/smoke/
+archive/jiaheng/results/signals/
+archive/jiaheng/results/pnl/*.pkl
+archive/jiaheng/results/pnl/*.parquet
+archive/jiaheng/results/monetisation/*.parquet
+archive/jiaheng/results/tcost/inputs.npz
+archive/jiaheng/results/dl/boost/*.npy
+archive/jiaheng/results/risk/budget600/gmv_weights.parquet
+archive/jiaheng/results/monetisation/daily/

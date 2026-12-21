@@ -1,0 +1,92 @@
+% Chapter 5: features and feature selection
+\newcommand{\ffam}[3]{\hyperlink{#1}{\hl{#2}}\ {\color{muted}(#3)}:}
+\begin{frame}[label=features]{\chap{5}{Feature families}}
+  \vspace{-4mm}
+  {\small The pool has \hl{305 features}, the 21 baseline features plus 284 daily factors in seven families.\par}
+  \vspace{2.5mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \fontsize{9.6}{11.8}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.8mm}
+        \item \ffam{f-mom}{Momentum and reversal}{18}
+          \begin{itemize}\item Winners of the past year keep winning, while last month's losers tend to rebound.\end{itemize}
+        \item \ffam{f-vol}{Volatility, tails and beta}{30}
+          \begin{itemize}\item Investors overpay for risky, lottery-like stocks, which then earn less.\end{itemize}
+        \item \ffam{f-candle}{Price position and candlesticks}{33}
+          \begin{itemize}\item Where the close sits in its range shows who controlled trading.\end{itemize}
+        \item \ffam{f-liq}{Volume and liquidity}{33}
+          \begin{itemize}\item Illiquid stocks pay a premium, unusual volume draws attention.\end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \fontsize{9.6}{11.8}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.8mm}
+        \item \ffam{f-tech}{Technical indicators}{50}
+          \begin{itemize}\item Trend and oscillator rules that practitioners have used for decades.\end{itemize}
+        \item \ffam{f-alpha}{Formulaic alphas}{106}
+          \begin{itemize}\item Price-volume formulas mined for holding periods of a few days.\end{itemize}
+        \item \ffam{f-rel}{Relations and networks}{14}
+          \begin{itemize}\item News reaches a stock slowly through its sector and correlation peers.\end{itemize}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  {\small Every feature uses data up to day $t$ only, checked by recomputing it on data truncated at $t$.\par}
+  \links{\begin{tabular}{@{}r@{}}\toapp{f-mom}{Momentum}\enspace\toapp{f-vol}{Volatility}\enspace\toapp{f-candle}{Candlesticks}\enspace\toapp{f-liq}{Liquidity}\\[1.2mm]\toapp{f-tech}{Technical}\enspace\toapp{f-alpha}{Formulaic alphas}\enspace\toapp{f-rel}{Relations}\end{tabular}}
+\end{frame}
+
+\newcommand{\selcard}[5]{% x, key, title, dots, bullets
+  \fill[navy] (#1,0) rectangle ++(33.5,-9);
+  \node[anchor=west,circle,fill=accent,text=white,font=\fontsize{7.4}{7.4}\selectfont\bfseries,inner sep=0pt,minimum size=5.2mm] at (#1+1.4,-4.5) {#2};
+  \node[anchor=west,text=white,font=\fontsize{8}{9.2}\selectfont\bfseries,text width=25mm,align=left,inner sep=0pt,execute at begin node={\hyphenpenalty=10000}] at (#1+7.6,-4.5) {#3};
+  \draw[navy,line width=0.6pt] (#1,0) rectangle ++(33.5,-55.5);
+  \begin{scope}[shift={(#1+3.6,-13.6)}]#4\end{scope}
+  \node[anchor=north west,text width=31mm,inner sep=0pt,font=\fontsize{7.7}{9.4}\selectfont,align=left] at (#1+1.3,-17.5) {%
+    \setlength{\leftmargini}{2.6mm}\begin{itemize}\setlength{\itemsep}{1.2mm}#5\end{itemize}};}
+\newcommand{\seldots}[1]{\foreach \c [count=\i from 0] in {#1}{\fill[\c] (\i*2.25,0) circle (0.75mm);}}
+\begin{frame}[label=selection]{\chap{5}{Feature selection rules}}
+  \vspace{-4mm}
+  {\small We compare \hl{selection rules, not single features}, each rerun on the 5-year window of every refit year.\par}
+  \vspace{1.5mm}\centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \selcard{0}{S1}{All features}{\seldots{accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent}}{%
+      \item All 305 features enter the model.
+      \item The model decides what to use through \hl{regularization}, such as ridge penalties or weight decay.}
+    \selcard{36.2}{S2}{Univariate significance}{\seldots{accent,navy!20,accent,accent,navy!20,navy!20,accent,navy!20,accent,navy!20,accent,navy!20}}{%
+      \item Keep feature $j$ if its mean daily IC is \hl{significantly different from zero} under a block bootstrap.
+      \item \citel{bh1995}{Benjamini--Hochberg} at $q = 0.10$ limits false discoveries.}
+    \selcard{72.4}{S3}{Tournament and greedy addition}{\seldots{accent,navy!20,navy!20,accent,navy!20,navy!20,navy!20,navy!20,accent,navy!20,navy!20,navy!20}}{%
+      \item Paired bootstrap tests within S2 give a \hl{leaderboard} of wins.
+      \item Add features to a ridge model in that order, keep one if its IC gain has $p < 0.05$.
+      \item Duplicates add nothing and are dropped.}
+    \selcard{108.6}{S4}{Clustered stability selection}{%
+      \foreach \g/\x in {0/0,1/9,2/18}{\draw[navy!45,line width=0.4pt,rounded corners=1.2mm] (\x-1.4,1.4) rectangle ++(7.3,-2.8);}
+      \seldots{navy!20,accent,navy!20,white,navy!20,navy!20,accent,white,accent,navy!20,navy!20,white}}{%
+      \item Cluster the features whose correlation exceeds $|\rho| = 0.7$.
+      \item Fit lasso and XGBoost on 50 half-window subsamples.
+      \item Keep the most frequent member of a cluster if it is picked in \hl{70\%} of them.}
+    \draw[-{Stealth[length=2mm]},muted,line width=0.8pt] (2,-58.5) -- (140,-58.5);
+    \node[fill=white,font=\fontsize{7.4}{8.6}\selectfont,text=muted,inner sep=1.2mm] at (71,-58.5) {from letting the model choose to filtering more and more aggressively};
+  \end{tikzpicture}
+  \links{\toapp{s3}{S3 in detail}\enspace\toapp{s4}{S4 in detail}}
+\end{frame}
+
+\begin{frame}[label=selresults]{\chap{5}{Selection rules inside the baseline}}
+  \vspace{-4mm}
+  {\small Only the \hl{selection rule} changes, all rules share the target, yearly 5-year refits, ridge and XGBoost.\par}
+  \vspace{1mm}\centering
+  \includegraphics[width=140mm]{figures/fig_selection.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Feature selection rules inside the corrected baseline, 2006 to 2015.}{(a)~Mean daily rank IC with 95\% stationary block bootstrap intervals, for ridge and for the baseline's XGBoost. (b)~Number of selected features per refit year, 2003 to 2020, on a log scale with zero shown. Dashed lines mark the start of 2006 and of 2016. S3 and S4 were not run on the holdout.}}
+  \vspace{3mm}
+  \begin{columns}[T,totalwidth=142mm]
+    \begin{column}{142mm}
+      \fontsize{8.6}{10.2}\selectfont
+      \begin{itemize}\setlength{\itemsep}{0.3mm}
+        \item \hl{S2 wins with both models}, one-sided $p = 0.005$ and $0.001$ against the baseline features, so it is adopted.
+        \item S3 and S4 keep only 3 to 8 features and \hl{lose information}, S1 keeps all 305 and adds noise.
+        \item S2 \hl{shrinks} over time, from 167 features in 2006 to 3 in 2015.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\toapp{seltab}{All numbers}\enspace\toapp{s2decay}{Why S2 shrinks}}
+\end{frame}

@@ -14,7 +14,7 @@ where = ["src"]
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["researchers/hao", "reference"]
+extend-exclude = ["archive/hao", "reference"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

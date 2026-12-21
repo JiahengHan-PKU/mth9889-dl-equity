@@ -1,0 +1,144 @@
+% Deck style: white, serif (STIX Two, same face as the matplotlib figures), navy structure color.
+\ProvidesPackage{theme}
+\RequirePackage{fontspec}
+\usepackage{mathtools}
+\RequirePackage{unicode-math}
+\setmainfont{STIXTwoText-Regular.otf}[BoldFont=STIXTwoText-Bold.otf,ItalicFont=STIXTwoText-Italic.otf,BoldItalicFont=STIXTwoText-BoldItalic.otf]
+\setsansfont{STIXTwoText-Regular.otf}[BoldFont=STIXTwoText-Bold.otf,ItalicFont=STIXTwoText-Italic.otf,BoldItalicFont=STIXTwoText-BoldItalic.otf]
+\setmathfont{STIXTwoMath-Regular.otf}
+\RequirePackage{booktabs,tikz,graphicx,amsmath}
+\usetikzlibrary{arrows.meta,calc,backgrounds,decorations.pathreplacing}
+\RequirePackage{tabularx}
+\RequirePackage{algpseudocode}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algrenewcommand\alglinenumber[1]{\textcolor{muted}{\scriptsize #1}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textcolor{muted}{$\triangleright$ #1}}
+\newcounter{alg}
+\newenvironment{algbox}[2]{\refstepcounter{alg}\par\noindent\textcolor{navy}{\rule{\linewidth}{0.8pt}}\par\vspace{0.4mm}{\fontsize{7.4}{9}\selectfont\textcolor{navy}{\textbf{Algorithm \thealg.\ #1}} #2\par}\vspace{0.2mm}\noindent\textcolor{navy}{\rule{\linewidth}{0.4pt}}\par\vspace{-1.2mm}\fontsize{7.6}{9.6}\selectfont}{\par\vspace{-1.6mm}\noindent\textcolor{navy}{\rule{\linewidth}{0.8pt}}\par}
+
+\definecolor{navy}{HTML}{14284B}
+\definecolor{accent}{HTML}{C8580B}
+\definecolor{muted}{HTML}{5F6672}
+\definecolor{rule}{HTML}{C9CDD4}
+
+\usefonttheme{professionalfonts}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamerfont{frametitle}{size=\fontsize{12}{14.4}\selectfont,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\footnotesize\textbullet}}
+\setbeamertemplate{itemize subitem}{--}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{frametitle}{\vspace{3.5mm}\strut\insertframetitle\strut\par\vspace{1mm}{\color{navy}\hrule height 0.6pt}}
+
+% Footer: authors, short title, page. Appendix pages are numbered A1, A2, ...
+\newif\ifinapp
+\newcounter{mainlast}
+\newcommand{\startappendix}{\setcounter{mainlast}{\value{framenumber}}\inapptrue\setcounter{alg}{0}\renewcommand{\thealg}{A\arabic{alg}}
+  \setcounter{equation}{0}\renewcommand{\theequation}{A\arabic{equation}}
+  \setcounter{fig}{0}\renewcommand{\thefig}{A\arabic{fig}}\setcounter{tab}{0}\renewcommand{\thetab}{A\arabic{tab}}}
+\newcommand{\pageno}{\ifinapp A\the\numexpr\value{framenumber}-\value{mainlast}\relax\else\insertframenumber/\mainpages\fi}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{9mm}\color{muted}\fontsize{6.5}{8}\selectfont
+    \makebox[40mm][l]{\insertshortauthor}\hfill\insertshorttitle\hfill\makebox[40mm][r]{\pageno}\hspace{9mm}}\vspace{2.5mm}}
+
+% Two-way links. Main slide: \toapp{boot}{Bootstrap}. Appendix slide: \back{q1b}{Q1}.
+% An appendix frame is \begin{frame}[label=boot]\apptitle{boot}{Title} ... and gets its number automatically.
+\newcounter{app}\renewcommand{\theapp}{A\arabic{app}}
+\newcommand{\apptitle}[2]{\refstepcounter{app}\label{no:#1}\frametitle{\theapp. #2}}
+\newcommand{\linkbutton}[2]{\hyperlink{#1}{\tikz[baseline=(b.base)]\node[draw=navy,line width=0.4pt,rounded corners=1.5pt,
+  inner xsep=3pt,inner ysep=0pt,minimum height=3.6mm,text height=1.5ex,text depth=0.4ex,text=navy,font=\fontsize{6.5}{8}\selectfont](b){#2};}}
+\newcommand{\toapp}[2]{\linkbutton{#1}{\ref*{no:#1}\enspace#2\,$\rightarrow$}}
+\newcommand{\back}[2]{\linkbutton{#1}{$\leftarrow$\,#2}}
+\newcommand{\links}[1]{\par\vspace*{0pt plus 1filll}\hfill #1\par\vspace*{1.5mm}}
+
+\newcommand{\todo}[1]{{\color{muted}\itshape #1}}
+
+% Title page
+\setbeamertemplate{title page}{%
+  \vfill
+  {\color{navy}\fontsize{18.5}{22}\selectfont\bfseries\inserttitle\par}
+  \vspace{3mm}
+  {\color{muted}\fontsize{12.5}{16}\selectfont\insertsubtitle\par}
+  \vspace{7mm}{\color{navy}\hrule height 0.8pt}\vspace{5mm}
+  {\fontsize{11.5}{15}\selectfont\insertauthor\par}
+  \vspace{2mm}
+  {\color{muted}\fontsize{9}{12.5}\selectfont\insertinstitute\par}
+  \vspace{4mm}
+  {\fontsize{9}{12.5}\selectfont Instructor: \advisor\par}
+  \vspace{4mm}
+  {\fontsize{9}{12.5}\selectfont\insertdate\par}
+  \vfill}
+
+% Outline entries: \outpart{number}{target}{title}, \outq{Q1}{target}{question}
+\newcommand{\outpart}[3]{\hyperlink{#2}{\makebox[9mm][l]{\color{accent}\bfseries #1}\textcolor{navy}{\bfseries #3}}\par}
+\newcommand{\outq}[3]{\hspace*{9mm}\hyperlink{#2}{\makebox[9mm][l]{\color{accent}#1}\textcolor{black}{#3}}\par}
+% The one highlight style of the deck: bold orange.
+\newcommand{\hl}[1]{\textcolor{accent}{\bfseries #1}}
+
+% Captions: \figcap{title}{what is shown, how it is computed, what to see}
+\newcounter{fig}\newcounter{tab}
+\newcommand{\figcap}[2]{\refstepcounter{fig}{\fontsize{7.2}{9}\selectfont\textcolor{navy}{\textbf{Figure \thefig. #1}} #2\par}}
+\newcommand{\tabcap}[2]{\refstepcounter{tab}{\fontsize{7.2}{9}\selectfont\textcolor{navy}{\textbf{Table \thetab. #1}} #2\par}}
+\setlength{\leftmargini}{4mm}\setlength{\leftmarginii}{4mm}
+\setbeamerfont{itemize/enumerate subbody}{size=\footnotesize}
+\makeatletter
+\def\@listi{\leftmargin\leftmargini\topsep 1mm\parsep 0pt\itemsep 1.5mm}
+\def\@listii{\leftmargin\leftmarginii\topsep 0.6mm\parsep 0pt\itemsep 0.5mm}
+\makeatother
+\AtBeginDocument{\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+% Question box: \qbox{node}{position}{Q1}{target}{question}{what we measure}{equities}{hypothesis}
+\newcommand{\qbox}[8]{%
+  \node[inner sep=0pt,anchor=north west,minimum width=67mm,minimum height=29mm,draw=navy,line width=0.6pt] (#1) at #2 {};
+  \fill[navy] (#1.north west) rectangle ($(#1.north east)+(0,-5.8)$);
+  \node[anchor=west,inner sep=0pt,text=white,font=\fontsize{8.5}{10}\selectfont\bfseries] at ($(#1.north west)+(2.4,-2.9)$) {\hyperlink{#4}{#3\enspace#5}};
+  \node[anchor=north west,inner sep=0pt,text width=62.6mm,align=flush left,font=\fontsize{8}{10}\selectfont] at ($(#1.north west)+(2.4,-7.4)$)
+    {#6\par\vspace{1.3mm}{\color{muted}\itshape\textbf{Equities.} #7\par}\vspace{1.3mm}\textcolor{accent}{\textbf{Hypothesis.} #8}\par};}
+
+% Data flowchart row: \step{node}{position}{number and title}{what we do}{result}{note under the result}
+\newcommand{\step}[6]{%
+  \node[inner sep=0pt,anchor=north west,minimum width=141.6mm,minimum height=11.9mm,draw=navy,line width=0.6pt] (#1) at #2 {};
+  \fill[navy] (#1.north west) rectangle ($(#1.south west)+(32,0)$);
+  \node[anchor=west,inner sep=0pt,text=white,text width=27mm,align=flush left,font=\fontsize{9}{11}\selectfont\bfseries] at ($(#1.west)+(2.6,0)$) {#3};
+  \node[anchor=west,inner sep=0pt,text width=74mm,align=flush left,font=\fontsize{9}{11}\selectfont] at ($(#1.west)+(35,0)$) {#4};
+  \draw[rule,line width=0.5pt] ($(#1.north east)+(-30,-2)$) -- ($(#1.south east)+(-30,2)$);
+  \node[inner sep=0pt,text width=29mm,align=center,font=\fontsize{7.5}{9.5}\selectfont,text=muted] at ($(#1.east)+(-15,0)$)
+    {{\fontsize{10}{12.5}\selectfont\hl{#5}}\\ #6};}
+
+% Conclusion row: \answer{node}{position}{label}{question}{answer}{number}{note under the number}
+\newcommand{\answer}[7]{%
+  \node[inner sep=0pt,anchor=north west,minimum width=141.6mm,minimum height=11.6mm,draw=navy,line width=0.6pt] (#1) at #2 {};
+  \fill[navy] (#1.north west) rectangle ($(#1.south west)+(40,0)$);
+  \node[anchor=west,inner sep=0pt,text=white,text width=36mm,align=flush left,font=\fontsize{9}{11}\selectfont\bfseries] at ($(#1.west)+(2.6,0)$) {\hyperlink{#3}{#4}};
+  \node[anchor=west,inner sep=0pt,text width=61mm,align=flush left,font=\fontsize{9}{11}\selectfont] at ($(#1.west)+(43,0)$) {#5};
+  \draw[rule,line width=0.5pt] ($(#1.north east)+(-35,-2)$) -- ($(#1.south east)+(-35,2)$);
+  \node[inner sep=0pt,text width=34mm,align=center,font=\fontsize{7.5}{9.5}\selectfont,text=muted] at ($(#1.east)+(-17.5,0)$)
+    {{\fontsize{10}{12.5}\selectfont\hl{#6}}\\ #7};}
+
+% Numbered equation in a flowchart row, flush left like the text: \stepeq{width}{math}
+\newcommand{\stepeq}[2]{\refstepcounter{equation}\makebox[#1][l]{$#2$\hfill(\theequation)}}
+
+% Term of an equation with its meaning under a brace: \term{\lambda q_b}{permanent}
+\newcommand{\term}[2]{\underbrace{#1}_{\text{\fontsize{6.8}{7}\selectfont\textcolor{accent}{#2}}}}
+
+% Citations. On a slide: \citel{key}{Bouchaud et al.\ (2004)} jumps to the matching entry on the References pages.
+% There: \refitem{authors (year).}{DOI}{title with its final . or ?}{journal, volume, pages} opens the paper.
+\newcommand{\citel}[2]{\hyperlink{ref:#1}{\textcolor{navy}{#2}}}
+\newcommand{\refitem}[5]{\item\hypertarget{ref:#1}{}#2 \href{https://doi.org/#3}{\textcolor{navy}{#4}} #5.}
+\newcommand{\refurl}[5]{\item\hypertarget{ref:#1}{}#2 \href{#3}{\textcolor{navy}{#4}} #5.}
+\newcommand{\refbook}[4]{\item\hypertarget{ref:#1}{}#2 \textit{#3} #4.}
+\newcommand{\refplain}[4]{\item\hypertarget{ref:#1}{}#2 #3 #4.}
+% Frame title with its chapter number: \frametitle{\chap{2}{Data sources}}
+\newcommand{\chap}[2]{\textcolor{accent}{#1}\enspace #2}
+% Orange numbered marker for problems: \markn{3}
+\newcommand{\markn}[1]{\tikz[baseline=-0.6ex]\node[circle,fill=accent,text=white,font=\fontsize{6.5}{6.5}\selectfont\bfseries,inner sep=0pt,minimum size=3.8mm]{#1};}
+% Box with a navy title band: \begin{cbox}{title}{height} ... \end{cbox}
+\RequirePackage[most]{tcolorbox}
+\newtcolorbox{cbox}[3][]{enhanced,colback=white,colframe=navy,boxrule=0.6pt,arc=0pt,outer arc=0pt,
+  left=2.2mm,right=2.2mm,top=1.6mm,bottom=1mm,height=#3,valign=top,
+  colbacktitle=navy,coltitle=white,fonttitle=\fontsize{8.8}{10}\selectfont\bfseries,toptitle=0.3mm,bottomtitle=0.3mm,
+  title={\strut #2},fontupper=\fontsize{8.2}{10}\selectfont,#1}

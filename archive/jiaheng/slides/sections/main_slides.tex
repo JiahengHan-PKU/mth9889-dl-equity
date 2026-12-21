@@ -1,0 +1,286 @@
+% Main slides. Every frame below is a layout template with placeholder text (\todo{...}); replace it page by page.
+% Rules: STYLE.md. One highlight style (\hl), bullets are phrases (no period) or sentences (period),
+% numbered equations, key equations boxed, every figure and table with a full caption, appendix via \toapp.
+
+\begin{frame}[label=outline]{Outline}\fontsize{10}{11.6}\selectfont
+  \outpart{1}{overview}{Overview}
+  \vspace{1.2mm}
+  \outpart{2}{data}{Data sources and processing}
+  \vspace{1.2mm}
+  \outpart{3}{baseline}{The baseline and its improvements}
+  \vspace{1.2mm}
+  \outpart{4}{protocol}{Research framework}
+  \vspace{1.2mm}
+  \outpart{5}{features}{Features and feature selection}
+  \vspace{1.2mm}
+  \outpart{6}{alpha}{Deep alpha models}
+  \vspace{0.5mm}
+  \outq{6.1}{alpha}{Encoders, ensembles and the adopted model}\vspace{0.3mm}
+  \outq{6.2}{checks}{Placebo tests and feature importance}
+  \vspace{1.2mm}
+  \outpart{7}{risk}{Risk models}
+  \vspace{1.2mm}
+  \outpart{8}{execution}{Portfolio construction and results}
+  \vspace{0.5mm}
+  \outq{8.1}{execution}{Optimizer, trading costs and holding horizon}\vspace{0.3mm}
+  \outq{8.2}{results}{Performance in sample and out of sample}
+  \vspace{1.2mm}
+  \outpart{9}{concl}{Conclusion and discussion}
+\end{frame}
+
+\begin{frame}[label=overview]{\chap{1}{Overview}}
+  \vspace{2mm}
+  {\fontsize{12}{15}\selectfont\color{navy}
+  A market-neutral strategy on the 100 largest US stocks,\\ judged by its Sharpe ratio \hl{net of all trading costs}\par}
+  \vspace{1.5mm}
+  {\small\color{muted} Spread, regulatory fees, commission, borrow and market impact\par}
+  \vspace{6mm}
+  {\small Deep learning turns raw price signals into a \hl{stronger alpha} in three places.\par}
+  \vspace{3mm}
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b0) at (0,0) {};
+    \fill[navy] (b0.north west) rectangle ($(b0.north east)+(0,-6.5)$);
+    \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b0.north west)+(3,-3.25)$) {\hyperlink{alpha}{Alpha model}};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b0.north west)+(3,-9)$) {MLP, RNN, Transformer, GNN and Neural ODE encoders\\[1mm] Bagged ensembles};
+    \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b49) at (49,0) {};
+    \fill[navy] (b49.north west) rectangle ($(b49.north east)+(0,-6.5)$);
+    \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b49.north west)+(3,-3.25)$) {\hyperlink{risk}{Covariance matrix}};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b49.north west)+(3,-9)$) {Deep factor, diffusion\\ and VAE estimators\\[1mm] Compared with shrinkage};
+    \node[draw=navy,line width=0.6pt,minimum width=44mm,minimum height=23mm,anchor=north west,inner sep=0pt] (b98) at (98,0) {};
+    \fill[navy] (b98.north west) rectangle ($(b98.north east)+(0,-6.5)$);
+    \node[anchor=west,text=white,font=\fontsize{9.5}{11}\selectfont\bfseries,inner sep=0pt] at ($(b98.north west)+(3,-3.25)$) {\hyperlink{execution}{Trading and execution}};
+    \node[anchor=north west,text width=39mm,align=flush left,font=\fontsize{8.5}{10.6}\selectfont,inner sep=0pt] at ($(b98.north west)+(3,-9)$) {Cost-aware optimizer with neutrality and liquidity limits\\[1mm] Execution at the next close};
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  {\small Performance is tested in sample and on a \hl{pure out-of-sample} holdout.\par}
+\end{frame}
+
+\begin{frame}[label=data]{\chap{2}{Data sources and processing}}
+  \vspace{-3mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.47\textwidth}
+      \small
+      \begin{itemize}
+        \item Daily stock data, \hl{Dec 31, 1997 to Nov 24, 2020}
+          \begin{itemize}
+            \item 504 tickers, the \hl{S\&P 500 members in 2020}.
+            \item Firms that left the index earlier are missing.
+            \item Open $O_{i,t}$, high $H_{i,t}$, low $L_{i,t}$ and close $C_{i,t}$.
+            \item Volume $V_{i,t}$, dividend $D_{i,t}$, sector and industry.
+          \end{itemize}
+        \item Daily FF5 factor returns $f_t$ and risk-free rate $r^f_t$
+        \item Total return including the dividend $D_{i,t}$
+          {\footnotesize\begin{equation}
+            r_{i,t} = \frac{C_{i,t} + D_{i,t}}{C_{i,t-1}} - 1 \label{eq:ret}
+          \end{equation}}
+        \item The target is the 5-day FF5 residual return.
+          {\footnotesize\begin{equation}
+            y_{i,t} = \sum_{s=t+2}^{t+6}\big(r_{i,s} - r^f_s - \hat\beta_{i,t}^{\top} f_s\big) \label{eq:target}
+          \end{equation}}
+          \vspace{-3mm}
+          \begin{itemize}
+            \item $\hat\beta_{i,t}$ comes from a 252-day regression up to $t$.
+            \item We trade a day after the signal, so $s$ starts at $t+2$.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \includegraphics[width=\linewidth]{figures/fig_split.pdf}\par\vspace{0.5mm}
+      \figcap{Data split for each part of the pipeline.}{Each row is one part of the pipeline. Light blue marks the years used to tune hyperparameters, dark blue the years on which the design is chosen, orange the holdout. 1998 to 2002 only supplies history for the first training windows. Models are refitted yearly on a rolling window, so the 2010 forecast uses 2002 to 2009 only.}\label{fig:split}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Layout 1: bullets on the left, one figure with caption on the right
+\begin{frame}[label=baseline]{\chap{3}{The baseline pipeline and its problems}}
+  \vspace{3mm}\centering
+  \begin{tikzpicture}[x=1mm,y=1mm,
+      pbox/.style={draw=navy!35,line width=0.4pt,fill=white,rounded corners=1.2mm,text width=16.07mm,minimum height=23mm,inner sep=1.2mm,align=center,anchor=north,font=\fontsize{7.3}{8.7}\selectfont,execute at begin node={\hyphenpenalty=10000}},
+      pmark/.style={circle,fill=accent,text=white,font=\fontsize{6.5}{6.5}\selectfont\bfseries,inner sep=0pt,minimum size=3.8mm},
+      parr/.style={-{Stealth[length=2mm,width=2mm]},navy,line width=1.2pt}]
+    \fill[navy!6,rounded corners=1.5mm] (0.00,0) rectangle (20.67,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (10.33,-1.8) {Data};
+    \node[pbox] (p0) at (10.33,-8) {All 403 tickers with prices on \hl{80\%} of days in 2000--2020};
+    \node[pmark] at ($(p0.north east)+(-0.0,0)$) {2};
+    \node[pmark] at ($(p0.north east)+(-4.4,0)$) {1};
+    \fill[navy!6,rounded corners=1.5mm] (24.27,0) rectangle (44.93,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (34.60,-1.8) {Target};
+    \node[pbox] (p1) at (34.60,-8) {Next week's 52-week average FF5 residual return};
+    \node[pmark] at ($(p1.north east)+(-0.0,0)$) {3};
+    \draw[parr] (20.97,-19.5) -- (23.97,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (48.53,0) rectangle (69.20,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (58.87,-1.8) {Features};
+    \node[pbox] (p2) at (58.87,-8) {21 features: momentum, reversal, volatility, RSI, MACD, FF5 betas};
+    \draw[parr] (45.23,-19.5) -- (48.23,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (72.80,0) rectangle (93.47,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (83.13,-1.8) {Alpha model};
+    \node[pbox] (p3) at (83.13,-8) {Average of ElasticNet, random forest and XGBoost};
+    \draw[parr] (69.50,-19.5) -- (72.50,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (97.07,0) rectangle (117.73,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (107.40,-1.8) {Portfolio};
+    \node[pbox] (p4) at (107.40,-8) {Ledoit--Wolf covariance, PyPortfolioOpt max Sharpe, long only};
+    \node[pmark] at ($(p4.north east)+(-0.0,0)$) {4};
+    \draw[parr] (93.77,-19.5) -- (96.77,-19.5);
+    \fill[navy!6,rounded corners=1.5mm] (121.33,0) rectangle (142.00,-34);
+    \node[anchor=north,font=\fontsize{7.8}{9}\selectfont\bfseries,text=navy] at (131.67,-1.8) {Backtest};
+    \node[pbox] (p5) at (131.67,-8) {Weekly rebalance at the signal's close, 10 bp trading cost, 2018--2020};
+    \node[pmark] at ($(p5.north east)+(-0.0,0)$) {5};
+    \draw[parr] (118.03,-19.5) -- (121.03,-19.5);
+  \end{tikzpicture}\par\vspace{5mm}
+  \begin{columns}[T,totalwidth=142mm]
+    \begin{column}{69mm}
+      \fontsize{8.6}{10.4}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.8mm}
+        \item[\markn{1}] Dividends \hl{ignored} in returns
+        \item[\markn{2}] Keeps only stocks with \hl{long histories up to 2020}
+        \item[\markn{3}] Target is \hl{not a forecast}, it is known at $t$
+      \end{itemize}
+    \end{column}
+    \begin{column}{69mm}
+      \fontsize{8.6}{10.4}\selectfont
+      \begin{itemize}\setlength{\itemsep}{1.8mm}
+        \item[\markn{4}] \hl{Optimizer errors} in risk and return inputs
+        \item[\markn{5}] \hl{No execution lag}, trades at the signal's own close
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=repairs]{\chap{3}{Our corrections}}
+  \vspace{-5mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{\markn{1}\,\markn{2}\ Universe and returns}{26mm}
+        \begin{itemize}\setlength{\itemsep}{1mm}
+          \item Each day, the \hl{100 stocks} with the largest mean dollar volume $C_{i,t}V_{i,t}$ over the past year.
+          \item Ranks use data up to day $t$ only.
+          \item Returns include dividends, eq.~\eqref{eq:ret}.
+        \end{itemize}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{\markn{4}\ Optimizer inputs}{36mm}
+        \begin{itemize}\setlength{\itemsep}{0.6mm}
+          \item \citel{lw2004}{Ledoit--Wolf} fitted on returns, not on prices.
+          \item Scores are turned into \hl{return units}.
+        \end{itemize}
+        \vspace{-1mm}
+        {\footnotesize\begin{equation}
+          \mu_{i,t} = r^f_t + \beta_{i,t}\,\pi + \mathrm{IC}\cdot\sigma_{i,t}\, z_{i,t}
+        \end{equation}}
+        \vspace{-2mm}
+        \begin{itemize}
+          \item[] \vspace{-1mm}
+            \begin{itemize}
+              \item $z_{i,t}$ is the z-scored model score.
+              \item $\sigma_{i,t}$ is residual volatility, $\pi$ is 5\% a year.
+            \end{itemize}
+        \end{itemize}
+      \end{cbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cbox}{\markn{3}\ Target}{26mm}
+        \begin{itemize}\setlength{\itemsep}{1mm}
+          \item Baseline: $\hat\alpha_{i,t+1}$ is a regression on weeks $t-51$ to $t$, so it is \hl{known at $t$}.
+          \item Ours: $y_{i,t}$ of eq.~\eqref{eq:target} uses returns from $t+2$ to $t+6$, so it is \hl{unknown at $t$}.
+        \end{itemize}
+      \end{cbox}
+      \vspace{2mm}
+      \begin{cbox}{\markn{5}\ Execution timing}{36mm}
+        \begin{itemize}
+          \item Signal at the close of $t$, trade at the close of $t+1$, \hl{earn $t+2$ to $t+6$}.
+          \item Rebalanced daily, each position held five days.
+        \end{itemize}
+        \vspace{2mm}\centering
+        \begin{tikzpicture}[x=1mm,y=1mm]
+          \fill[accent!22] (8,-1) rectangle (48,1);
+          \draw[navy,line width=0.6pt,-{Stealth[length=1.5mm]}] (0,0) -- (60,0);
+          \foreach \i/\l in {0/$t$,8/$t+1$,16/$t+2$,48/$t+6$}{\draw[navy,line width=0.5pt] (\i,-1.2) -- (\i,1.2); \node[font=\fontsize{7}{8}\selectfont,below=1.2mm] at (\i,0) {\l};}
+          \node[font=\fontsize{7}{8}\selectfont,text=navy,above=1.4mm] at (0,0) {signal};
+          \node[font=\fontsize{7}{8}\selectfont,text=navy,above=1.4mm] at (8,0) {trade};
+          \node[font=\fontsize{7}{8}\selectfont,text=accent,above=1.4mm] at (32,0) {return earned};
+        \end{tikzpicture}
+      \end{cbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=repaired]{\chap{3}{The baseline before and after the corrections}}
+  \vspace{-3mm}\centering
+  \includegraphics[width=140mm]{figures/fig_repair.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{Baseline before and after the corrections, 2006 to 2015.}{(a)~One-year rolling mean of the rank IC between the model score and the next-period FF5 residual return, weekly for the baseline and daily after the corrections. (b)~Mean IC with its 95\% stationary block bootstrap interval and one-sided $p$-value. (c)~Net growth of one dollar for the long-only max Sharpe book.}}
+  \vspace{3mm}
+  \begin{columns}[T,totalwidth=142mm]
+    \begin{column}{142mm}
+      \fontsize{9.2}{11}\selectfont
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \item After the corrections the forecast is \hl{predictive}: IC 0.014 with $p = 0.003$, against $-0.003$ before.
+          \begin{itemize}
+            \item It does not beat the market yet, but a stronger forecast can now turn into profit.
+          \end{itemize}
+        \item The baseline's higher growth comes from its hindsight universe and market beta, not from skill.
+        \item Features, deep alpha models and the optimizer are now \hl{A/B tested} inside this framework.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \links{\toapp{ladder}{Ladder}}
+\end{frame}
+
+\input{sections/protocol}
+\input{sections/features}
+
+\input{sections/alpha}
+
+% Layout 3: table with caption on the left, bullets and a boxed equation on the right
+\begin{frame}[label=checks]{\chap{6}{Is the deep signal real?}}
+  \vspace{-1mm}\centering
+  \includegraphics[width=104mm]{figures/fig_checks.pdf}\par\vspace{0.5mm}
+  {\raggedright\figcap{The adopted alpha, 2006 to 2015.}{(a)~Each step adds one change to the previous one, mean daily rank IC with 95\% stationary block bootstrap intervals, $p$ is one-sided paired for the gain of a step over the step before. (b)~IC of the bagged MLP trained on labels shuffled across stocks within each day, 100 runs.}}
+  \vspace{3mm}\raggedright
+  {\fontsize{8.4}{10.2}\selectfont
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item The \hl{8-year window} gives the largest gain. Seeds and bagging add smaller but significant gains.
+    \item With shuffled labels the IC is $0.0002$ on average and at most $0.0151$, far below $0.0282$, so the signal is \hl{not an artifact} of the pipeline, $p = 1/101$.
+  \end{itemize}}
+  \links{\toapp{fimp}{Feature importance}}
+\end{frame}
+
+% Layout 4: section placeholders, same as layout 1 or 2
+\input{sections/risk}
+
+\input{sections/execution}
+
+\begin{frame}[label=concl]{\chap{9}{Conclusion}}
+  \vspace{-1mm}
+  \begin{itemize}\setlength{\itemsep}{2.4mm}
+    \item On daily price and volume data, \hl{20 bagged small MLPs} lift the IC to 0.0282 from 0.0137 for v0 ($p = 0.008$), while larger or sequence networks do not beat ridge.
+    \item For risk, no deep estimator significantly beats \hl{nonlinear shrinkage} ($p \ge 0.11$). Once the book is hedged, every estimator gives a net Sharpe near 1.0, so we keep the FF5 factor model that matches the hedges.
+    \item The FF5 neutral, cost-aware book earns a \hl{net Sharpe of 1.00} in 2006 to 2015 against 0.04 for v0, and $-0.73$ in 2016 to 2020 as the factors fade.
+    \item Frozen tuning, paired tests, placebos ($p = 1/101$) and a one-shot holdout \hl{reveal the decay} instead of hiding it.
+  \end{itemize}
+  \vspace{3mm}
+  \begin{tcolorbox}[enhanced,colback=white,colframe=accent,boxrule=0.8pt,arc=0pt,outer arc=0pt,left=2.6mm,right=2.6mm,top=1.6mm,bottom=1.6mm]
+    {\fontsize{9.5}{11.5}\selectfont\bfseries Daily price and volume carry little edge after 2015. \hl{Stronger, differentiated data} matter more than bigger models.\par}
+  \end{tcolorbox}
+\end{frame}
+
+\begin{frame}[label=discussion]{\chap{9}{Limitations and next steps}}
+  \vspace{-1mm}
+  \begin{itemize}\setlength{\itemsep}{2.4mm}
+    \item Signals from daily price and volume have decayed. S2 selects no feature in \hl{4 of 5 holdout years}, and the 101 alphas were published in 2016 \citel{kakushadze2016}{(Kakushadze 2016}, \citel{mp2016}{McLean and Pontiff 2016)}.
+      \begin{itemize}
+        \item Next, fundamental, intraday and alternative data with less crowded signals.
+      \end{itemize}
+    \item Hyperparameters were \hl{frozen after 2003 to 2005} and the networks are refitted once a year, so they cannot follow a change of regime.
+      \begin{itemize}
+        \item Next, rolling retuning and more frequent refits, given more compute.
+      \end{itemize}
+    \item With 100 stocks \hl{statistical power is low}. The Sharpe interval is [0.40, 1.54], and a 5-year holdout cannot tell 0.5 from 0.
+      \begin{itemize}
+        \item Next, a larger universe and a longer history.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain,c]
+  \centering\vfill{\color{navy}\fontsize{25}{30}\selectfont\bfseries Thank you\par}\vspace{4mm}{\color{muted}\fontsize{11}{14}\selectfont Questions and comments are welcome.\par}\vfill
+\end{frame}
