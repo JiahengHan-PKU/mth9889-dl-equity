@@ -281,15 +281,16 @@
 \end{frame}
 
 \begin{frame}[label=s2decay]\apptitle{s2decay}{Why the S2 set shrinks}
-  \vspace{-1mm}\centering
-  \includegraphics[width=108mm]{figures/fig_s2decay.pdf}\par\vspace{0.5mm}
-  {\raggedright\figcap{Significance of every feature on each 5-year training window, refit years 2003 to 2020.}{(a)~Distribution across the 305 features of $|t|$, the mean daily IC over its bootstrap standard error. (b)~Features with bootstrap $p < 0.05$ and $p < 0.01$, and the S2 set (Benjamini--Hochberg, $q = 0.10$), 15 expected by chance at $p < 0.05$. Holdout shaded.}\par}
-  \vspace{1mm}
-  {\fontsize{8}{9.8}\selectfont\raggedright
-  \begin{itemize}\setlength{\itemsep}{0.4mm}
-    \item Rerunning the S2 rule on every window reproduces Figure~3 exactly, so the counts are right.
-    \item The decay is \hl{gradual}. The median $|t|$ falls from 2.8 in 2003 to 1.5 in 2013 and the 90th percentile from 5.4 to 2.9, while the standard error stays near 0.007. The ICs themselves shrink.
-    \item S2 falls faster because BH \hl{raises its own bar}. With $k$ features passing, each needs $p \le 0.10\,k/305$, about $|t| \ge 2.1$ at $k = 100$ but $|t| \ge 3.6$ at $k = 1$. In 2015, 46 features still have $p < 0.05$, but only 3 pass.
+  \vspace{-1.5mm}\centering
+  \includegraphics[width=93mm]{figures/fig_s2decay.pdf}\par\vspace{0.3mm}
+  {\raggedright\figcap{Significance of every feature on each 5-year training window, refit years 2003 to 2020.}{(a)~Distribution across the 305 features of $|t|$, the mean daily IC over its bootstrap standard error. (b)~Features with bootstrap $p < 0.05$ and $p < 0.01$, and the S2 set, 15 expected by chance at $p < 0.05$. Holdout shaded. Rerunning S2 reproduces Figure~3 exactly.}\par}
+  \vspace{0.5mm}
+  {\fontsize{7.8}{9.4}\selectfont\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.3mm}
+    \item S2 is not every $p < 0.05$. With 305 tests about 15 pass by chance, so S2 applies \hl{Benjamini--Hochberg} at $q = 0.10$. Sort the $p$-values and keep the $k$ smallest, for the largest $k$ with
+      \vspace{-1mm}\begin{equation}\boxed{p_{(k)} \le 0.10\,k/305}\label{eq:bh}\end{equation}\vspace{-3.2mm}
+    \item The decay is \hl{gradual}. The median $|t|$ falls from 2.8 in 2003 to 1.5 in 2013 and the 90th percentile from 5.4 to 2.9, while the standard error stays near 0.007.
+    \item The set falls faster because the bar rises as $k$ falls, about $|t| \ge 2.1$ at $k = 100$ but $|t| \ge 3.6$ at $k = 1$. In 2016 the best feature has $p = 0.0056$ against a bar of 0.00033, so none passes although 24 have $p < 0.05$.
   \end{itemize}\par}
   \links{\back{selresults}{Selection results}}
 \end{frame}
