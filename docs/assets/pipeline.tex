@@ -1,0 +1,106 @@
+% Final pipeline of the project, compiled to docs/assets/pipeline.{pdf,png} for the README.
+% Build: tectonic pipeline.tex && pdftoppm -r 250 -png -singlefile pipeline.pdf pipeline
+\documentclass[border=6pt]{standalone}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shadows}
+\setmainfont{STIXTwoText-Regular.otf}[Path=../../slides/fonts/,BoldFont=STIXTwoText-Bold.otf,ItalicFont=STIXTwoText-Italic.otf]
+\setmathfont{STIXTwoMath-Regular.otf}[Path=../../slides/fonts/]
+\definecolor{navy}{HTML}{14284B}
+\definecolor{accent}{HTML}{C8580B}
+\definecolor{muted}{HTML}{5F6672}
+\definecolor{light}{HTML}{EEF1F6}
+\definecolor{warm}{HTML}{FBEFE6}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=2.2mm]},
+  box/.style={draw=navy, line width=0.6pt, rounded corners=2pt, fill=white, align=left, inner sep=4pt, text width=#1, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  box/.default=3.2cm,
+  hd/.style={font=\footnotesize\bfseries, text=navy},
+  stage/.style={font=\scriptsize\bfseries, text=muted},
+  flow/.style={->, line width=0.9pt, draw=navy},
+  side/.style={->, line width=0.7pt, draw=muted},
+  train/.style={->, line width=0.7pt, draw=accent, dashed},
+]
+
+% ---------- main flow ----------
+\node[box=3.1cm] (data) {
+  {\color{navy}\bfseries Daily market data}\\[1pt]
+  OHLCV of a 2020 S\&P~500 snapshot, 1998 to 2020\\
+  Fama--French five factors\\[2pt]
+  {\color{muted}Universe: point-in-time top 100 by dollar volume}};
+
+\node[box=3.3cm, right=7mm of data] (feat) {
+  {\color{navy}\bfseries Features}\\[1pt]
+  305 candidates: 284 factors of Hao's library and 21 baseline features, rank-Gaussian within each day\\[2pt]
+  {\color{navy}\bfseries Selection S2}\\[1pt]
+  univariate IC test on the 5-year window, Benjamini--Hochberg $q=0.10$, refit yearly ($\approx$96 kept)};
+
+% bagged MLP with stacked copies
+\node[box=3.9cm, fill=warm, draw=accent, right=7mm of feat, double copy shadow={shadow xshift=3pt, shadow yshift=-3pt, draw=accent, fill=warm}] (mlp) {
+  {\color{accent}\bfseries 20 bagged MLPs}\\[2pt]
+  \begin{tikzpicture}[x=5.2mm,y=4mm]
+    \foreach \x/\n/\lab in {0/6/$\approx$96, 1.6/4/32, 3.2/4/32, 4.8/1/1}{
+      \foreach \i in {1,...,\n}{\fill[navy] (\x, {(\i-(\n+1)/2)*0.45}) circle (1.3pt);}
+      \node[font=\tiny, text=muted] at (\x, -1.75) {\lab};}
+    \foreach \i in {1,...,6}{\foreach \j in {1,...,4}{\draw[navy!35, line width=0.2pt] (0,{(\i-3.5)*0.45}) -- (1.6,{(\j-2.5)*0.45});}}
+    \foreach \i in {1,...,4}{\foreach \j in {1,...,4}{\draw[navy!35, line width=0.2pt] (1.6,{(\i-2.5)*0.45}) -- (3.2,{(\j-2.5)*0.45});}}
+    \foreach \i in {1,...,4}{\draw[navy!35, line width=0.2pt] (3.2,{(\i-2.5)*0.45}) -- (4.8,0);}
+  \end{tikzpicture}\\[1pt]
+  2 hidden layers of width 32, GELU, dropout 0.26, cross-sectional norm, 2.3k parameters each\\
+  IC loss, AdamW, 4 epochs\\
+  8-year window, refit every January, 21-day block bootstrap per member};
+
+\node[box=2.9cm, right=9mm of mlp] (alpha) {
+  {\color{navy}\bfseries Expected return}\\[1pt]
+  average score, $z$-scored within the day\\[2pt]
+  $\alpha_i = \mathrm{IC}\cdot\sigma_i\cdot\sqrt{5}\cdot z_i$\\
+  IC $=0.028$ (Grinold--Kahn)};
+
+\node[box=5.7cm, right=7mm of alpha] (opt) {
+  {\color{navy}\bfseries Cost-aware optimizer}\\[2pt]
+  \mbox{$\max_w\ \alpha^\top w-\kappa\sum_i\big(c_i|\Delta w_i|+k_i|\Delta w_i|^{3/2}\big)$}\\[3pt]
+  subject to\\
+  \quad$\mathbf 1^\top w=0,\ B^\top w=0,\ G^\top w=0$\\
+  \quad{\color{muted}dollar, FF5 and sector neutral}\\
+  \quad\mbox{$\lVert w\rVert_1\le2,\ |w_i|\le3\%,\ \sqrt{252\,w^\top\Sigma w}\le10\%$}\\
+  \quad$|\Delta w_i|\,\mathrm{AUM}\le5\%\,\mathrm{ADV}_i$\\[2pt]
+  {\color{muted}$\kappa=2$ tuned on 2003--2005, CVXPY with Clarabel, solved every day}};
+
+\node[box=3.0cm, right=7mm of opt, fill=light] (book) {
+  {\color{navy}\bfseries Book and evaluation}\\[1pt]
+  decide at close $t$, trade at close $t+1$, \$10M AUM\\[2pt]
+  daily net PnL after spread, fees, borrow and impact\\[2pt]
+  net Sharpe 1.00 in 2006--2015, $-0.73$ in the 2016--2020 holdout};
+
+\draw[flow] (data) -- (feat);
+\draw[flow] (feat) -- (mlp);
+\draw[flow] ($(mlp.east)+(3pt,0)$) -- node[above, font=\tiny, text=muted]{score} (alpha);
+\draw[flow] (alpha) -- (opt);
+\draw[flow] (opt) -- node[above, font=\tiny, text=muted]{$w_t$} (book);
+
+% ---------- training label ----------
+\node[box=3.9cm, draw=accent, below=9mm of mlp, text=accent] (label) {
+  {\bfseries Training target}\\[1pt]
+  5-day FF5 residual return from the close of $t+1$ to the close of $t+6$, with an embargo before every decision};
+\draw[train] (label) -- node[right, font=\tiny]{training only} ($(mlp.south)+(0,-3pt)$);
+
+% ---------- risk and cost inputs ----------
+\node[box=5.7cm, below=9mm of opt] (risk) {
+  {\color{navy}\bfseries Risk model}: FF5 factor model $\Sigma = BFB^\top + D$, $F$ from 252 days, $B$ rolling betas\\[1pt]
+  {\color{muted}ties with 10 classical and deep estimators in the book (net Sharpe 0.95 to 1.05)}};
+\node[box=5.7cm, below=3mm of risk] (cost) {
+  {\color{navy}\bfseries Cost model}: half-spread $\max(\$0.005/P_i,\ a\sigma_i)$, SEC and FINRA fees, 0.5\,bp commission, 50\,bp/yr borrow, impact $Y\sigma_i|\Delta w_i|\sqrt{|\Delta w_i|\,\mathrm{AUM}/\mathrm{ADV}_i}$};
+\draw[side] (risk.north) -- node[right, font=\tiny]{$\Sigma$, $B$} (opt.south);
+\draw[side] (cost.east) -- ++(4mm,0) |- node[pos=0.3, right, font=\tiny]{$c_i$, $k_i$} ($(opt.south east)+(0,5mm)$);
+
+% ---------- stage labels ----------
+\path (mlp.north) ++(0,5mm) coordinate (top);
+\foreach \n/\t in {data/1\quad DATA, feat/2\quad FEATURES, mlp/3\quad ALPHA MODEL, alpha/4\quad FORECAST, opt/5\quad PORTFOLIO, book/6\quad OUTPUT}{
+  \node[stage, anchor=south] at (\n.north |- top) {\t};
+  \draw[muted!50, line width=0.4pt] ($(\n.north west |- top)+(0,-0.5mm)$) -- ($(\n.north east |- top)+(0,-0.5mm)$);}
+\end{tikzpicture}
+\end{document}

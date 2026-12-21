@@ -1,12 +1,16 @@
+<div align="center">
+
 # Deep Learning for a Systematic Equity Strategy
 
 Jiaheng Han, Hao Wang, Tian Tian, Yuzhuo Zhou
 
-Baruch College MFE, MTH 9889 Data Science III: Deep Learning, final project, December 2026
+Baruch College MFE · MTH 9889 Data Science III: Deep Learning · December 2026
 
-[Slides (PDF)](slides/main.pdf) · [Strategy notebook](notebooks/systematic_equity_strategy.ipynb) · [Alpha research notebook](notebooks/alpha_research.ipynb) · [Research record](archive/)
+[**Slides**](slides/main.pdf) · [**Strategy notebook**](notebooks/systematic_equity_strategy.ipynb) · [**Alpha research notebook**](notebooks/alpha_research.ipynb) · [**Research record**](archive/)
 
-![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA%20%7C%20MPS-orange) ![Tests](https://img.shields.io/badge/tests-pytest-green)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA%20%7C%20MPS-orange) ![Optimizer](https://img.shields.io/badge/CVXPY-Clarabel-lightgrey) ![Tests](https://img.shields.io/badge/tests-41%20passed-green)
+
+</div>
 
 ## TL;DR
 
@@ -14,16 +18,21 @@ We repair a baseline systematic equity strategy on the 100 most liquid US stocks
 
 ## Overview
 
-<p align="center"><img src="docs/assets/fig_split.png" width="620"></p>
+<p align="center"><img src="docs/assets/pipeline.png" width="100%"></p>
 
-Every design choice is made on data before 2016 and then frozen. Hyperparameters are tuned on 2003 to 2005, every module (features, alpha model, covariance, optimizer) is selected on an annual walk-forward over 2006 to 2015 with paired block-bootstrap tests, and 2016 to 2020 is run once at the end. Models are refitted every January on a trailing 8-year window.
+<p align="center"><em>Daily data on the point-in-time top 100 US stocks feed 305 candidate features, which a yearly Benjamini–Hochberg test narrows to the set S2. Twenty bagged MLPs turn S2 into a score, the score becomes an expected return, and a cost-aware optimizer with an FF5 risk model and a full cost model sets the next day's positions.</em></p>
 
-The pipeline has four stages.
+The project starts from the course baseline. Ten defects (a target already known at $t$, a covariance that always falls back, expected returns in the wrong units, incomplete costs and no execution lag among them) are fixed one at a time in a ladder of rungs R0 to R9, and rung R9 serves as the reference v0.
 
-1. Baseline repair. Ten defects of the course baseline (target already known at $t$, a covariance that always falls back, expected returns in the wrong units, incomplete costs, no execution lag) are fixed one at a time in a ladder of rungs R0 to R9. Rung R9 is the reference v0.
-2. Alpha. 305 candidate features (284 factors from Hao Wang's library plus the 21 baseline features) are screened each year by univariate significance with Benjamini–Hochberg control (set S2). Seven deep encoders (MLP, LSTM, GRU, TCN, Neural ODE, Transformer, CNN-Transformer), relational modules, heads, losses and ensembles are compared against ridge. The target is the 5-day FF5 residual return from the close of $t+1$ to the close of $t+6$.
-3. Risk. Classical (sample, Ledoit–Wolf, nonlinear shrinkage), factor (IPCA, VAE), deep spectrum denoisers (deterministic, diffusion, conditional VAE), a matrix VAE and an end-to-end GMV estimator are compared on minimum-variance portfolios.
-4. Portfolio. A cost-aware optimizer maximizes $\alpha^\top w$ minus spread, fees and square-root impact, subject to dollar, FF5 and sector neutrality, a 10% volatility cap and a 5% ADV participation limit, at $10M AUM with trades at the close of $t+1$.
+On the alpha side, 305 candidate features (284 factors from Hao Wang's library and the 21 baseline features) are screened every year by univariate significance with Benjamini–Hochberg control. Seven deep encoders (MLP, LSTM, GRU, TCN, Neural ODE, Transformer and CNN-Transformer), relational modules, heads, losses and ensembles compete against ridge on the 5-day FF5 residual return from the close of $t+1$ to the close of $t+6$. The adopted model is a bag of 20 small MLPs.
+
+On the risk side, classical estimators (sample, Ledoit–Wolf, nonlinear shrinkage), factor models (IPCA, VAE), deep spectrum denoisers (deterministic, diffusion, conditional VAE), a matrix VAE and an end-to-end GMV estimator are compared on minimum-variance portfolios and inside the final book.
+
+The optimizer maximizes $\alpha^\top w$ net of spread, fees and square-root impact, keeps the book dollar, FF5 and sector neutral under a 10% volatility cap and a 5% ADV participation limit, and trades $10M at the close of $t+1$.
+
+<p align="center"><img src="docs/assets/fig_split.png" width="560"></p>
+
+<p align="center"><em>Hyperparameters are tuned on 2003 to 2005, every module is chosen on an annual walk-forward over 2006 to 2015 with paired block-bootstrap tests, and 2016 to 2020 is run once with everything frozen. Models are refitted every January on a trailing 8-year window.</em></p>
 
 ## Main results
 
@@ -66,12 +75,12 @@ Holdout 2016 to 2020, run once with the frozen design.
 
 <p align="center"><img src="docs/assets/fig_holdout.png" width="780"></p>
 
-Key findings.
+The tables point to four conclusions.
 
-- Small networks win. The 2-layer MLP of width 32 (2.3k parameters) is almost linear, and wider or sequence networks add nonlinear signal but lose as much linear signal. Bagging 20 bootstrap networks is the best ensemble.
-- Hedging matters as much as the signal. Neutralizing all five FF5 betas raises the net Sharpe from 0.65 (market and sector neutral) to 1.00 ($p = 0.03$).
-- The covariance choice hardly matters once the book is hedged. Every estimator gives a net Sharpe between 0.95 and 1.05, so the book keeps the FF5 factor model of its own hedges.
-- The edge decays gradually. The median $|t|$ of the 305 features falls from 2.8 in 2003 to 1.5 in 2013, and Benjamini–Hochberg selects 3 features in 2015 and none in four of the five holdout years (slides, appendix A15).
+- The small MLP of width 32 (2.3k parameters) is almost linear. Wider and sequence networks add some nonlinear signal but lose as much linear signal, and bagging 20 bootstrap networks is the best ensemble we tried.
+- Neutralizing all five FF5 betas instead of only the market beta raises the net Sharpe from 0.65 to 1.00 ($p = 0.03$), so the hedge matters about as much as the signal.
+- Every covariance estimator gives a net Sharpe between 0.95 and 1.05 once the book is hedged, so the choice hardly matters and the book keeps the FF5 factor model that matches its hedges.
+- The median $|t|$ of the 305 features falls from 2.8 in 2003 to 1.5 in 2013, so the edge fades gradually, while Benjamini–Hochberg drops from 47 features in 2014 to 3 in 2015 and none in four of the five holdout years (slides, appendix A15).
 
 ## Repository structure
 
