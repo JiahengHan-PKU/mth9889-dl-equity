@@ -6,7 +6,7 @@ Jiaheng Han, Hao Wang, Tian Tian, Yuzhuo Zhou
 
 Baruch College MFE · MTH 9889 Data Science III: Deep Learning · December 2026
 
-[**Slides**](slides/main.pdf) · [**Strategy notebook**](notebooks/systematic_equity_strategy.ipynb) · [**Alpha research notebook**](notebooks/alpha_research.ipynb) · [**Research record**](archive/)
+[**Slides**](slides/main.pdf) · [**Repaired baseline notebook**](notebooks/systematic_equity_strategy.ipynb) · [**Deep learning pipeline notebook**](notebooks/alpha_research.ipynb) · [**Research record**](archive/)
 
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA%20%7C%20MPS-orange) ![Optimizer](https://img.shields.io/badge/CVXPY-Clarabel-lightgrey) ![Tests](https://img.shields.io/badge/tests-41%20passed-green)
 
@@ -188,7 +188,7 @@ Signals are scored by the mean daily rank IC with the 5-day FF5 residual return,
 ## Notebooks
 
 - `notebooks/systematic_equity_strategy.ipynb` follows the structure of the course baseline and documents the repairs: data and universe, FF5 betas and the target, features, model, risk model, optimizer, backtest engine and timing, the ladder, look-ahead checks, and the step from the repaired baseline to the deep pipeline.
-- `notebooks/alpha_research.ipynb` covers the factor pool and feature selection, the deep alpha models and their diagnostics, the adoption of the bagged MLP, the portfolio stage and the holdout.
+- `notebooks/alpha_research.ipynb` is the deep learning pipeline from the features to the final book. It covers the factor pool and feature selection (Part 1), the deep alpha models and their diagnostics (Part 2), the adoption of the bagged MLP (Part 3), monetisation with the cost model, the optimiser, capacity and the covariance estimators (Part 4), and the holdout (Part 5).
 
 ## Citation
 
