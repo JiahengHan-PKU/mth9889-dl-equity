@@ -60,8 +60,13 @@ def rank_gauss(x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     return torch.where(ok & (n > 2), z, torch.zeros_like(z))
 
 
-def build_alpha_panel(use_cache: bool = True, device: str = "cuda") -> AlphaPanel:
-    """Build (or load) the daily feature tensor of the 21 baseline features and Hao's 284 factors."""
+def build_alpha_panel(use_cache: bool = True, device: Optional[str] = None) -> AlphaPanel:
+    """Build (or load) the daily feature tensor of the 21 baseline features and Hao's 284 factors.
+
+    ``device`` defaults to CUDA when available, then Apple MPS, then CPU, so the cache can be rebuilt anywhere.
+    """
+    if device is None:
+        device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     f = CACHE / "panel.npz"
     if use_cache and f.exists():
         from eqdl.features.extra import load_extra

@@ -36,15 +36,15 @@ The optimizer maximizes $\alpha^\top w$ net of spread, fees and square-root impa
 
 ## Main results
 
-Development period 2006 to 2015, net of all costs. 95% stationary block-bootstrap intervals in brackets.
+Development period 2006 to 2015, net of all costs, with the metrics the assignment asks for. Sharpe intervals are 95% stationary block-bootstrap intervals, and $p$ tests that the Sharpe ratio beats v0 (paired, one-sided).
 
-| Book | Signal | CAGR | Vol | Net Sharpe | Max DD | Turnover/yr | Cost/yr |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Long-short, FF5 neutral | **Bagged MLP** | **6.8%** | 6.7% | **1.00** [0.40, 1.54] | −10.8% | 42 | 2.9% |
-| Long-short, FF5 neutral | Baseline v0 | 0.0% | 6.0% | 0.04 | −12.3% | 39 | 3.3% |
-| Long-only | **Bagged MLP** | **14.5%** | 26.9% | **0.60** | −51.7% | | |
-| Long-only | Baseline v0 | 8.6% | | 0.41 | | | |
-| Long-only | Market | 7.3% | | 0.39 | −54.7% | | |
+| Book | Signal | CAGR | Vol | Sharpe | Sortino | Max DD | Calmar | Win rate | Turnover/yr | Cost/yr | $p$ vs v0 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Long-short, FF5 neutral | **Bagged MLP** | **6.8%** | 6.7% | **1.00** [0.40, 1.54] | **1.57** | −10.8% | **0.63** | 52.8% | 42 | 2.9% | 0.002 |
+| Long-short, FF5 neutral | Baseline v0 | 0.0% | 6.0% | 0.04 [−0.51, 0.59] | 0.05 | −12.3% | 0.00 | 50.9% | 39 | 3.3% | |
+| Long-only | **Bagged MLP** | **14.5%** | 26.9% | **0.60** [0.10, 1.24] | **0.87** | −51.7% | **0.28** | 54.5% | 37 | 2.4% | 0.001 |
+| Long-only | Baseline v0 | 8.6% | 26.0% | 0.41 [−0.10, 1.07] | 0.58 | −57.6% | 0.15 | 53.7% | 26 | 2.1% | |
+| Long-only | Market | 7.3% | 20.9% | 0.39 | 0.55 | −54.7% | 0.13 | 54.3% | | | |
 
 <p align="center"><img src="docs/assets/fig_dev.png" width="780"></p>
 
@@ -64,14 +64,16 @@ Covariance estimators, realized volatility of the capped long-only (GMV) and unc
 | | End-to-end GMV | 17.71% | 12.18% | 1.65 | 1.05 |
 | Book default | FF5 factor model | | | | 1.00 |
 
-Holdout 2016 to 2020, run once with the frozen design.
+Holdout 2016 to 2020, run once with the frozen design. The bagged MLP has an IC of 0.0113 ($p = 0.052$) against 0.0042 for v0, and the sensitivity run with all features (S1) reaches 0.0160 ($p = 0.011$).
 
-| Signal | IC | Long-short CAGR | Net Sharpe | Max DD | Long-only Sharpe |
-|---|---:|---:|---:|---:|---:|
-| Bagged MLP | 0.0113 ($p = 0.052$) | −4.4% | −0.73 [−1.55, 0.08] | −28.7% | 0.92 |
-| All features (S1) | 0.0160 ($p = 0.011$) | | −0.36 | | |
-| Baseline v0 | 0.0042 | | −0.76 | | |
-| Market | | | | | 0.92 |
+| Book | Signal | CAGR | Vol | Sharpe | Sortino | Max DD | Calmar | Win rate | Turnover/yr | Cost/yr |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Long-short, FF5 neutral | Bagged MLP | −4.4% | 5.9% | −0.73 [−1.55, 0.08] | −0.97 | −28.7% | −0.15 | 48.8% | 41 | 2.5% |
+| Long-short, FF5 neutral | Bagged MLP, all features | −2.2% | 5.8% | −0.36 [−1.19, 0.46] | −0.48 | −20.8% | −0.11 | 50.9% | 37 | 2.3% |
+| Long-short, FF5 neutral | Baseline v0 | −4.1% | 5.4% | −0.76 [−1.65, 0.11] | −1.05 | −20.9% | −0.20 | 48.1% | 46 | 3.2% |
+| Long-only | Bagged MLP | 20.8% | 22.0% | 0.92 [0.15, 1.99] | 1.30 | −35.0% | 0.60 | 55.3% | 27 | 1.5% |
+| Long-only | Baseline v0 | 18.1% | 22.4% | 0.81 [0.09, 1.80] | 1.11 | −39.2% | 0.46 | 55.0% | 29 | 2.1% |
+| Long-only | Market | 18.7% | 19.5% | 0.92 | 1.27 | −34.3% | 0.55 | 56.4% | | |
 
 <p align="center"><img src="docs/assets/fig_holdout.png" width="780"></p>
 
