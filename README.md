@@ -128,7 +128,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/systematic_equity_
 jupyter nbconvert --to notebook --execute --inplace notebooks/alpha_research.ipynb
 ```
 
-The notebooks read the saved experiment results in `archive/jiaheng/results/` and do not retrain any model, so they run in a few minutes on a laptop CPU. On our machine the strategy notebook takes about 20 seconds and the alpha notebook about 4 minutes after the caches are built.
+The notebooks read the saved experiment results in `archive/jiaheng/results/` and do not retrain any model, so they run in a few minutes on a laptop CPU. On our machine, with the GPU hidden, the strategy notebook takes about 20 seconds and the alpha notebook about 2 minutes after the caches are built.
 
 ## Data
 
