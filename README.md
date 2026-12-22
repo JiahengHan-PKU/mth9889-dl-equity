@@ -109,8 +109,7 @@ The final code lives at the top level. Scripts and notebooks read and write thei
 ## Installation
 
 ```bash
-git clone <repo-url> && cd mth9889-dl-equity
-bash scripts/get_data.sh        # unzip the raw parquet
+git clone https://github.com/JiahengHan-PKU/mth9889-dl-equity.git && cd mth9889-dl-equity
 bash scripts/setup_env.sh       # conda env MTH9889: macOS (MPS) or Linux (CUDA)
 conda activate MTH9889
 python scripts/check_env.py     # key imports and the available accelerator
@@ -119,13 +118,25 @@ pytest -q tests                 # library tests, including the look-ahead trunca
 
 `setup_env.sh` installs `env/requirements.txt` and `pip install -e .`, then writes `env/lock-<OS>-<arch>.txt` with the exact versions. The experiments were run on an NVIDIA DGX Spark (GB10 GPU, 20 ARM cores, 121 GB unified memory).
 
+## Quick start: rerun the notebooks
+
+Both notebooks are committed with their outputs, so every table and figure can be read on GitHub without running anything. To execute them again, build the data caches once and run the notebooks top to bottom.
+
+```bash
+bash scripts/prepare_data.sh    # raw data, Hao's 284 factors and the alpha panel, about 2 minutes and 5 GB
+jupyter nbconvert --to notebook --execute --inplace notebooks/systematic_equity_strategy.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/alpha_research.ipynb
+```
+
+The notebooks read the saved experiment results in `archive/jiaheng/results/` and do not retrain any model, so they run in a few minutes on a laptop CPU. On our machine the strategy notebook takes about 20 seconds and the alpha notebook about 4 minutes after the caches are built.
+
 ## Data
 
 Daily prices and volumes of a 2020 S&P 500 ticker snapshot from 1998 to 2020 and the daily Fama–French five factors, provided by the course (`data/raw/`). The universe is the point-in-time top 100 stocks by trailing dollar volume. `adj_close` is split-adjusted only, so total returns add dividends explicitly. The snapshot has survivorship bias, which we note as a limitation.
 
 ## Reproducing the results
 
-Run from the repository root with the `MTH9889` environment. Long jobs have a tmux launcher in `scripts/`.
+This regenerates every result from scratch. It needs a CUDA GPU and takes several hours, most of it in the deep alpha searches and the covariance study. Run from the repository root with the `MTH9889` environment, after `bash scripts/prepare_data.sh`. Long jobs have a tmux launcher in `scripts/`.
 
 ```bash
 # 1. Baseline repair ladder (rungs R0 to R9) and its statistics
